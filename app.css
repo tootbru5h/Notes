@@ -1059,3 +1059,13 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 /* v85 folders panel: no divider above the settings button, and it sits at the same height and inset as the search row */
 .side-foot{border-top:0!important}
 @media(max-width:600px){.side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}}
+
+/* v86 undo and redo only appear when there is something to undo or redo, and fade in smoothly */
+.histbar{opacity:0;transform:translateY(10px) scale(.96);pointer-events:none;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.histbar.has{opacity:1;transform:none;pointer-events:auto}
+/* v86 phone: every bottom element shares one inset (22px up, 16px from the sides); no edited-date label */
+@media(max-width:600px){
+  .docdate{display:none!important}
+  .histbar{right:16px!important;bottom:calc(max(22px,env(safe-area-inset-bottom)) + var(--kb))!important}
+  #tb #fnd.fnd.open{bottom:calc(max(22px,env(safe-area-inset-bottom)) + var(--kb))!important;left:16px!important;right:16px!important}
+}

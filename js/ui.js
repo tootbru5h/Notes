@@ -316,7 +316,7 @@
     setDocDate(cur);
     refreshSoon();
   };
-  NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; };
+  NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; $('#histBar').classList.toggle('has', !dis && !!(u || r)); };
   NA.onReorder = function (on) { $('#btnReorder').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#btnReorder').classList.toggle('on', on); };
   $('#tb').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   $('#histBar').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
