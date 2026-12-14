@@ -115,7 +115,7 @@
     notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
     return c;
   }
-  var animate = true; var clickedF = null;
+  var animate = true; var clickedF = null, lastFH = '';
   function fic(id, def) {
     var o = ficons[id] || {}, inner, bg = o.bg;
     for (var pf = fById(id), g = 0; !bg && pf && pf.parent && g < 20; g++) { bg = (ficons[pf.parent] || {}).bg; pf = fById(pf.parent); }
@@ -184,7 +184,7 @@
       h += row(t.f.id, t.f.name, 'folder', c[t.f.id], { d: t.d, menu: true, tw: kids, open: t.f.open !== false });
     });
     h += '<div class="fsep"></div>' + row('trash', 'Recently Deleted', 'trash', c.trash);
-    var el = $('#folderList'); el.classList.toggle('na', !animate); el.innerHTML = h;
+    var el = $('#folderList'); if (!animate && h === lastFH && el.firstChild) return; lastFH = h; el.classList.toggle('na', !animate); el.innerHTML = h;
   }
   function setFolder(id, keepView) {
     leave(); NA.S.folder = id; NA.saveSettings(); query = ''; $('#q').value = '';
