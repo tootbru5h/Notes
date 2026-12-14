@@ -1056,3 +1056,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .sw .sw-top::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,var(--side) 0%,color-mix(in srgb,var(--side) 70%,transparent) 55%,transparent 100%);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%)}
 .sw .sw-body{padding-top:76px!important}
 @media(max-width:600px){.sw .sw-top{padding:16px 16px 0!important}.sw .sw-body{padding-top:72px!important}}
+/* v85 folders panel: no divider above the settings button, and it sits at the same height and inset as the search row */
+.side-foot{border-top:0!important}
+@media(max-width:600px){.side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}}
