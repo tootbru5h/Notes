@@ -84,3 +84,13 @@
   new MutationObserver(sched).observe(dd, { childList: true, characterData: true, subtree: true });
   setInterval(sched, 600);
 })();
+
+
+/* Home Screen app on iOS 26: inset is 0, so give the status-bar colour strip a real height */
+(function () {
+  var st = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (!st || innerWidth > 600) return;
+  var pr = document.createElement('div'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:1px;visibility:hidden'; document.body.appendChild(pr);
+  var h = pr.getBoundingClientRect().height; pr.remove();
+  if (h < 1) document.documentElement.classList.add('sbs');
+})();
