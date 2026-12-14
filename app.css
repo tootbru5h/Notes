@@ -1049,3 +1049,10 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   #notes .grp{padding-left:0!important;padding-right:0!important}
   #notes .row{padding-top:16px!important;padding-bottom:16px!important}
 }
+/* v84 settings: content scrolls under the title, which sits on a soft edge blur instead of a solid fill */
+.sw .sw-wrap{position:relative}
+.sw .sw-top{position:absolute!important;left:0;right:0;top:0;background:none!important;box-shadow:none!important;padding:18px 20px 0!important;pointer-events:none;z-index:4}
+.sw .sw-top>*{pointer-events:auto}
+.sw .sw-top::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-26px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,var(--side) 0%,color-mix(in srgb,var(--side) 70%,transparent) 55%,transparent 100%);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%)}
+.sw .sw-body{padding-top:76px!important}
+@media(max-width:600px){.sw .sw-top{padding:16px 16px 0!important}.sw .sw-body{padding-top:72px!important}}
