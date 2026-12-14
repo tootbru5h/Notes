@@ -168,7 +168,7 @@
     var c = counts(), h = '', i = 0;
     function row(id, name, ic, count, o) {
       o = o || {};
-      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0" data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
+      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0"' + (o.menu ? ' draggable="true"' : '') + ' data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
         (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') +
         fic(id, ic) + '<span class="nm">' + esc(name) + '</span><span class="ct">' + (count || 0) + '</span>' +
         (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';
@@ -455,6 +455,29 @@
       if (n.folder === f.id) { NA.toast('Already in ' + f.name); return; }
       n.folder = f.id; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Moved to ' + f.name);
       if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); }
+    });
+  })();
+  /* drag a folder onto another folder to nest it (drop on All Notes to move it back to the top level) */
+  (function () {
+    var fl = $('#folderList'), dragF = null;
+    function tgt(e) {
+      var r = e.target.closest && e.target.closest('.frow'); if (!r || !dragF || r.dataset.f === 'trash' || r.dataset.f === dragF) return null;
+      if (r.dataset.f === 'all') return r;
+      return fById(r.dataset.f) && descendants(dragF).indexOf(r.dataset.f) < 0 ? r : null;
+    }
+    function clr() { $$('.frow.dropt', fl).forEach(function (x) { x.classList.remove('dropt'); }); }
+    fl.addEventListener('dragstart', function (e) {
+      var r = e.target.closest && e.target.closest('.frow[draggable]'); if (!r) return; dragF = r.dataset.f; e.dataTransfer.effectAllowed = 'move';
+      try { e.dataTransfer.setData('text/x-folder', dragF); } catch (er) { } r.classList.add('dragging');
+    });
+    fl.addEventListener('dragend', function () { dragF = null; clr(); $$('.frow.dragging', fl).forEach(function (x) { x.classList.remove('dragging'); }); });
+    fl.addEventListener('dragover', function (e) { if (!dragF) return; var r = tgt(e); clr(); if (!r) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; r.classList.add('dropt'); });
+    fl.addEventListener('drop', function (e) {
+      if (!dragF) return; var r = tgt(e); clr(); if (!r) return; e.preventDefault();
+      var f = fById(dragF), to = r.dataset.f === 'all' ? null : r.dataset.f; dragF = null; if (!f) return;
+      if ((f.parent || null) === to) return;
+      f.parent = to; if (to) { var p = fById(to); if (p) p.open = true; }
+      saveFolders(); animate = false; renderFolders(); NA.toast(to ? 'Moved into ' + fById(to).name : 'Moved to top level');
     });
   })();
   $('#btnNewFolder').addEventListener('click', function () { newFolder(null); });

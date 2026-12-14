@@ -1274,3 +1274,11 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .icp-sw.cust{background:conic-gradient(#ff3b30,#ffcc00,#34c759,#0a84ff,#af52de,#ff3b30)}
 .icp-sw.cust[style]{background:var(--c)}
 .icp-sw.cust.on{box-shadow:0 0 0 2px var(--bg2,#fff),0 0 0 3.5px var(--ink)}
+
+/* v112 folder options button stays put when pressed; room between title and button; drag state */
+.frow .fm{top:0!important;bottom:0;margin:auto 0!important;transform:none!important;translate:none!important;scale:none!important;transition:opacity .15s,background .15s!important;right:8px}
+.frow .fm:active{transform:none!important;scale:none!important}
+.frow .fm .ic{translate:none!important}
+.frow:hover .nm,.frow:focus-within .nm{padding-right:34px}
+.frow.dragging{opacity:.45}
+.docdate{transition:opacity .15s}.docdate.ovl{opacity:0!important}

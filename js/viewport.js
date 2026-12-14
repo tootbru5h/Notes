@@ -57,3 +57,30 @@
   function u() { d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) + ' screen ' + screen.height + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp'); }
   vv.addEventListener('resize', u); vv.addEventListener('scroll', u); setInterval(u, 400); u();
 })();
+
+/* the "Edited ..." stamp hides while note text runs underneath it */
+(function () {
+  var dd = document.getElementById('docDate'), ed = document.getElementById('ed'), sc = document.getElementById('edScroll'), raf = 0;
+  if (!dd || !ed) return;
+  function hit() {
+    if (dd.hidden) return false;
+    var d = dd.getBoundingClientRect(); if (!d.width) return false;
+    var w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t, rg = document.createRange();
+    while ((t = w.nextNode())) {
+      if (!t.nodeValue.trim()) continue;
+      var p = t.parentNode.getBoundingClientRect(); if (p.bottom < d.top - 4 || p.top > d.bottom + 4) continue;
+      rg.selectNodeContents(t);
+      var rs = rg.getClientRects();
+      for (var i = 0; i < rs.length; i++) { var r = rs[i]; if (r.right > d.left - 6 && r.left < d.right + 6 && r.bottom > d.top - 2 && r.top < d.bottom + 2) return true; }
+    }
+    return false;
+  }
+  function run() { raf = 0; dd.classList.toggle('ovl', hit()); }
+  function sched() { if (!raf) raf = requestAnimationFrame(run); }
+  ['input', 'keyup', 'click', 'focusin'].forEach(function (ev) { ed.addEventListener(ev, sched); });
+  window.addEventListener('resize', sched);
+  if (sc) sc.addEventListener('scroll', sched, { passive: true });
+  if (window.visualViewport) visualViewport.addEventListener('resize', sched);
+  new MutationObserver(sched).observe(dd, { childList: true, characterData: true, subtree: true });
+  setInterval(sched, 600);
+})();
