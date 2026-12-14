@@ -1069,3 +1069,5 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   .histbar{right:16px!important;bottom:calc(max(22px,env(safe-area-inset-bottom)) + var(--kb))!important}
   #tb #fnd.fnd.open{bottom:calc(max(22px,env(safe-area-inset-bottom)) + var(--kb))!important;left:16px!important;right:16px!important}
 }
+/* v87 settings title area: blur only, no color fill */
+.sw .sw-top::before{background:none!important}
