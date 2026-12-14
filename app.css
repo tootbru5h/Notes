@@ -1212,3 +1212,8 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .frow.sel::before,.frow.sel+.frow::before,.fsep+.frow::before{opacity:0}
   .side-foot{padding:0 12px 16px!important}
 }
+
+/* v106 settings: section titles line up with the left edge of the white cards; no profile block */
+.sw .sw-st{margin-left:0;margin-right:0}
+.sw .sg>h4{margin-left:0!important;padding-left:0!important}
+@media(min-width:601px){#btnSide{top:15px}}

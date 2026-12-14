@@ -587,7 +587,6 @@
       '<div class="sw-wrap"><header class="sw-top"><h2>Settings</h2><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button>' +
       '</header>' +
       '<div class="sw-body" id="swBody">' +
-      '<div class="sw-prof"><span class="sw-av">' + NA.esc(initial) + '</span><span class="sw-pt"><b>Notes</b><small>' + NA.esc(NA.cloud && NA.cloud.state === 'on' ? NA.cloud.email : 'On this device') + '</small></span></div>' +
       CATS.map(function (c) { return '<section class="sw-pane" data-pane="' + c.k + '" data-name="' + c.label.toLowerCase() + '"><h3 class="sw-st">' + c.label + '</h3>' + P[c.k] + '</section>'; }).join('') +
       '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
     bindSettings();
