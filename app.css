@@ -1109,3 +1109,12 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 
 /* v96: anchor the undo pill to the visible area (not the layout viewport) so it stays above the iOS bar */
 @media(max-width:600px){html.vvp .histbar{top:calc(var(--vvt,0px) + var(--vvh,100%) - 112px)!important;bottom:auto!important}}
+
+/* v97: phone draw tray fits the screen, scrolls if needed, and rides above the keyboard bar */
+@media(max-width:600px){
+  #drawTray{left:16px!important;right:auto;max-width:calc(100vw - 32px)!important;overflow-x:auto;scrollbar-width:none;box-sizing:border-box}
+  #drawTray::-webkit-scrollbar{display:none}
+  #drawTray .dt,#drawTray .dw{width:40px!important;height:40px!important;flex:none}
+  #drawTray .dc{width:24px!important;height:24px!important;flex:none}
+  html.vvp #drawTray{top:calc(var(--vvt,0px) + var(--vvh,100%) - 112px)!important;bottom:auto!important}
+}
