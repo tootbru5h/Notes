@@ -1369,3 +1369,6 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 
 /* v127 folder swipe buttons: true circles (override the 52px note button width) */
 .frow .swb{width:40px!important;height:40px!important;min-width:40px;flex:0 0 40px!important;aspect-ratio:1}
+
+/* v128 no note options button in the note header on phones */
+@media(max-width:600px){#btnNoteMenu{display:none!important}}
