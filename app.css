@@ -1285,3 +1285,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 
 /* v113 emoji optical centering in folder icon squares */
 .frow .fic .em{width:1.2em;height:1.2em;line-height:1.2em;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;letter-spacing:0;font-variant-emoji:emoji;transform:translateY(-.09em)}
+
+/* v114 folder dividers: inset from the text on the left, same inset on the right */
+.frow+.frow::before{left:calc(60px + var(--d,0)*18px)!important;right:18px!important}
+@media(min-width:601px){.frow+.frow::before{left:calc(52px + var(--d,0)*18px)!important;right:16px!important}}
