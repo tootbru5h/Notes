@@ -1310,3 +1310,4 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   .frow.sel::after{content:"";position:absolute;inset:3px 6px;border-radius:16px;background:color-mix(in srgb,var(--ink) 11%,var(--bg2));z-index:-1;pointer-events:none}
 }
 @media(min-width:601px){.frow.sel{background:var(--bg2)!important}}
+@media(min-width:601px){.frow.sel .nm{font-weight:650}}
