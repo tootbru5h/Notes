@@ -961,3 +961,11 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 /* v73 colour rows: value sits at the right */
 .sw .crow .ic2,.sw .arow .ic2{margin-left:auto}
 .sw .crow{width:100%}
+
+/* v74 wide screens: search pill always open in the note toolbar */
+@media(min-width:900px){
+  #tb:not(.narrow) #fnd.fnd:not(.open){width:230px!important;min-width:230px!important;margin-left:0!important;justify-content:flex-start!important;cursor:text}
+  #tb:not(.narrow) #fnd.fnd:not(.open)>input{display:block!important;opacity:1!important;width:auto!important;flex:1;min-width:0;padding:0 14px 0 0;cursor:text}
+  #tb:not(.narrow) #fnd.fnd:not(.open) .fnd-go{width:44px!important;height:100%!important;flex:none}
+  #tb:not(.narrow) #fnd.fnd.open{width:310px;margin-left:0}
+}

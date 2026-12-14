@@ -43,6 +43,8 @@
     }
   }
   go.addEventListener('click', function (e) { e.preventDefault(); if (go.disabled) return; setOpen(!open); });
+  /* wide screens: the pill is always visible, clicking into it starts a search */
+  q.addEventListener('focus', function () { if (!open && innerWidth >= 900) setOpen(true); });
   $('#fndX').addEventListener('click', function (e) { e.preventDefault(); setOpen(false); });
   $('#fndPrev').addEventListener('click', function (e) { e.preventDefault(); step(-1); q.focus(); });
   $('#fndNext').addEventListener('click', function (e) { e.preventDefault(); step(1); q.focus(); });
@@ -60,7 +62,7 @@
   (function () {
     var pane = $('#editPane'), grp = tb.querySelector('.tbgrp'), back = $('#btnBackList');
     function fit() {
-      var need = grp.offsetWidth + 40 + 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0);
+      var need = grp.offsetWidth + (innerWidth >= 900 ? 230 : 40) + 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0);
       tb.classList.toggle('narrow', innerWidth > 600 && pane.clientWidth < need);
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(pane); window.addEventListener('resize', fit); fit(); setTimeout(fit, 300);

@@ -1,11 +1,16 @@
 /* Offline support: keeps a copy of the app on this device.
    Online: the newest files are used (falls back to the saved copy if the network is slow or gone).
    Offline: the saved copy opens the app. Notes themselves live in the browser database, not here. */
-const V = 'notes-app-v3';
+const V = 'notes-app-v4';
 const FILES = [
  "./",
  "index.html",
  "app.css",
+ "manifest.webmanifest",
+ "favicon.ico",
+ "icons/icon-192.png",
+ "icons/apple-touch-icon.png",
+ "icons/favicon-32.png",
  "swipe-row.css",
  "js/attach.js",
  "js/backup.js",
