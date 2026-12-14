@@ -48,11 +48,14 @@
     el.__strokes.forEach(function (s) { svg.appendChild(pathEl(s)); });
   }
   function sync() {
-    var t = tray;
-    Array.prototype.forEach.call(t.querySelectorAll('.dt[data-t="pen"],.dt[data-t="eraser"]'), function (b) { b.classList.toggle('on', b.dataset.t === S.tool); });
-    Array.prototype.forEach.call(t.querySelectorAll('.dc'), function (b) { b.classList.toggle('on', b.dataset.c === S.color && S.tool === 'pen'); });
-    Array.prototype.forEach.call(t.querySelectorAll('.dw'), function (b) { b.classList.toggle('on', Math.abs(parseFloat(b.dataset.w) - S.width) < .6); });
+    [tray, sheetTray].forEach(function (t) {
+      if (!t) return;
+      Array.prototype.forEach.call(t.querySelectorAll('.dt[data-t="pen"],.dt[data-t="eraser"]'), function (b) { b.classList.toggle('on', b.dataset.t === S.tool); });
+      Array.prototype.forEach.call(t.querySelectorAll('.dc'), function (b) { b.classList.toggle('on', b.dataset.c === S.color && S.tool === 'pen'); });
+      Array.prototype.forEach.call(t.querySelectorAll('.dw'), function (b) { b.classList.toggle('on', Math.abs(parseFloat(b.dataset.w) - S.width) < .6); });
+    });
   }
+  var sheetTray = null;
   function syncAll() { sync(); }
   function save(el) { el.setAttribute('data-sv', ser(el.__strokes)); }
 
@@ -86,7 +89,7 @@
   var cur = null;
   ed.addEventListener('pointerdown', function (e) {
     var svg = e.target.closest && e.target.closest('.drwsvg'); if (!svg || e.button) return;
-    if (!on) { last = svg.closest('.att'); e.preventDefault(); e.stopPropagation(); setMode(true); return; }
+    if (!on) { last = svg.closest('.att'); e.preventDefault(); e.stopPropagation(); if (phone()) openSheet(last); else setMode(true); return; }
     var el = svg.closest('.att'); last = el; if (NA.Editor.isReorder && NA.Editor.isReorder()) return;
     e.preventDefault(); e.stopPropagation();
     var r = svg.getBoundingClientRect();
@@ -165,10 +168,12 @@
   gm.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !gel || !gel.isConnected) return;
     e.preventDefault(); e.stopPropagation();
-    NA.Editor.checkpoint();
+    var inSheet = gel.closest && gel.closest('#drawSheet');
+    if (!inSheet) NA.Editor.checkpoint();
     if (b.dataset.g === 'none') gel.removeAttribute('data-grid'); else gel.setAttribute('data-grid', b.dataset.g);
-    NA.Editor.queue(); gm.hidden = true;
-    var gb = tray.querySelector('[data-t="grid"]'); if (gb) gb.classList.remove('on');
+    if (!inSheet) NA.Editor.queue(); else sheetDirty = true;
+    gm.hidden = true;
+    var gb = tray.querySelector('[data-t="grid"]'); if (gb) gb.classList.remove('on'); if (sheetTray) { gb = sheetTray.querySelector('[data-t="grid"]'); if (gb) gb.classList.remove('on'); }
   });
   document.addEventListener('pointerdown', function (e) {
     if (gm.hidden || gm.contains(e.target) || (e.target.closest && e.target.closest('[data-t="grid"]'))) return;
@@ -207,10 +212,124 @@
   }
   if (btn) btn.addEventListener('click', function () {
     if (btn.disabled) return;
+    if (phone()) { openSheet(null); return; }
     if (on) { setMode(false); return; }
     var all = ed.querySelectorAll('.att[data-k="draw"]');
     if (all.length) last = (last && last.isConnected) ? last : all[all.length - 1]; else insert();
     setMode(true);
   });
+
+  /* ---- phones: full-screen drawing sheet (no keyboard, no floating bars) ---- */
+  function phone() { return innerWidth <= 600; }
+  var sheetDirty = false;
+  var sheet = document.createElement('div'); sheet.id = 'drawSheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Drawing');
+  sheet.innerHTML = '<div class="ds-top">' +
+    '<button type="button" class="ds-b glass" data-a="cancel" aria-label="Cancel">' + icon('close') + '</button>' +
+    '<div class="ds-mid"><button type="button" class="ds-b glass" data-a="undo" aria-label="Undo stroke">' + icon('undo') + '</button><button type="button" class="ds-b glass" data-a="redo" aria-label="Redo stroke">' + icon('redo') + '</button></div>' +
+    '<button type="button" class="ds-b ds-ok" data-a="done" aria-label="Done"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>' +
+    '<div class="ds-area"></div><div class="ds-tools"></div>';
+  document.body.appendChild(sheet);
+  sheetTray = document.createElement('div'); sheetTray.className = 'drwtools ds-tray glass'; sheetTray.innerHTML = tray.innerHTML;
+  sheet.querySelector('.ds-tools').appendChild(sheetTray);
+  var sArea = sheet.querySelector('.ds-area'), sAtt = null, sTarget = null, sUndo = [], sRedo = [], sc = null, sz = null, sOpen = false;
+  function sSvg() { return sAtt && sAtt.querySelector('.drwsvg'); }
+  function sRedraw() { var svg = sSvg(); if (!svg) return; while (svg.firstChild) svg.removeChild(svg.firstChild); sAtt.__strokes.forEach(function (st) { svg.appendChild(pathEl(st)); }); }
+  function sBtns() {
+    var u = sheet.querySelector('[data-a="undo"]'), r = sheet.querySelector('[data-a="redo"]');
+    u.disabled = !sUndo.length; r.disabled = !sRedo.length;
+  }
+  function sPush(snap) { sUndo.push(snap); sRedo = []; sheetDirty = true; sBtns(); }
+  function openSheet(target) {
+    if (sOpen) return;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    sOpen = true; sTarget = target || null; sUndo = []; sRedo = []; sheetDirty = false;
+    sheet.hidden = false; void sheet.offsetWidth;
+    var aw = sArea.clientWidth - 32, ah = sArea.clientHeight - 32;
+    sAtt = document.createElement('div'); sAtt.className = 'att drw'; sAtt.setAttribute('data-k', 'draw');
+    if (target) {
+      ['data-w', 'data-h', 'data-sv', 'data-grid'].forEach(function (a) { if (target.hasAttribute(a)) sAtt.setAttribute(a, target.getAttribute(a)); });
+      var tw = parseFloat(sAtt.getAttribute('data-w')) || aw; if (tw > aw) { var k = aw / tw; sAtt.setAttribute('data-w', String(Math.round(aw))); sAtt.setAttribute('data-h', String(Math.round((parseFloat(sAtt.getAttribute('data-h')) || 260) * k))); sAtt.setAttribute('data-sv', ser(parse(sAtt.getAttribute('data-sv')).map(function (st) { return { c: st.c, w: st.w * k, p: st.p.map(function (q) { return [+(q[0] * k).toFixed(1), +(q[1] * k).toFixed(1)]; }) }; }))); }
+    } else {
+      var side = Math.max(160, Math.min(aw, ah, 640)); sAtt.setAttribute('data-w', String(Math.round(side))); sAtt.setAttribute('data-h', String(Math.round(side))); sAtt.setAttribute('data-sv', '');
+    }
+    build(sAtt); sArea.replaceChildren(sAtt); sBtns(); sync();
+    requestAnimationFrame(function () { sheet.classList.add('open'); });
+  }
+  function closeSheet() {
+    if (!sOpen) return; sOpen = false; sheet.classList.remove('open'); gm.hidden = true;
+    setTimeout(function () { if (!sOpen) { sheet.hidden = true; sArea.replaceChildren(); sAtt = null; } }, (NA.S && NA.S.dur || 450) + 80);
+  }
+  function commitSheet() {
+    var strokes = sAtt.__strokes, w = sAtt.getAttribute('data-w'), h = sAtt.getAttribute('data-h'), g = sAtt.getAttribute('data-grid');
+    if (!sTarget) {
+      if (!strokes.length) { closeSheet(); return; }
+      insert(); sTarget = last;
+    } else if (!sheetDirty) { closeSheet(); return; } else NA.Editor.checkpoint();
+    sTarget.setAttribute('data-sv', ser(strokes)); sTarget.setAttribute('data-w', w); sTarget.setAttribute('data-h', h);
+    if (g) sTarget.setAttribute('data-grid', g); else sTarget.removeAttribute('data-grid');
+    build(sTarget); NA.Editor.queue(); closeSheet();
+  }
+  function cancelSheet() {
+    if (sheetDirty && sAtt && sAtt.__strokes.length && !window.confirm('Discard your changes to this drawing?')) return;
+    closeSheet();
+  }
+  sheet.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button[data-a]'); if (!b || b.disabled) return;
+    var a = b.dataset.a;
+    if (a === 'done') commitSheet(); else if (a === 'cancel') cancelSheet();
+    else if (a === 'undo' && sUndo.length) { sRedo.push(ser(sAtt.__strokes)); sAtt.__strokes = parse(sUndo.pop()); sRedraw(); sBtns(); }
+    else if (a === 'redo' && sRedo.length) { sUndo.push(ser(sAtt.__strokes)); sAtt.__strokes = parse(sRedo.pop()); sRedraw(); sBtns(); }
+  });
+  document.addEventListener('keydown', function (e) { if (sOpen && e.key === 'Escape') cancelSheet(); });
+  sheetTray.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('button'); if (!b) return; e.preventDefault(); e.stopPropagation();
+    if (b.classList.contains('dc')) { S.color = b.dataset.c; S.tool = 'pen'; }
+    else if (b.classList.contains('dw')) { S.width = parseFloat(b.dataset.w); S.tool = 'pen'; }
+    else if (b.dataset.t === 'pen' || b.dataset.t === 'eraser') S.tool = b.dataset.t;
+    else if (b.dataset.t === 'grid') { toggleGrid(b, sAtt); return; }
+    else if (b.dataset.t === 'clear') { if (!sAtt.__strokes.length) return; sPush(ser(sAtt.__strokes)); sAtt.__strokes = []; sRedraw(); sBtns(); }
+    sync();
+  });
+  function sErase(pt) {
+    var keep = sAtt.__strokes.filter(function (st) { return !st.p.some(function (q, i) { return dist2(pt, q, st.p[i + 1] || q) < 144; }); });
+    if (keep.length !== sAtt.__strokes.length) { sAtt.__strokes = keep; sc.erased = true; sRedraw(); }
+  }
+  sArea.addEventListener('pointerdown', function (e) {
+    var rz = e.target.closest && e.target.closest('.drwrz');
+    if (rz) {
+      e.preventDefault(); var box = rz.closest('.drwbox'), r = box.getBoundingClientRect();
+      sz = { id: e.pointerId, box: box, x0: e.clientX, y0: e.clientY, w0: r.width, h0: r.height };
+      try { rz.setPointerCapture(e.pointerId); } catch (er) { } return;
+    }
+    var svg = e.target.closest && e.target.closest('.drwsvg'); if (!svg || e.button) return;
+    e.preventDefault();
+    var r2 = svg.getBoundingClientRect(), pt = [+(e.clientX - r2.left).toFixed(1), +(e.clientY - r2.top).toFixed(1)];
+    sc = { id: e.pointerId, svg: svg, r: r2, stroke: null, path: null, erased: false, snap: ser(sAtt.__strokes) };
+    try { svg.setPointerCapture(e.pointerId); } catch (er) { }
+    if (S.tool === 'eraser') sErase(pt);
+    else { sc.stroke = { c: S.color, w: S.width, p: [pt] }; sc.path = pathEl(sc.stroke); svg.appendChild(sc.path); }
+  });
+  document.addEventListener('pointermove', function (e) {
+    if (sz && e.pointerId === sz.id) {
+      var aw = sArea.clientWidth - 32, w = Math.max(120, Math.min(aw, sz.w0 + e.clientX - sz.x0)), h = Math.max(90, Math.min(MAXH, sz.h0 + e.clientY - sz.y0));
+      sz.box.style.width = Math.round(w) + 'px'; sz.box.style.height = Math.round(h) + 'px';
+      sAtt.setAttribute('data-w', String(Math.round(w))); sAtt.setAttribute('data-h', String(Math.round(h))); sz.moved = true; return;
+    }
+    if (!sc || e.pointerId !== sc.id) return;
+    var pt = [+(e.clientX - sc.r.left).toFixed(1), +(e.clientY - sc.r.top).toFixed(1)];
+    if (S.tool === 'eraser') { sErase(pt); return; }
+    var lp = sc.stroke.p[sc.stroke.p.length - 1];
+    if (Math.abs(pt[0] - lp[0]) + Math.abs(pt[1] - lp[1]) < 1.2) return;
+    sc.stroke.p.push(pt); sc.path.setAttribute('d', dOf(sc.stroke.p));
+  });
+  function sEnd(e) {
+    if (sz && (!e || e.pointerId === sz.id)) { if (sz.moved) sheetDirty = true; sz = null; return; }
+    if (!sc || (e && e.pointerId !== sc.id)) return;
+    var c = sc; sc = null;
+    if (c.stroke) { sAtt.__strokes.push(c.stroke); sPush(c.snap); }
+    else if (c.erased) sPush(c.snap);
+  }
+  document.addEventListener('pointerup', sEnd); document.addEventListener('pointercancel', sEnd);
+
   NA.draw = { hydrate: build, insert: insert };
 })();

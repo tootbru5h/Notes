@@ -6,6 +6,10 @@
   var raf = 0;
   function apply() {
     raf = 0;
+    /* where the visible area ends, in page coordinates, and whether a text field has the keyboard up */
+    root.style.setProperty('--vvb', Math.round(vv.offsetTop + vv.height) + 'px');
+    var fa = document.activeElement, typing = !!fa && (fa.isContentEditable || /^(INPUT|TEXTAREA)$/.test(fa.tagName)), tall = Math.max(screen.height, screen.width);
+    root.classList.toggle('kbo', innerWidth <= 600 && typing && vv.height < tall * 0.72);
     var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = innerWidth <= 600 && (kb > 80 || vv.offsetTop > 8);
     if (up) {
       root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
@@ -15,8 +19,9 @@
   }
   function sched() { if (!raf) raf = requestAnimationFrame(apply); }
   vv.addEventListener('resize', sched); vv.addEventListener('scroll', sched);
-  document.addEventListener('focusin', function () { setTimeout(sched, 50); setTimeout(sched, 350); });
+  document.addEventListener('focusin', function () { sched(); setTimeout(sched, 50); setTimeout(sched, 350); });
   document.addEventListener('focusout', function () { setTimeout(sched, 50); setTimeout(sched, 350); });
+  window.addEventListener('orientationchange', function () { setTimeout(sched, 200); }); window.addEventListener('resize', sched); sched();
 })();
 
 /* The strip under the status bar takes the colour of the page that is showing. */
@@ -41,20 +46,14 @@
   setTimeout(sync, 60); setTimeout(sync, 600);
 })();
 
-/* Phones: the undo pill and the pencil tray live inside the app box, which already follows the visible area above the keyboard,
-   so they never depend on layout-viewport maths. */
+
+/* Add ?dbg=1 to the address to see the numbers that place the bottom controls above the keyboard. */
 (function () {
   'use strict';
-  var mq = window.matchMedia('(max-width:600px)');
-  function dock() {
-    var app = document.getElementById('app'); if (!app) return;
-    ['histBar', 'drawTray'].forEach(function (id) {
-      var el = document.getElementById(id); if (!el) return;
-      if (mq.matches) { if (el.parentNode !== app) app.appendChild(el); }
-      else if (el.parentNode === app) document.body.appendChild(el);
-    });
-  }
-  dock(); window.addEventListener('load', dock); window.addEventListener('resize', dock);
-  if (mq.addEventListener) mq.addEventListener('change', dock);
-  setTimeout(dock, 300); setTimeout(dock, 1200);
+  if (!/[?&]dbg=1/.test(location.search) || !window.visualViewport) return;
+  var vv = window.visualViewport, d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 4px);z-index:9999;font:11px/1.3 monospace;background:rgba(0,0,0,.72);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none';
+  document.body.appendChild(d);
+  function u() { d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) + ' screen ' + screen.height + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp'); }
+  vv.addEventListener('resize', u); vv.addEventListener('scroll', u); setInterval(u, 400); u();
 })();

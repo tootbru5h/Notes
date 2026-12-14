@@ -8,7 +8,7 @@
     if (document.getElementById('settings').classList.contains('on')) return true;
     if (!document.getElementById('dlg').hidden || !document.getElementById('preview').hidden) return true;
     if (document.getElementById('tb').classList.contains('finding')) return true;
-    return !!(t && t.closest && t.closest('.att[data-k="draw"],#drawTray,.drwgrid,.menu,input,textarea,[contenteditable="true"] table,.row.swo,.swa'));
+    return !!(t && t.closest && t.closest('#drawSheet,.att[data-k="draw"],#drawTray,.drwgrid,.menu,input,textarea,[contenteditable="true"] table,.row.swo,.swa'));
   }
   function panes() {
     var v = app.dataset.view;
