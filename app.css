@@ -1365,3 +1365,4 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .frow .swa{gap:8px;padding:0 14px 0 0}
 .frow .swb{flex:0 0 40px;width:40px;height:40px}
 .frow .swb .ic{width:20px;height:20px}
+.ds-frame{display:none!important}
