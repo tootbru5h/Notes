@@ -527,7 +527,7 @@
 
   /* ---------- settings sheet ---------- */
   var sheet = $('#settings'), lastPane = null;
-  function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); sheet.style.setProperty('--setl', (innerWidth > 600 ? (NA.S.sideW || 260) : 0) + 'px'); renderSettings(); scrim.classList.add('on'); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); var c = sheet.querySelector('button'); if (c) c.focus({ preventScroll: true }); }
+  function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); renderSettings(); scrim.classList.add('on'); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); if (!('ontouchstart' in window)) { var c = sheet.querySelector('input'); if (c) c.blur(); } }
   function closeSettings() { if (NA.colorPicker) NA.colorPicker.close(); sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 500); }
   $('#btnSettings').addEventListener('click', openSettings);
   function commit() { NA.applySettings(); NA.saveSettings(); }
@@ -565,9 +565,10 @@
     ];
     var P = {};
     P.look = grp('Mode', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)))) +
-      grp('Colors', card(crow('sel', 'Highlight') + crow('accent', 'Accent')));
+      grp('Colors', card(crow('sel', 'Highlight') + crow('accent', 'Accent'))) +
+      grp('Interface size', card(rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
     P.text = grp('Font', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll))) +
-      grp('Size', card(rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
+      grp('Size', card(rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); })));
     P.motion = grp('Curve', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier)) +
       grp('Timing', card(rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
     P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
@@ -578,39 +579,29 @@
     var initial = (NA.cloud && NA.cloud.email ? NA.cloud.email : 'N').charAt(0).toUpperCase();
     sheet.classList.add('sw');
     sheet.innerHTML =
-      '<aside class="sw-side"><div class="sw-sh"><h2>Settings</h2><button type="button" class="ib sw-x2" id="shClose2" aria-label="Close settings">' + NA.icon('close') + '</button></div>' +
-      '<label class="sw-search">' + NA.icon('search') + '<input type="search" id="swQ" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false"></label>' +
+      '<div class="sw-wrap"><header class="sw-top"><h2>Settings</h2><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button>' +
+      '<label class="sw-search">' + NA.icon('search') + '<input type="search" id="swQ" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false"></label></header>' +
+      '<div class="sw-body" id="swBody">' +
       '<div class="sw-prof"><span class="sw-av">' + NA.esc(initial) + '</span><span class="sw-pt"><b>Notes</b><small>' + NA.esc(NA.cloud && NA.cloud.state === 'on' ? NA.cloud.email : 'On this device') + '</small></span></div>' +
-      '<nav class="sw-cats" aria-label="Settings">' + CATS.map(function (c) { return '<button type="button" class="sw-cat" data-pane="' + c.k + '"><i class="sw-ci" style="background:' + c.c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + c.ic + '</svg></i><span>' + c.label + '</span></button>'; }).join('') + '</nav></aside>' +
-      '<div class="sw-detail"><header class="sw-dh"><button type="button" class="ib sw-back" id="swBack" aria-label="Back to settings">' + NA.icon('back') + '</button><h3 id="swTitle"></h3><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button></header>' +
-      '<div class="sw-body" id="swBody">' + CATS.map(function (c) { return '<div class="sw-pane" data-pane="' + c.k + '" hidden>' + P[c.k] + '</div>'; }).join('') + '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
+      CATS.map(function (c) { return '<section class="sw-pane" data-pane="' + c.k + '" data-name="' + c.label.toLowerCase() + '"><h3 class="sw-st"><i class="sw-ci" style="background:' + c.c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + c.ic + '</svg></i>' + c.label + '</h3>' + P[c.k] + '</section>'; }).join('') +
+      '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
     bindSettings();
     (function nav() {
-      var cats = $$('.sw-cat', sheet), panes = $$('.sw-pane', sheet), title = $('#swTitle'), q = $('#swQ'), none = $('#swNone');
-      var CL = {}; cats.forEach(function (c) { CL[c.dataset.pane] = c.textContent; });
-      function show(k, push) {
-        sheet.dataset.pane = k; lastPane = k;
-        panes.forEach(function (p) { p.hidden = p.dataset.pane !== k; });
-        cats.forEach(function (c) { var on = c.dataset.pane === k; c.classList.toggle('on', on); c.setAttribute('aria-current', on ? 'page' : 'false'); });
-        title.textContent = CL[k]; if (push) sheet.dataset.nav = 'detail'; $('#swBody').scrollTop = 0;
-      }
-      cats.forEach(function (c) { c.onclick = function () { show(c.dataset.pane, true); }; });
-      $('#swBack').onclick = function () { sheet.dataset.nav = 'list'; };
+      var panes = $$('.sw-pane', sheet), q = $('#swQ'), none = $('#swNone'), body = $('#swBody');
       function filter() {
-        var t = q.value.trim().toLowerCase(), counts = {};
+        var t = q.value.trim().toLowerCase(), shown = 0;
         panes.forEach(function (p) {
-          var all = t && CL[p.dataset.pane].toLowerCase().indexOf(t) >= 0, n = 0;
+          var all = t && p.dataset.name.indexOf(t) >= 0, n = 0;
           $$('[data-l]', p).forEach(function (r) { var hit = !t || all || r.dataset.l.indexOf(t) >= 0; r.classList.toggle('sw-off', !hit); if (hit && !r.classList.contains('sw-card')) n++; });
           $$('.sw-card', p).forEach(function (c) { c.classList.toggle('sw-off', !!t && !all && !$$('[data-l]:not(.sw-off)', c).length); });
           $$('.sg', p).forEach(function (g) { g.classList.toggle('sw-off', !!t && !all && !$$('.sw-card:not(.sw-off)', g).length); });
-          counts[p.dataset.pane] = all ? 1 : n;
+          var has = !t || all || n > 0; p.classList.toggle('sw-off', !has); if (has) shown++;
         });
-        var first = null; cats.forEach(function (c) { var has = !t || counts[c.dataset.pane] > 0; c.classList.toggle('sw-off', !has); if (has && !first) first = c.dataset.pane; });
-        none.hidden = !t || !!first;
-        if (t && first && counts[sheet.dataset.pane] === 0) show(first, false);
+        none.hidden = !t || shown > 0; body.scrollTop = 0;
       }
       q.addEventListener('input', filter);
-      show(lastPane || 'look', false); sheet.dataset.nav = innerWidth <= 760 ? 'list' : 'detail';
+      function fill(r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+      $$('input[type=range]', sheet).forEach(function (r) { fill(r); r.addEventListener('input', function () { fill(r); }); });
     })();
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var el = $('#stor'); if (el && e.usage != null) el.textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' of about ' + (e.quota / 1073741824).toFixed(1) + ' GB available' : '') + '. Notes and files stay in this browser.'; });
   }

@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--ui-font);overscroll-behavior:none}
-body{font-size:calc(15px * var(--ui-scale));-webkit-font-smoothing:antialiased;overflow:hidden}
+body{font-size:15px;-webkit-font-smoothing:antialiased;overflow:hidden}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 .grow{flex:1}
@@ -969,3 +969,45 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   #tb:not(.narrow) #fnd.fnd:not(.open) .fnd-go{width:44px!important;height:100%!important;flex:none}
   #tb:not(.narrow) #fnd.fnd.open{width:310px;margin-left:0}
 }
+
+/* v75 settings: one scrolling page shown as an overlay, same animation speed and curve as the rest of the app */
+#settings.sheet.sw{display:none!important}
+#settings.sheet.sw:not([hidden]){display:flex!important;flex-direction:column;position:fixed!important;grid-template-columns:none!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;width:min(680px,calc(100vw - 32px))!important;height:min(880px,calc(100dvh - 48px))!important;border-radius:30px!important;padding:0!important;background:var(--side)!important;opacity:0;transform:translate(-50%,-47%) scale(.95)!important;transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease)!important;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.1),0 30px 80px rgba(0,0,0,.28)!important;z-index:60;overflow:hidden!important}
+#settings.sheet.sw.on:not([hidden]){opacity:1;transform:translate(-50%,-50%)!important}
+:root[data-theme="dark"] #settings.sheet.sw:not([hidden]){box-shadow:inset 0 0 0 .5px rgba(255,255,255,.12),0 30px 80px rgba(0,0,0,.6)!important}
+.sw .sw-wrap{display:flex;flex-direction:column;min-height:0;height:100%}
+.sw .sw-top{position:sticky;top:0;z-index:3;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 10px;padding:calc(18px + env(safe-area-inset-top)*0) 20px 12px;background:var(--side);box-shadow:0 .5px 0 var(--line)}
+.sw .sw-top h2{margin:0;font-size:1.7em;font-weight:700;letter-spacing:-.01em}
+.sw .sw-top .sw-x{width:44px;height:44px;border-radius:50%;background:var(--gfill);box-shadow:var(--gedge);position:static}
+.sw .sw-top .sw-search{grid-column:1/-1}
+.sw .sw-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 20px calc(40px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain}
+.sw .sw-prof{margin:8px 0 4px}
+.sw .sw-pane{margin:0}
+.sw .sw-pane.sw-off{display:none!important}
+.sw .sw-st{display:flex;align-items:center;gap:10px;margin:22px 4px 10px;font-size:1.12em;font-weight:700}
+.sw .sw-st .sw-ci{width:28px;height:28px;border-radius:8px}
+.sw .sw-st .sw-ci svg{width:18px;height:18px}
+.sw .sg{margin-bottom:16px}
+.sw .tgl.on .sw2{background:var(--accent)!important}
+:root[data-theme="dark"] .sw .tgl.on .sw2::after{background:#fff!important}
+.sw .seg button.on{color:var(--accent-ink)}
+.sw input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--accent) var(--p,0%),rgba(120,120,128,.28) var(--p,0%))!important}
+.sw input[type=range]::-moz-range-progress{background:var(--accent);height:4px;border-radius:99px}
+@media(max-width:600px){
+  #settings.sheet.sw:not([hidden]){left:0!important;right:0!important;top:calc(10px + env(safe-area-inset-top))!important;bottom:0!important;width:auto!important;height:auto!important;border-radius:26px 26px 0 0!important;transform:translateY(100%)!important}
+  #settings.sheet.sw.on:not([hidden]){transform:none!important}
+  .sw .sw-top{padding:16px 16px 10px}
+  .sw .sw-body{padding:4px 16px calc(40px + env(safe-area-inset-bottom))!important}
+}
+/* v75 phone: one inset for everything, no zoom when a field gets focus */
+@media(max-width:600px){
+  .lhead{padding-left:16px!important;padding-right:16px!important}
+  .ltitle{padding-left:30px!important;padding-right:16px}
+  #notes{padding-left:16px!important;padding-right:16px!important}
+  .lfoot{margin-left:16px!important;margin-right:16px!important}
+}
+@media(hover:none),(max-width:600px){input,select,textarea,.search input,#q,#fndQ,#swQ,#dlgInput{font-size:16px!important}}
+
+/* v76 interface size scales the whole app, not only the text */
+.app{zoom:var(--ui-scale)}
+@media(min-width:0){.app{height:calc(100dvh / var(--ui-scale))!important;max-height:calc(100dvh / var(--ui-scale))!important}}

@@ -18,3 +18,21 @@
   document.addEventListener('focusin', function () { setTimeout(sched, 50); setTimeout(sched, 350); });
   document.addEventListener('focusout', function () { setTimeout(sched, 50); setTimeout(sched, 350); });
 })();
+
+/* The strip under the status bar takes the colour of the page that is showing. */
+(function () {
+  'use strict';
+  var app = document.getElementById('app'), meta = document.querySelector('meta[name="theme-color"]'), root = document.documentElement;
+  if (!app || !meta) return;
+  function bg(el) { while (el) { var c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; el = el.parentElement; } return getComputedStyle(document.body).backgroundColor; }
+  function sync() {
+    var el = null, v = app.dataset.view;
+    if (innerWidth <= 600) el = v === 'note' ? app.querySelector('.editpane') : v === 'list' ? app.querySelector('.listpane') : app.querySelector('.side');
+    var c = el ? bg(el) : getComputedStyle(root).getPropertyValue('--bg') || bg(document.body);
+    if (meta.getAttribute('content') !== c) meta.setAttribute('content', c); if (root.style.backgroundColor !== c) root.style.backgroundColor = c; if (document.body.style.backgroundColor !== c) document.body.style.backgroundColor = c;
+  }
+  new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
+  window.addEventListener('resize', sync); window.addEventListener('na-settings', sync);
+  setTimeout(sync, 60); setTimeout(sync, 600);
+})();
