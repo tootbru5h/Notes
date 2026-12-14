@@ -21,7 +21,7 @@
     cur.style.transform = 'translateX(' + dx + 'px)';
     cur.style.borderRadius = (32 * Math.min(1, dx / 90)).toFixed(1) + 'px';
     prev.style.transform = 'translateX(' + (-30 * (1 - p)) + '%)';
-    prev.style.opacity = String(0.4 + 0.6 * p);
+    prev.style.opacity = String(0.7 + 0.3 * p);
   }
   function clear(delay, go) {
     [cur, prev].forEach(function (el) { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.boxShadow = ''; });
@@ -53,7 +53,7 @@
       cur = pn.cur; prev = pn.prev; W = innerWidth; drag = true;
       cur.style.transition = prev.style.transition = 'none';
       prev.style.visibility = 'visible'; prev.style.pointerEvents = 'none';
-      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.14)'; cur.style.borderRadius = '0px'; cur.style.overflow = 'hidden';
+      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.07)'; cur.style.borderRadius = '0px'; cur.style.overflow = 'hidden';
     }
     if (e.cancelable) e.preventDefault();
     var now = Date.now(), dt = now - lt; if (dt > 0) vel = (t.clientX - lx) / dt; lx = t.clientX; lt = now;
