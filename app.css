@@ -1248,3 +1248,20 @@ html[data-theme=light] .sw{--sgray:#6e6e73}
 .sw input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--sgray) var(--p,0%),rgba(120,120,128,.28) var(--p,0%))!important}
 .sw input[type=range]::-moz-range-progress{background:var(--sgray)}
 .sw input[type=range]{accent-color:var(--sgray)}
+
+/* v110 settings: iOS green toggles, blue sliders and curve, smaller thinner curve editor */
+.sw{--sgreen:#65c466;--sblue:#2f6fe6}
+html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .sw{--sgreen:#30d158;--sblue:#0a84ff}}
+.sw .tgl.on .sw2{background:var(--sgreen)!important}
+.sw input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--sblue) var(--p,0%),rgba(120,120,128,.28) var(--p,0%))!important}
+.sw input[type=range]::-moz-range-progress{background:var(--sblue)}
+.sw input[type=range]{accent-color:var(--sblue)}
+.sw .bz{grid-template-columns:minmax(0,150px) 1fr;gap:14px}
+.sw .bzc{border-radius:12px}
+.sw #bzP{stroke:var(--sblue)!important;stroke-width:1.4!important}
+.sw #bzL1,.sw #bzL2{stroke-width:.6!important}
+.sw #bzH1,.sw #bzH2{stroke:var(--sblue)!important;stroke-width:1.3!important;r:3.4px}
+.sw .bzt{height:28px}
+.sw .bzt i{width:18px;height:18px;top:5px;left:5px;background:var(--sblue)}
+@keyframes bzm{from{left:5px}to{left:calc(100% - 23px)}}
