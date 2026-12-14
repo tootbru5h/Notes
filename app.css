@@ -1400,3 +1400,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 @media(min-width:601px){.frow .tw{right:26px!important;width:48px!important}.frow:has(.tw) .fm{right:78px!important}}
 .frow .tw .ic{margin-right:-1.5px}
 .app.nosw,.app.nosw *{transition:none!important;animation:none!important}
+
+/* v132 Folders back pill: even padding left and right */
+#btnBackFolders{padding:0 16px 0 10px!important;gap:2px;border-radius:22px;min-width:0}
+#btnBackFolders span{padding-right:0}
