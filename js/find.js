@@ -62,7 +62,7 @@
   (function () {
     var pane = $('#editPane'), grp = tb.querySelector('.tbgrp'), back = $('#btnBackList');
     function fit() {
-      var need = grp.offsetWidth + (innerWidth >= 900 ? 230 : 40) + 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0);
+      var need = grp.offsetWidth + (innerWidth >= 900 ? 230 + 86 : 40) + 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0);
       tb.classList.toggle('narrow', innerWidth > 600 && pane.clientWidth < need);
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(pane); window.addEventListener('resize', fit); fit(); setTimeout(fit, 300);

@@ -1022,3 +1022,8 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   .ltitle{padding-left:34px!important}
   #notes .grp{padding-left:18px!important;padding-right:18px!important}
 }
+/* v79 wide screens: undo and redo sit in the top row, just left of the search pill */
+@media(min-width:900px){
+  html:has(#tb:not(.narrow)) .histbar{top:var(--hist-top,8px);bottom:auto;right:calc(16px + 230px + 12px);transition:right .42s cubic-bezier(.22,1,.36,1),opacity .2s}
+  html:has(#tb:not(.narrow).finding) .histbar{opacity:0;pointer-events:none}
+}
