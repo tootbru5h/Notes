@@ -24,7 +24,9 @@
   }
   function clear(delay) {
     [cur, prev].forEach(function (el) { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.boxShadow = ''; });
-    var pv = prev; if (pv) setTimeout(function () { pv.style.visibility = ''; pv.style.pointerEvents = ''; }, delay || 0);
+    var pv = prev, cv = cur, d = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur')) || 450) + 80;
+    if (pv) setTimeout(function () { pv.style.visibility = ''; pv.style.pointerEvents = ''; }, delay || 0);
+    if (cv) setTimeout(function () { cv.style.borderRadius = ''; cv.style.overflow = ''; }, d);
   }
   function finish(go) {
     var c = cur, p = prev, back = panes() && panes().back;
@@ -49,7 +51,7 @@
       cur = pn.cur; prev = pn.prev; W = innerWidth; drag = true;
       cur.style.transition = prev.style.transition = 'none';
       prev.style.visibility = 'visible'; prev.style.pointerEvents = 'none';
-      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.14)';
+      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.14)'; cur.style.borderRadius = '32px'; cur.style.overflow = 'hidden';
     }
     if (e.cancelable) e.preventDefault();
     var now = Date.now(), dt = now - lt; if (dt > 0) vel = (t.clientX - lx) / dt; lx = t.clientX; lt = now;
