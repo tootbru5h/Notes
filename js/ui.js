@@ -228,7 +228,7 @@
     openMenu(anchor, listMenu(items));
   }
   (function () { /* swipe a folder row left for Move and options */
-    var box = $('#folderList'), W = 136, s = null, open = null;
+    var box = $('#folderList'), W = 108, s = null, open = null;
     function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); if (open === r) open = null; }
     function actions(r) {
       var a = r.querySelector('.swa'); if (a) return a;

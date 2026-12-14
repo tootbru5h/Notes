@@ -1359,3 +1359,9 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 
 /* v125 no options button on touch or phone; swipe replaces it */
 @media(max-width:600px),(hover:none){.frow .fm{display:none!important}}
+
+/* v126 smaller folder swipe buttons so they stay inside the row */
+.frow.swo{--sx:-108px}
+.frow .swa{gap:8px;padding:0 14px 0 0}
+.frow .swb{flex:0 0 40px;width:40px;height:40px}
+.frow .swb .ic{width:20px;height:20px}
