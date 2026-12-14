@@ -115,7 +115,7 @@
     notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
     return c;
   }
-  var animate = true; var clickedF = null, lastFH = '', lastFK = '';
+  var animate = true; var clickedF = null, lastFH = '', lastFK = '', lastLH = '';
   function fic(id, def) {
     var o = ficons[id] || {}, inner, bg = o.bg;
     for (var pf = fById(id), g = 0; !bg && pf && pf.parent && g < 20; g++) { bg = (ficons[pf.parent] || {}).bg; pf = fById(pf.parent); }
@@ -326,6 +326,7 @@
         rest.forEach(function (n) { h += rowHtml(n, i++, showF); });
       }
     }
+    if (anim === false && h === lastLH && box.firstChild) return; lastLH = h;
     box.innerHTML = h; box.scrollTop = sc;
     var g0 = box.firstElementChild; $('#listCount').textContent = g0 && g0.classList.contains('grp') ? g0.textContent : '';
     $('#listCount').textContent = list.length ? list.length + (list.length > 1 ? ' notes' : ' note') : '';
@@ -873,9 +874,9 @@
     if (m.redraw && curId) reload = true;
     if (cur && curId && reload) { cur = byId(curId); }
     if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && !fById(NA.S.folder)) NA.S.folder = 'all';
-    renderFolders(); renderList();
+    animate = false; renderFolders(); renderList(false);
     if (reload) { if (curId && byId(curId)) select(curId, true); else select(null, true); }
-    setTimeout(function () { var g = dedupeWelcome(); if (!g) return; renderFolders(); renderList(); if (cur && g.indexOf(cur.id) >= 0) select(null, true); }, 0);
+    setTimeout(function () { var g = dedupeWelcome(); if (!g) return; animate = false; renderFolders(); renderList(false); if (cur && g.indexOf(cur.id) >= 0) select(null, true); }, 0);
   };
   document.addEventListener('na-sync', function () {
     var el = $('#syncst'); if (el) el.textContent = NA.sync.text();
