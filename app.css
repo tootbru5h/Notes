@@ -1106,3 +1106,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 /* v95: phone glass shows the text behind it (lighter fill, stronger blur) */
 html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.5) 0%,rgba(251,251,252,.62) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
 html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important}
+
+/* v96: anchor the undo pill to the visible area (not the layout viewport) so it stays above the iOS bar */
+@media(max-width:600px){html.vvp .histbar{top:calc(var(--vvt,0px) + var(--vvh,100%) - 112px)!important;bottom:auto!important}}
