@@ -1157,3 +1157,6 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .editpane,#edScroll{touch-action:pan-y pinch-zoom}
   #ed{max-width:100%;overflow-wrap:anywhere}
 }
+
+/* v102 phones: drawings run to the same 16px screen margin as the page, using the gutter reserved on the right */
+@media(max-width:600px){.att[data-k="draw"]{margin-right:-22px}}

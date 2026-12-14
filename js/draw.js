@@ -194,7 +194,7 @@
     document.addEventListener('pointermove', function (e) {
       if (!rs || e.pointerId !== rs.id) return;
       if (!rs.moved) { rs.moved = true; NA.Editor.checkpoint(); }
-      var maxW = Math.max(120, ed.getBoundingClientRect().width);
+      var maxW = Math.max(120, edW());
       var w = Math.max(120, Math.min(maxW, rs.w0 + e.clientX - rs.x0)), h = Math.max(90, Math.min(MAXH, rs.h0 + e.clientY - rs.y0));
       rs.box.style.width = Math.round(w) + 'px'; rs.box.style.height = Math.round(h) + 'px';
       rs.el.setAttribute('data-w', String(Math.round(w))); rs.el.setAttribute('data-h', String(Math.round(h)));
@@ -206,7 +206,7 @@
   /* ---- insert ---- */
   function insert() {
     var el = document.createElement('div'); el.className = 'att drw';
-    el.setAttribute('data-k', 'draw'); el.setAttribute('data-w', String(Math.round(Math.min(640, Math.max(240, ed.getBoundingClientRect().width))))); el.setAttribute('data-h', '260'); el.setAttribute('data-sv', '');
+    el.setAttribute('data-k', 'draw'); el.setAttribute('data-w', String(Math.round(Math.min(640, Math.max(240, edW()))))); el.setAttribute('data-h', '260'); el.setAttribute('data-sv', '');
     NA.Editor.insertAtt(el); last = el;
     S.tool = 'pen'; sync();
   }
@@ -221,6 +221,7 @@
 
   /* ---- phones: full-screen drawing sheet (no keyboard, no floating bars) ---- */
   function phone() { return innerWidth <= 600; }
+  function edW() { return ed.getBoundingClientRect().width + (phone() ? 22 : 0); }
   var sheetDirty = false;
   var sheet = document.createElement('div'); sheet.id = 'drawSheet'; sheet.hidden = true; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-label', 'Drawing');
   sheet.innerHTML = '<div class="ds-top">' +
@@ -291,7 +292,7 @@
       insert(); sTarget = last;
     } else if (!sheetDirty) { closeSheet(); return; } else NA.Editor.checkpoint();
     var c = cropOf(strokes) || { x: 0, y: 0, w: 240, h: 180 };
-    var maxW = Math.max(160, Math.round(ed.getBoundingClientRect().width)), k = Math.min(1, maxW / c.w);
+    var maxW = Math.max(160, Math.round(edW())), k = Math.min(1, maxW / c.w);
     var out = mapStrokes(strokes, k, -c.x * k, -c.y * k);
     sTarget.setAttribute('data-sv', ser(out)); sTarget.setAttribute('data-w', String(Math.round(c.w * k))); sTarget.setAttribute('data-h', String(Math.round(c.h * k)));
     if (sAr === 'fit') sTarget.removeAttribute('data-ar'); else sTarget.setAttribute('data-ar', sAr);
