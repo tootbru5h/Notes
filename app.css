@@ -1297,3 +1297,6 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v116 folder chevron only on the selected folder */
 .frow .tw{opacity:0;pointer-events:none;transition:opacity .15s}
 .frow.sel .tw{opacity:1;pointer-events:auto}
+
+/* v117 chevron sits after the title, before the count */
+.frow .tw{margin:0 4px 0 8px!important;transition:transform calc(var(--dur)*.5) var(--ease),opacity .15s!important;flex:none}
