@@ -1194,7 +1194,7 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 
 /* v105 desktop and tablet: the folders panel uses the same grouped cards as the phone, a little tighter */
 @media(min-width:601px){
-  .side-head{padding:14px 12px 8px 64px!important;min-height:64px;align-items:center}
+  .side-head{padding:8px 12px 8px 64px!important;min-height:56px;align-items:center}
   .side-head h2{font-size:1.25em;line-height:1.2;font-weight:700;padding:0}
   .side-head #btnNewFolder{width:40px;height:40px;min-width:40px;top:0;margin:0}
   #folderList.folders{padding:6px 12px 80px;display:block}
@@ -1216,4 +1216,4 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 /* v106 settings: section titles line up with the left edge of the white cards; no profile block */
 .sw .sw-st{margin-left:0;margin-right:0}
 .sw .sg>h4{margin-left:0!important;padding-left:0!important}
-@media(min-width:601px){#btnSide{top:15px}}
+@media(min-width:601px){#btnSide{top:8px}}
