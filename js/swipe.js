@@ -33,7 +33,21 @@
   function finish(go) {
     var c = cur, p = prev, back = panes() && panes().back;
     drag = false; on = false;
-    if (go && back) { document.getElementById(back).click(); }
+    if (go && back && c && p) {
+      /* slide the page the rest of the way off the screen, then switch views with no transitions so nothing jumps */
+      var T = 'transform 340ms cubic-bezier(.22,.8,.24,1), opacity 340ms ease, border-radius 340ms ease';
+      c.style.transition = p.style.transition = T;
+      c.style.borderRadius = '32px'; c.style.transform = 'translateX(' + W + 'px)';
+      p.style.transform = 'translateX(0)'; p.style.opacity = '1';
+      cur = prev = null;
+      setTimeout(function () {
+        app.classList.add('nosw');
+        document.getElementById(back).click();
+        [c, p].forEach(function (el) { el.style.transition = 'none'; el.style.transform = ''; el.style.opacity = ''; el.style.boxShadow = ''; el.style.borderRadius = ''; el.style.overflow = ''; el.style.visibility = ''; el.style.pointerEvents = ''; });
+        requestAnimationFrame(function () { requestAnimationFrame(function () { app.classList.remove('nosw'); [c, p].forEach(function (el) { el.style.transition = ''; }); }); });
+      }, 350);
+      return;
+    }
     clear(go ? 50 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur')) || 450) + 60, go);
     cur = prev = null;
   }

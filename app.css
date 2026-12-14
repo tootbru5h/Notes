@@ -1399,3 +1399,4 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .frow .tw.open .ic{transform:rotate(-90deg)}
 @media(min-width:601px){.frow .tw{right:26px!important;width:48px!important}.frow:has(.tw) .fm{right:78px!important}}
 .frow .tw .ic{margin-right:-1.5px}
+.app.nosw,.app.nosw *{transition:none!important;animation:none!important}
