@@ -115,7 +115,7 @@
     notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
     return c;
   }
-  var animate = true; var clickedF = null, lastFH = '';
+  var animate = true; var clickedF = null, lastFH = '', lastFK = '';
   function fic(id, def) {
     var o = ficons[id] || {}, inner, bg = o.bg;
     for (var pf = fById(id), g = 0; !bg && pf && pf.parent && g < 20; g++) { bg = (ficons[pf.parent] || {}).bg; pf = fById(pf.parent); }
@@ -175,7 +175,7 @@
       o = o || {};
       return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + (clickedF === id ? ' clk' : '') + '" role="button" tabindex="0"' + (o.menu ? ' draggable="true"' : '') + ' data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
         fic(id, ic) + '<span class="nm">' + esc(name) + '</span>' +
-        (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') + (id === 'all' ? '<span class="ct">' + (count || 0) + '</span>' : '') +
+        (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '<span class="ct">' + (count || 0) + '</span>') +
         (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';
     }
     h += row('all', 'All Notes', 'all', c.all);
@@ -184,7 +184,14 @@
       h += row(t.f.id, t.f.name, 'folder', c[t.f.id], { d: t.d, menu: true, tw: kids, open: t.f.open !== false });
     });
     h += '<div class="fsep"></div>' + row('trash', 'Recently Deleted', 'trash', c.trash);
-    var el = $('#folderList'); if (!animate && h === lastFH && el.firstChild) return; lastFH = h; el.classList.toggle('na', !animate); el.innerHTML = h;
+    var el = $('#folderList'), key = h.replace(/<span class="ct">\d+<\/span>/g, '<span class="ct"></span>');
+    if (!animate && h === lastFH && el.firstChild) return;
+    if (el.firstChild && key === lastFK) { /* only counts changed: update them in place */
+      var cts = el.querySelectorAll('.ct'), nv = h.match(/<span class="ct">(\d+)<\/span>/g) || [];
+      for (var k = 0; k < cts.length && k < nv.length; k++) { var t = nv[k].replace(/\D/g, ''); if (cts[k].textContent !== t) cts[k].textContent = t; }
+      lastFH = h; return;
+    }
+    lastFH = h; lastFK = key; el.classList.toggle('na', !animate); el.innerHTML = h;
   }
   function setFolder(id, keepView) {
     leave(); NA.S.folder = id; NA.saveSettings(); query = ''; $('#q').value = '';

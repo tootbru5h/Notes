@@ -1373,3 +1373,14 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v128 no note options button in the note header on phones */
 @media(max-width:600px){#btnNoteMenu{display:none!important}}
 .folders .frow,.folders .fsep{opacity:1!important;animation:none!important;transform:none}
+
+/* v129 counts on every folder; folders with subfolders show a chevron instead (down when closed, up when open) */
+.frow .tw{position:absolute!important;right:18px;top:50%;margin:-9px 0 0!important;opacity:1!important;pointer-events:auto!important;transform:rotate(90deg);z-index:1}
+.frow .tw.open{transform:rotate(-90deg)}
+.frow.sel .tw,.frow.clk.sel .tw{opacity:1!important;pointer-events:auto!important}
+.frow>.tw{translate:var(--sx,0px) 0}
+@media(min-width:601px){
+  .frow .tw{right:26px}
+  .frow .fm{right:calc(26px + 2.4ch + 10px)!important}
+  .frow:has(.tw) .fm{right:52px!important}
+}
