@@ -1217,3 +1217,15 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 .sw .sw-st{margin-left:0;margin-right:0}
 .sw .sg>h4{margin-left:0!important;padding-left:0!important}
 @media(min-width:601px){#btnSide{top:8px}}
+
+/* v107 tile view: glass tiles with room for more text */
+.scroll.gal{grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:12px}
+#notes.gal .row{flex-direction:column;align-items:stretch;padding:0!important;min-height:178px;border-radius:22px!important;background:var(--gfill)!important;box-shadow:var(--gedge),0 1px 4px rgba(0,0,0,.06)!important;-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);overflow:hidden;margin:0!important}
+#notes.gal .row .tx{padding:14px 16px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+#notes.gal .row .tt{font-weight:700}
+#notes.gal .row .sb{font-size:.86em;color:var(--ink2);white-space:nowrap}
+#notes.gal .row .sb b{margin-right:0}
+#notes.gal .row .pv{margin-top:6px;color:var(--ink2);font-size:.9em;line-height:1.38;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;line-clamp:7;overflow:hidden;white-space:normal;word-break:break-word}
+#notes.gal .row.sel{background:color-mix(in srgb,var(--ink) 9%,var(--bg2))!important}
+#notes.gal .row .fl{margin-top:auto;padding-top:8px}
+#notes.gal .row+.row::before{display:none}

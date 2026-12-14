@@ -215,7 +215,9 @@
     var f = fById(n.folder), sel = cur && cur.id === n.id;
     return '<div class="row' + (sel ? ' sel' : '') + '" role="listitem" draggable="true" tabindex="0" data-id="' + n.id + '" data-att="' + esc(n.atts && n.atts[0] || '') + '" style="--i:' + Math.min(i, 14) + '">' +
       '<div class="tx"><div class="tt">' + (n.pinned ? NA.icon('pin') : '') + '<span>' + esc(n.title || 'New Note') + '</span></div>' +
-      '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b>' + esc(n.snip || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>' +
+      (NA.S.listView === 'gallery'
+        ? '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b></div><div class="pv">' + esc(lines(n.html).slice(1).join('  ').slice(0, 420) || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>'
+        : '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b>' + esc(n.snip || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>') +
       (showFolder && f ? '<div class="fl">' + NA.icon('folder') + '<span>' + esc(f.name) + '</span></div>' : '') + '</div></div>';
   }
   function renderList(anim) {

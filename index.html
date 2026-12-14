@@ -19,8 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=51">
-<link rel="stylesheet" href="swipe-row.css?v=51">
+<link rel="stylesheet" href="app.css?v=52">
+<link rel="stylesheet" href="swipe-row.css?v=52">
 </head>
 <body>
 
@@ -68,6 +68,7 @@
 <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/></symbol>
 <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></symbol>
 <symbol id="i-pin" viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4" stroke-linecap="round"/></symbol>
 <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></g></symbol>
 <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
 <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
@@ -109,7 +110,7 @@
     <div class="ltitle"><h1 id="listTitle">All Notes</h1><span id="listCount"></span></div>
     <div class="scroll" id="notes" role="list"></div>
     <div class="lfoot glass">
-      <button class="ib" id="btnListMenu" aria-label="View and sort" title="View and sort"><svg class="ic"><use href="#i-more"/></svg></button>
+      <button class="ib" id="btnListMenu" aria-label="View and sort" title="View and sort"><svg class="ic"><use href="#i-filter"/></svg></button>
       <label class="search"><svg class="ic"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Search" aria-label="Search notes" autocomplete="off"></label>
     </div>
   </section>
@@ -179,22 +180,22 @@
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
 
-<script src="js/core.js?v=51"></script>
-<script src="js/vendor/supabase.js?v=51"></script>
-<script src="js/config.js?v=51"></script>
-<script src="js/cloud.js?v=51"></script>
-<script src="js/sync.js?v=51"></script>
-<script src="js/editor.js?v=51"></script>
-<script src="js/attach.js?v=51"></script>
-<script src="js/draw.js?v=51"></script>
-<script src="js/find.js?v=51"></script>
-<script src="js/mag.js?v=51"></script>
-<script src="js/colorpicker.js?v=51"></script>
-<script src="js/ui.js?v=51"></script>
-<script src="js/backup.js?v=51"></script>
-<script src="js/swipe.js?v=51"></script>
-<script src="js/viewport.js?v=51"></script>
-<script src="js/pwa.js?v=51"></script>
+<script src="js/core.js?v=52"></script>
+<script src="js/vendor/supabase.js?v=52"></script>
+<script src="js/config.js?v=52"></script>
+<script src="js/cloud.js?v=52"></script>
+<script src="js/sync.js?v=52"></script>
+<script src="js/editor.js?v=52"></script>
+<script src="js/attach.js?v=52"></script>
+<script src="js/draw.js?v=52"></script>
+<script src="js/find.js?v=52"></script>
+<script src="js/mag.js?v=52"></script>
+<script src="js/colorpicker.js?v=52"></script>
+<script src="js/ui.js?v=52"></script>
+<script src="js/backup.js?v=52"></script>
+<script src="js/swipe.js?v=52"></script>
+<script src="js/viewport.js?v=52"></script>
+<script src="js/pwa.js?v=52"></script>
 <script type="module" src="js/lg.js"></script>
 </body>
 </html>
