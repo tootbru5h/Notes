@@ -62,6 +62,10 @@
     var b = e.target.closest && e.target.closest('button'); if (!b || b.closest('#menu')) return;
     skipAnchor = b; clearTimeout(skipT); skipT = setTimeout(function () { skipAnchor = null; }, 1500);
   }, true);
+  document.addEventListener('pointerdown', function (e) { if (menuOn && !menuEl.contains(e.target)) closeMenu(); }, true);
+  document.addEventListener('keydown', function (e) { if (menuOn && e.key === 'Escape') { closeMenu(); } }, true);
+  window.addEventListener('blur', function () { if (menuOn) closeMenu(); });
+  document.addEventListener('scroll', function (e) { if (menuOn && !menuEl.contains(e.target)) closeMenu(); }, true);
   function openMenu(anchor, build) {
     if (anchor === skipAnchor) { skipAnchor = null; return; }
     if (anchor === lastAnchor && Date.now() - closedAt < 250) return;
