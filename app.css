@@ -1039,3 +1039,7 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .sw .sw-card{box-shadow:none!important}
 .sw .sw-top{box-shadow:none!important;padding-bottom:6px}
 .sw .sw-av{background:#48484a!important;color:#fff!important}
+
+/* v82 closing plays the opening curve backwards, so it feels as smooth as opening and takes the same time */
+#settings.sheet.sw:not(.on):not([hidden]){transition:opacity var(--dur) var(--ease-rev),transform var(--dur) var(--ease-rev)!important}
+.scrim:not(.on){transition:opacity var(--dur) var(--ease-rev)}

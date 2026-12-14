@@ -97,6 +97,7 @@
     r.dataset.theme = dark ? 'dark' : 'light';
     var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', dark ? '#1c1c1e' : '#ffffff');
     r.style.setProperty('--ease', NA.easeStr());
+    var e = S.ease; r.style.setProperty('--ease-rev', NA.easeStr([1 - e[2], 1 - e[3], 1 - e[0], 1 - e[1]]));
     r.style.setProperty('--dur', S.dur + 'ms');
     var f = NA.FONTS.filter(function (x) { return x.k === S.font; })[0] || NA.FONTS[0];
     r.style.setProperty('--note-font', f.css);
