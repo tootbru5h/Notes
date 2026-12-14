@@ -302,6 +302,7 @@
     var n = { id: NA.uid('n'), folder: defaultFolder(), html: '<div><br></div>', title: '', snip: '', text: '', atts: [], created: Date.now(), updated: Date.now(), pinned: false, del: null };
     notes.unshift(n); save(n); query = ''; $('#q').value = '';
     animate = false; renderFolders(); renderList(false); select(n.id);
+    Ed.focusTitle(); /* straight away, inside the tap, so iOS shows the keyboard */
     setTimeout(function () { Ed.focusTitle(); }, 60);
     return n;
   }
