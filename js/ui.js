@@ -550,7 +550,7 @@
     var preOpts = NA.PRESETS.map(function (p) { return [p.k, p.label]; }).concat(curP ? [] : [['custom', 'Custom']]);
     function crow(k, label) {
       var P = k === 'accent' ? NA.ACCENTS : NA.SELS, hx = k === 'accent' ? S.accentHex : S.selHex, custom = S[k] === 'custom', pr = P[S[k]] || P[Object.keys(P)[0]];
-      return '<button type="button" class="ir crow" data-color="' + k + '" data-l="' + label.toLowerCase() + '"><span class="il">' + label + '</span><span class="ic2"><i class="csw" style="background:' + (custom ? hx : pr[1]) + '"></i><span class="cname">' + NA.esc(custom ? hx.toUpperCase() : pr[0]) + '</span></span></button>';
+      return '<button type="button" class="ir crow" data-color="' + k + '" data-l="' + label.toLowerCase() + '" aria-label="' + label + ': ' + NA.esc(custom ? hx.toUpperCase() : pr[0]) + '"><span class="il">' + label + '</span><span class="ic2"><i class="csw" style="background:' + (custom ? hx : pr[1]) + '"></i></span></button>';
     }
     function arow(id, label) { return '<button type="button" class="ir arow" id="' + id + '" data-l="' + label.toLowerCase() + '">' + label + '</button>'; }
     function card(inner, l) { return '<div class="sw-card"' + (l ? ' data-l="' + l + '"' : '') + '>' + inner + '</div>'; }
@@ -567,18 +567,17 @@
       { k: 'data', label: 'Storage and sync', c: '#8e8e93', ic: '<path d="M7 18.5a4.3 4.3 0 0 1-.6-8.55A5.7 5.7 0 0 1 17.3 8.9 4.8 4.8 0 0 1 17.5 18.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' }
     ];
     var P = {};
-    P.look = grp('Mode', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)))) +
-      grp('Colors', card(crow('sel', 'Highlight') + crow('accent', 'Accent'))) +
-      grp('Interface size', card(rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
-    P.text = grp('Font', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll))) +
-      grp('Size', card(rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); })));
-    P.motion = grp('Curve', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier)) +
-      grp('Timing', card(rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
+    P.look = grp('', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)) + crow('sel', 'Highlight') + crow('accent', 'Accent') +
+      rg2('uiScale', 'Interface size', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
+    P.text = grp('', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) +
+      rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); })));
+    P.motion = grp('', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier +
+      rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
     P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
       row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group)));
     var APPRUN = (function () { var sc = document.querySelector('script[src*="js/core.js"]'), m = sc && /[?&]v=(\d+)/.exec(sc.src); return m ? +m[1] : 0; })();
-    P.data = grp('Storage', card('<div class="sw-pad stor" id="stor" data-l="storage used">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>'))) +
-      (NA.cloud ? grp('Account', card(row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in'))) : '') +
+    P.data = grp('', card('<div class="sw-pad stor" id="stor" data-l="storage used">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') +
+      (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') : ''))) +
       grp('App', card(row('Version', '<span id="appVer">v' + (APPRUN || '') + '</span>') + arow('appReload', 'Reload latest version'))) +
       grp('Backup', card(arow('bkExp', 'Export notes') + arow('bkImp', 'Import notes') + '<div class="sw-pad stor" id="bkMsg" data-l="backup"></div>'));
     sheet.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#appReload'); if (b && window.NA_hardReload) { b.textContent = 'Reloading...'; window.NA_hardReload(); } });

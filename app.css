@@ -1229,3 +1229,11 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 #notes.gal .row.sel{background:color-mix(in srgb,var(--ink) 9%,var(--bg2))!important}
 #notes.gal .row .fl{margin-top:auto;padding-top:8px}
 #notes.gal .row+.row::before{display:none}
+
+/* v108 settings: merged cards, no empty pad, smaller thumbs, swatch-only color rows */
+.sw .sw-pad:empty{display:none!important}
+.sw .crow::after{display:none!important}
+.sw .crow .cname{display:none}
+.sheet input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
+.sheet input[type=range]::-moz-range-thumb{width:18px;height:18px}
+.sw .sw-st+.sg>.sw-card{margin-top:0}
