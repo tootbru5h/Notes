@@ -29,11 +29,13 @@
   function bg(el) { while (el) { var c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; el = el.parentElement; } return getComputedStyle(document.body).backgroundColor; }
   function sync() {
     var el = null, v = app.dataset.view;
-    el = innerWidth <= 600 ? (v === 'note' ? app.querySelector('.editpane') : v === 'list' ? app.querySelector('.listpane') : app.querySelector('.side')) : app.querySelector('.editpane');
+    var st = document.getElementById('settings');
+    el = innerWidth <= 600 && st && st.classList.contains('on') ? st : innerWidth <= 600 ? (v === 'note' ? app.querySelector('.editpane') : v === 'list' ? app.querySelector('.listpane') : app.querySelector('.side')) : app.querySelector('.editpane');
     var c = el ? bg(el) : getComputedStyle(root).getPropertyValue('--bg') || bg(document.body);
     if (meta.getAttribute('content') !== c) meta.setAttribute('content', c); if (root.style.backgroundColor !== c) root.style.backgroundColor = c; if (document.body.style.backgroundColor !== c) document.body.style.backgroundColor = c;
   }
   new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['data-view'] });
+  var stEl = document.getElementById('settings'); if (stEl) new MutationObserver(sync).observe(stEl, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
   window.addEventListener('resize', sync); window.addEventListener('na-settings', sync);
   setTimeout(sync, 60); setTimeout(sync, 600);

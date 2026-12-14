@@ -1081,3 +1081,10 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   .histbar{height:44px!important;padding:0!important;align-items:center}
   .histbar .ib{width:44px!important;height:44px!important}
 }
+
+/* v90 phone: settings fills the whole screen top to bottom so the status bar takes its gray */
+@media(max-width:600px){
+  #settings.sheet.sw:not([hidden]){top:0!important;border-radius:0!important}
+  .sw .sw-top{padding-top:calc(16px + env(safe-area-inset-top))!important}
+  .sw .sw-body{padding-top:calc(72px + env(safe-area-inset-top))!important}
+}
