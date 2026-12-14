@@ -1339,3 +1339,9 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   .frow .fm{right:calc(14px + 2.2ch + 12px)!important}
   .fsep+.frow,.frow:first-child:has(+.fsep){padding-top:12px!important;padding-bottom:12px!important}
 }
+
+/* v123 desktop folders: no divider lines between pills, every row the same height */
+@media(min-width:601px){
+  .frow+.frow::before,.fsep+.frow::before{display:none!important}
+  .frow,.fsep+.frow,.frow:first-child:has(+.fsep){box-sizing:border-box;min-height:50px;padding-top:0!important;padding-bottom:0!important;align-items:center}
+}
