@@ -1392,3 +1392,10 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   #notes .row{-webkit-tap-highlight-color:transparent;transition:background .12s,transform .12s}
 }
 .frow .ct,.frow:hover .ct,.frow:focus-within .ct,.frow:active .ct{opacity:1!important}
+
+/* v131 bigger chevron tap area, icon right-aligned with the counts */
+.frow .tw{width:56px!important;height:100%!important;top:0!important;bottom:0;margin:0!important;right:18px!important;display:flex!important;align-items:center;justify-content:flex-end;transform:none!important;border-radius:0}
+.frow .tw .ic{width:14px;height:14px;transform:rotate(90deg);transition:transform calc(var(--dur)*.5) var(--ease)}
+.frow .tw.open .ic{transform:rotate(-90deg)}
+@media(min-width:601px){.frow .tw{right:26px!important;width:48px!important}.frow:has(.tw) .fm{right:78px!important}}
+.frow .tw .ic{margin-right:-1.5px}
