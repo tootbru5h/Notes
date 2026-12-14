@@ -115,7 +115,7 @@
     notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
     return c;
   }
-  var animate = true;
+  var animate = true; var clickedF = null;
   function fic(id, def) {
     var o = ficons[id] || {}, inner, bg = o.bg;
     for (var pf = fById(id), g = 0; !bg && pf && pf.parent && g < 20; g++) { bg = (ficons[pf.parent] || {}).bg; pf = fById(pf.parent); }
@@ -173,7 +173,7 @@
     var c = counts(), h = '', i = 0;
     function row(id, name, ic, count, o) {
       o = o || {};
-      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0"' + (o.menu ? ' draggable="true"' : '') + ' data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
+      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + (clickedF === id ? ' clk' : '') + '" role="button" tabindex="0"' + (o.menu ? ' draggable="true"' : '') + ' data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
         fic(id, ic) + '<span class="nm">' + esc(name) + '</span>' +
         (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') + '<span class="ct">' + (count || 0) + '</span>' +
         (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';
@@ -433,7 +433,7 @@
     inp.focus(); inp.select();
   }
   $('#folderList').addEventListener('click', function (e) {
-    var r = e.target.closest('.frow'); if (!r || e.target.closest('.fic,.tw,.fm,.fren')) return;
+    var r = e.target.closest('.frow'); if (!r || e.target.closest('.fic,.tw,.fm,.fren')) return; clickedF = r.dataset.f;
     var id = r.dataset.f, now = Date.now();
     if (lastFc.id === id && now - lastFc.t < 450 && fById(id)) { lastFc.t = 0; setTimeout(function () { startRename(id); }, 60); return; }
     lastFc = { id: id, t: now };
