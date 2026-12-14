@@ -1345,3 +1345,14 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   .frow+.frow::before,.fsep+.frow::before{display:none!important}
   .frow,.fsep+.frow,.frow:first-child:has(+.fsep){box-sizing:border-box;min-height:50px;padding-top:0!important;padding-bottom:0!important;align-items:center}
 }
+
+/* v124 folder row swipe actions, no counts on created folders, chevron at the right edge */
+.frow>:not(.swa){translate:var(--sx,0px) 0;transition:translate var(--dur,450ms) var(--ease,ease)}
+.frow.swo{--sx:-136px}
+.frow.swg>*{transition:none!important}
+.frow .swa{position:absolute;top:0;right:0;bottom:0;width:max(0px,calc(var(--sx,0px)*-1));display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:0 16px 0 0;box-sizing:border-box;overflow:hidden;transition:width var(--dur,450ms) var(--ease,ease);z-index:2;transform:none}
+.frow.swg .swa{transition:none}
+.frow .swb{flex:0 0 52px;width:52px;height:52px;border-radius:50%;border:0;display:grid;place-items:center;padding:0;cursor:pointer}
+.frow{overflow:hidden}
+.frow .tw{margin:0 0 0 8px!important}
+@media(min-width:601px){.frow .fm{right:14px!important}.frow:has(.tw) .fm{right:46px!important}}

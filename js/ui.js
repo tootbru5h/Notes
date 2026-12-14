@@ -175,7 +175,7 @@
       o = o || {};
       return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + (clickedF === id ? ' clk' : '') + '" role="button" tabindex="0"' + (o.menu ? ' draggable="true"' : '') + ' data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
         fic(id, ic) + '<span class="nm">' + esc(name) + '</span>' +
-        (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') + '<span class="ct">' + (count || 0) + '</span>' +
+        (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') + (id === 'all' ? '<span class="ct">' + (count || 0) + '</span>' : '') +
         (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';
     }
     h += row('all', 'All Notes', 'all', c.all);
@@ -216,6 +216,61 @@
       } }
     ]));
   }
+  function moveFolder(id, to) {
+    var f = fById(id); if (!f || (f.parent || null) === (to || null)) return;
+    f.parent = to || null; if (to) { var p = fById(to); if (p) p.open = true; }
+    saveFolders(); animate = false; renderFolders(); NA.toast(to ? 'Moved into ' + fById(to).name : 'Moved to top level');
+  }
+  function moveFolderMenu(id, anchor) {
+    var f = fById(id); if (!f) return; var bad = descendants(id);
+    var items = [{ head: 'Move to' }, { label: 'Top level', icon: 'all', chk: !f.parent, fn: function () { moveFolder(id, null); } }];
+    folderTree().forEach(function (t) { if (bad.indexOf(t.f.id) >= 0) return; items.push({ label: t.f.name, icon: 'folder', indent: t.d, chk: f.parent === t.f.id, fn: function () { moveFolder(id, t.f.id); } }); });
+    openMenu(anchor, listMenu(items));
+  }
+  (function () { /* swipe a folder row left for Move and options */
+    var box = $('#folderList'), W = 136, s = null, open = null;
+    function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); if (open === r) open = null; }
+    function actions(r) {
+      var a = r.querySelector('.swa'); if (a) return a;
+      a = document.createElement('div'); a.className = 'swa';
+      a.innerHTML = '<button type="button" class="swb mv" data-fsw="move" aria-label="Move">' + NA.icon('folder') + '</button><button type="button" class="swb dl" data-fsw="more" aria-label="Options">' + NA.icon('more') + '</button>';
+      r.appendChild(a); return a;
+    }
+    box.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || e.target.closest('.swa')) { s = null; return; }
+      var r = e.target.closest('.frow[draggable]'); if (open && open !== r) close();
+      if (!r) { s = null; return; }
+      var t = e.touches[0]; s = { r: r, x: t.clientX, y: t.clientY, base: r.classList.contains('swo') ? -W : 0, lock: '', pos: 0 };
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (!s) return; var t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!s.lock) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        s.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+        if (s.lock === 'h') { actions(s.r); s.r.classList.add('swg'); }
+      }
+      if (s.lock !== 'h') return;
+      e.preventDefault(); s.pos = Math.max(-W - 30, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px');
+    }, { passive: false });
+    function end() {
+      if (!s) return; var c = s; s = null; if (c.lock !== 'h') return;
+      c.r.classList.remove('swg'); c.r.style.removeProperty('--sx'); c.r.__sw = Date.now();
+      if (c.pos < -W / 2) { c.r.classList.add('swo'); open = c.r; } else close(c.r);
+    }
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.swb');
+      if (b) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        var r = b.closest('.frow'), id = r.dataset.f;
+        if (b.dataset.fsw === 'move') moveFolderMenu(id, b); else folderMenu(id, b);
+        setTimeout(function () { close(r); }, 300); return;
+      }
+      var row = e.target.closest('.frow');
+      if (row && row.__sw && Date.now() - row.__sw < 400) { e.stopImmediatePropagation(); return; }
+      if (open) { e.stopImmediatePropagation(); close(); }
+    }, true);
+  })();
   function defaultFolder() { if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && fById(NA.S.folder)) return NA.S.folder; return null; }
 
   /* ---------- list ---------- */
