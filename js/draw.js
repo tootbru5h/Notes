@@ -230,29 +230,54 @@
     '<div class="ds-area"></div><div class="ds-tools"></div>';
   document.body.appendChild(sheet);
   sheetTray = document.createElement('div'); sheetTray.className = 'drwtools ds-tray glass'; sheetTray.innerHTML = tray.innerHTML;
+  sheetTray.insertAdjacentHTML('beforeend', '<button type="button" class="ds-ar" data-t="ar" aria-label="Shape" title="Shape of the saved drawing">Fit</button>');
   sheet.querySelector('.ds-tools').appendChild(sheetTray);
   var sArea = sheet.querySelector('.ds-area'), sAtt = null, sTarget = null, sUndo = [], sRedo = [], sc = null, sz = null, sOpen = false;
   function sSvg() { return sAtt && sAtt.querySelector('.drwsvg'); }
   function sRedraw() { var svg = sSvg(); if (!svg) return; while (svg.firstChild) svg.removeChild(svg.firstChild); sAtt.__strokes.forEach(function (st) { svg.appendChild(pathEl(st)); }); }
   function sBtns() {
+    if (sAtt) sFrame();
     var u = sheet.querySelector('[data-a="undo"]'), r = sheet.querySelector('[data-a="redo"]');
     u.disabled = !sUndo.length; r.disabled = !sRedo.length;
   }
   function sPush(snap) { sUndo.push(snap); sRedo = []; sheetDirty = true; sBtns(); }
+  var ARS = [['fit', 'Fit', 0], ['1:1', '1:1', 1], ['4:3', '4:3', 4 / 3], ['4:5', '4:5', 4 / 5]], sAr = 'fit', PAD = 18;
+  function arLabel() { var x = ARS.filter(function (r) { return r[0] === sAr; })[0] || ARS[0]; return x[1]; }
+  function mapStrokes(list, k, dx, dy) { return list.map(function (st) { return { c: st.c, w: +(st.w * k).toFixed(2), p: st.p.map(function (q) { return [+(q[0] * k + dx).toFixed(1), +(q[1] * k + dy).toFixed(1)]; }) }; }); }
+  /* the frame that wraps what was drawn, with white space added to reach the chosen shape */
+  function cropOf(strokes) {
+    if (!strokes.length) return null;
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    strokes.forEach(function (st) { var h = st.w / 2; st.p.forEach(function (q) { x0 = Math.min(x0, q[0] - h); y0 = Math.min(y0, q[1] - h); x1 = Math.max(x1, q[0] + h); y1 = Math.max(y1, q[1] + h); }); });
+    var w = x1 - x0 + PAD * 2, h = y1 - y0 + PAD * 2, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    var r = (ARS.filter(function (a) { return a[0] === sAr; })[0] || ARS[0])[2];
+    if (r) { if (w / h < r) w = h * r; else h = w / r; }
+    w = Math.max(w, 120); h = Math.max(h, 90);
+    return { x: cx - w / 2, y: cy - h / 2, w: w, h: h };
+  }
+  function sFrame() {
+    var box = sAtt && sAtt.querySelector('.drwbox'); if (!box) return;
+    var f = box.querySelector('.ds-frame'); if (!f) { f = document.createElement('div'); f.className = 'ds-frame'; box.appendChild(f); }
+    var c = cropOf(sAtt.__strokes); f.hidden = !c;
+    if (c) { f.style.left = c.x + 'px'; f.style.top = c.y + 'px'; f.style.width = c.w + 'px'; f.style.height = c.h + 'px'; }
+    var ab = sheetTray.querySelector('.ds-ar'); if (ab) ab.textContent = arLabel();
+  }
   function openSheet(target) {
     if (sOpen) return;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     sOpen = true; sTarget = target || null; sUndo = []; sRedo = []; sheetDirty = false;
     sheet.hidden = false; void sheet.offsetWidth;
-    var aw = sArea.clientWidth - 32, ah = sArea.clientHeight - 32;
+    var aw = Math.round(sArea.clientWidth), ah = Math.round(sArea.clientHeight);
     sAtt = document.createElement('div'); sAtt.className = 'att drw'; sAtt.setAttribute('data-k', 'draw');
+    var strokes = [];
+    sAr = (target && target.getAttribute('data-ar')) || 'fit';
     if (target) {
-      ['data-w', 'data-h', 'data-sv', 'data-grid'].forEach(function (a) { if (target.hasAttribute(a)) sAtt.setAttribute(a, target.getAttribute(a)); });
-      var tw = parseFloat(sAtt.getAttribute('data-w')) || aw; if (tw > aw) { var k = aw / tw; sAtt.setAttribute('data-w', String(Math.round(aw))); sAtt.setAttribute('data-h', String(Math.round((parseFloat(sAtt.getAttribute('data-h')) || 260) * k))); sAtt.setAttribute('data-sv', ser(parse(sAtt.getAttribute('data-sv')).map(function (st) { return { c: st.c, w: st.w * k, p: st.p.map(function (q) { return [+(q[0] * k).toFixed(1), +(q[1] * k).toFixed(1)]; }) }; }))); }
-    } else {
-      var side = Math.max(160, Math.min(aw, ah, 640)); sAtt.setAttribute('data-w', String(Math.round(side))); sAtt.setAttribute('data-h', String(Math.round(side))); sAtt.setAttribute('data-sv', '');
+      var tw = parseFloat(target.getAttribute('data-w')) || aw, th = parseFloat(target.getAttribute('data-h')) || 260, k = Math.min(1, (aw - 16) / tw, (ah - 16) / th);
+      strokes = mapStrokes(parse(target.getAttribute('data-sv')), k, (aw - tw * k) / 2, (ah - th * k) / 2);
+      if (target.hasAttribute('data-grid')) sAtt.setAttribute('data-grid', target.getAttribute('data-grid'));
     }
-    build(sAtt); sArea.replaceChildren(sAtt); sBtns(); sync();
+    sAtt.setAttribute('data-w', String(aw)); sAtt.setAttribute('data-h', String(ah)); sAtt.setAttribute('data-sv', ser(strokes));
+    build(sAtt); sArea.replaceChildren(sAtt); sBtns(); sync(); sFrame();
     requestAnimationFrame(function () { sheet.classList.add('open'); });
   }
   function closeSheet() {
@@ -260,12 +285,16 @@
     setTimeout(function () { if (!sOpen) { sheet.hidden = true; sArea.replaceChildren(); sAtt = null; } }, (NA.S && NA.S.dur || 450) + 80);
   }
   function commitSheet() {
-    var strokes = sAtt.__strokes, w = sAtt.getAttribute('data-w'), h = sAtt.getAttribute('data-h'), g = sAtt.getAttribute('data-grid');
+    var strokes = sAtt.__strokes, g = sAtt.getAttribute('data-grid');
     if (!sTarget) {
       if (!strokes.length) { closeSheet(); return; }
       insert(); sTarget = last;
     } else if (!sheetDirty) { closeSheet(); return; } else NA.Editor.checkpoint();
-    sTarget.setAttribute('data-sv', ser(strokes)); sTarget.setAttribute('data-w', w); sTarget.setAttribute('data-h', h);
+    var c = cropOf(strokes) || { x: 0, y: 0, w: 240, h: 180 };
+    var maxW = Math.max(160, Math.round(ed.getBoundingClientRect().width)), k = Math.min(1, maxW / c.w);
+    var out = mapStrokes(strokes, k, -c.x * k, -c.y * k);
+    sTarget.setAttribute('data-sv', ser(out)); sTarget.setAttribute('data-w', String(Math.round(c.w * k))); sTarget.setAttribute('data-h', String(Math.round(c.h * k)));
+    if (sAr === 'fit') sTarget.removeAttribute('data-ar'); else sTarget.setAttribute('data-ar', sAr);
     if (g) sTarget.setAttribute('data-grid', g); else sTarget.removeAttribute('data-grid');
     build(sTarget); NA.Editor.queue(); closeSheet();
   }
@@ -286,6 +315,7 @@
     if (b.classList.contains('dc')) { S.color = b.dataset.c; S.tool = 'pen'; }
     else if (b.classList.contains('dw')) { S.width = parseFloat(b.dataset.w); S.tool = 'pen'; }
     else if (b.dataset.t === 'pen' || b.dataset.t === 'eraser') S.tool = b.dataset.t;
+    else if (b.dataset.t === 'ar') { var i = 0; ARS.forEach(function (r, n) { if (r[0] === sAr) i = n; }); sAr = ARS[(i + 1) % ARS.length][0]; if (sAtt.__strokes.length) sheetDirty = true; sFrame(); return; }
     else if (b.dataset.t === 'grid') { toggleGrid(b, sAtt); return; }
     else if (b.dataset.t === 'clear') { if (!sAtt.__strokes.length) return; sPush(ser(sAtt.__strokes)); sAtt.__strokes = []; sRedraw(); sBtns(); }
     sync();

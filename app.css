@@ -1139,3 +1139,14 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 #drawSheet .ds-tray .dsep{display:none}
 #drawSheet .ds-tray .dt,#drawSheet .ds-tray .dw{width:44px;height:44px}
 #drawSheet .ds-tray .dc{width:28px;height:28px;margin:0 3px}
+
+/* v100 drawing sheet: paper fills the screen; a dashed frame shows what gets saved */
+#drawSheet .ds-area{padding:0;display:block;overflow:hidden}
+#drawSheet .att{max-width:none;width:100%;height:100%}
+#drawSheet .drwbox{border-radius:0;box-shadow:none!important;max-width:none}
+#drawSheet .drwsvg{border-radius:0}
+#drawSheet .drwrz{display:none}
+#drawSheet .ds-frame{position:absolute;pointer-events:none;border:1.5px dashed color-mix(in srgb,var(--ink) 38%,transparent);border-radius:10px}
+#drawSheet .ds-frame[hidden]{display:none}
+#drawSheet .ds-ar{height:44px;min-width:56px;padding:0 14px;border:0;border-radius:22px;background:none;color:var(--ink);font:600 15px/1 inherit;font-family:inherit;cursor:pointer}
+#drawSheet .ds-ar:active{background:rgba(120,120,128,.18)}
