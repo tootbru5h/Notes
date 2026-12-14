@@ -62,8 +62,10 @@
   (function () {
     var pane = $('#editPane'), grp = tb.querySelector('.tbgrp'), back = $('#btnBackList');
     function fit() {
-      var need = grp.offsetWidth + (innerWidth >= 900 ? 230 + 86 : 40) + 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0);
-      tb.classList.toggle('narrow', innerWidth > 600 && pane.clientWidth < need);
+      var extra = 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0), icon = grp.offsetWidth + 40 + extra, full = grp.offsetWidth + 230 + 86 + extra;
+      tb.classList.toggle('narrow', innerWidth > 600 && pane.clientWidth < icon);
+      /* not enough room for the open pill: keep just the round search button in the toolbar row */
+      tb.classList.toggle('compact', innerWidth >= 900 && pane.clientWidth >= icon && pane.clientWidth < full);
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(pane); window.addEventListener('resize', fit); fit(); setTimeout(fit, 300);
   })();
