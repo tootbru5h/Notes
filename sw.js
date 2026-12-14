@@ -1,7 +1,7 @@
 /* Offline support: keeps a copy of the app on this device.
    Online: the newest files are used (falls back to the saved copy if the network is slow or gone).
    Offline: the saved copy opens the app. Notes themselves live in the browser database, not here. */
-const V = 'notes-app-v5';
+const V = 'notes-app-v6';
 const FILES = [
  "./",
  "index.html",
@@ -33,7 +33,7 @@ const FILES = [
  "js/vendor/supabase.js"
 ];
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(V).then(function (c) { return Promise.all(FILES.map(function (f) { return c.add(f).catch(function () { }); })); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(V).then(function (c) { return Promise.all(FILES.map(function (f) { return c.add(new Request(f, { cache: 'reload' })).catch(function () { }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== V; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
@@ -46,7 +46,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith((async function () {
       var cache = await caches.open(V);
       try {
-        var res = await Promise.race([fetch(req), timeout(4000)]);
+        var res = await Promise.race([fetch(req, { cache: 'no-cache' }), timeout(4000)]);
         if (res && res.ok) cache.put(req, res.clone());
         return res;
       } catch (err) {
