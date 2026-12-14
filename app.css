@@ -1014,7 +1014,7 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 
 /* v77 phone: search row sits close to the bottom edge, panes that are off screen draw nothing (no stray edge line) */
 @media(max-width:600px){
-  .lfoot{bottom:auto!important;margin-bottom:10px!important}
+  .lfoot{bottom:auto!important;margin-bottom:max(22px,env(safe-area-inset-bottom))!important}
   .app[data-view="folders"] .listpane,.app[data-view="folders"] .editpane,.app[data-view="list"] .editpane{visibility:hidden;transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),visibility 0s var(--dur)}
 }
 /* v78 phone: title, count, date headings and row text all start on the same line */
