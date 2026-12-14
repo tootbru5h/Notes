@@ -526,9 +526,9 @@
   });
 
   /* ---------- settings sheet ---------- */
-  var sheet = $('#settings');
-  function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); sheet.style.setProperty('--setl', (innerWidth > 600 ? (NA.S.sideW || 260) : 0) + 'px'); scrim.classList.remove('on'); renderSettings(); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); var c = sheet.querySelector('button'); if (c) c.focus({ preventScroll: true }); }
-  function closeSettings() { sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 500); }
+  var sheet = $('#settings'), lastPane = null;
+  function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); sheet.style.setProperty('--setl', (innerWidth > 600 ? (NA.S.sideW || 260) : 0) + 'px'); renderSettings(); scrim.classList.add('on'); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); var c = sheet.querySelector('button'); if (c) c.focus({ preventScroll: true }); }
+  function closeSettings() { if (NA.colorPicker) NA.colorPicker.close(); sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 500); }
   $('#btnSettings').addEventListener('click', openSettings);
   function commit() { NA.applySettings(); NA.saveSettings(); }
   var TOP = 72, PER = 40, X0 = 15, XW = 70;
@@ -536,35 +536,87 @@
     var S = NA.S;
     function seg(id, opts, val) { return '<div class="seg" data-seg="' + id + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (val === o[0] ? 'on' : '') + '">' + (o[2] ? NA.icon(o[2]) : '') + '<span>' + o[1] + '</span></button>'; }).join('') + '</div>'; }
     function rngOld(id, label, min, max, step, val, fmt) { return '<div class="rg"><span>' + label + '</span><input type="range" data-r="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"><output>' + fmt(val) + '</output></div>'; }
-    function row(label, ctl) { return '<div class="ir"><span class="il">' + label + '</span><div class="ic2">' + ctl + '</div></div>'; }
+    function row(label, ctl) { return '<div class="ir" data-l="' + label.toLowerCase() + '"><span class="il">' + label + '</span><div class="ic2">' + ctl + '</div></div>'; }
     function dd(id, opts, val, sw) {
       return '<label class="dd' + (sw ? ' hs' : '') + '">' + (sw ? '<i class="dsw" style="background:' + sw(val) + '"></i>' : '') + '<select data-dd="' + id + '" aria-label="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
     }
-    function tgl(k, label, on) { return '<div class="ir tgl' + (on ? ' on' : '') + '" data-tgl="' + k + '" role="switch" aria-checked="' + !!on + '" tabindex="0"><span class="il">' + label + '</span><div class="ic2"><span class="sw2"></span></div></div>'; }
-    function rg2(id, label, min, max, step, val, fmt) { return '<div class="ir rg"><span class="il">' + label + '</span><div class="ic2"><input type="range" data-r="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"><output>' + fmt(val) + '</output></div></div>'; }
+    function tgl(k, label, on) { return '<div class="ir tgl' + (on ? ' on' : '') + '" data-l="' + label.toLowerCase() + '" data-tgl="' + k + '" role="switch" aria-checked="' + !!on + '" tabindex="0"><span class="il">' + label + '</span><div class="ic2"><span class="sw2"></span></div></div>'; }
+    function rg2(id, label, min, max, step, val, fmt) { return '<div class="ir rg" data-l="' + label.toLowerCase() + '"><span class="il">' + label + '</span><div class="ic2"><input type="range" data-r="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"><output>' + fmt(val) + '</output></div></div>'; }
     var selOpts = Object.keys(NA.SELS).map(function (k) { return [k, NA.SELS[k][0]]; }), accOpts = Object.keys(NA.ACCENTS).map(function (k) { return [k, NA.ACCENTS[k][0]]; });
     var curP = NA.PRESETS.filter(function (x) { return x.v.every(function (v, n) { return Math.abs(v - S.ease[n]) < .001; }); })[0];
     var preOpts = NA.PRESETS.map(function (p) { return [p.k, p.label]; }).concat(curP ? [] : [['custom', 'Custom']]);
+    function crow(k, label) {
+      var P = k === 'accent' ? NA.ACCENTS : NA.SELS, hx = k === 'accent' ? S.accentHex : S.selHex, custom = S[k] === 'custom', pr = P[S[k]] || P[Object.keys(P)[0]];
+      return '<button type="button" class="ir crow" data-color="' + k + '" data-l="' + label.toLowerCase() + '"><span class="il">' + label + '</span><span class="ic2"><i class="csw" style="background:' + (custom ? hx : pr[1]) + '"></i><span class="cname">' + NA.esc(custom ? hx.toUpperCase() : pr[0]) + '</span></span></button>';
+    }
+    function arow(id, label) { return '<button type="button" class="ir arow" id="' + id + '" data-l="' + label.toLowerCase() + '">' + label + '</button>'; }
+    function card(inner, l) { return '<div class="sw-card"' + (l ? ' data-l="' + l + '"' : '') + '>' + inner + '</div>'; }
+    function grp(title, inner) { return '<section class="sg">' + (title ? '<h4>' + title + '</h4>' : '') + inner + '</section>'; }
+    var bezier =
+      '<div class="sw-pad" data-l="bezier curve editor easing"><div class="bz"><div class="bzc" id="bzc"><svg viewBox="0 0 100 100" aria-label="Bezier curve editor"><rect x="15" y="32" width="70" height="40" rx="3" fill="none" stroke="currentColor" opacity=".15"/><path id="bzL1" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzL2" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzP" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle id="bzH1" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/><circle id="bzH2" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/></svg></div>' +
+      '<div class="bzn"><label>X1<input data-bz="0" inputmode="decimal"></label><label>Y1<input data-bz="1" inputmode="decimal"></label><label>X2<input data-bz="2" inputmode="decimal"></label><label>Y2<input data-bz="3" inputmode="decimal"></label></div></div></div>';
+    var preview = '<div class="sw-pad" data-l="preview reset"><div class="bzt" id="bzt"><i></i></div><div class="bzb"><button type="button" class="pill" id="bzPlay">Preview</button><button type="button" class="pill" id="bzReset">Reset</button></div></div>';
+    var CATS = [
+      { k: 'look', label: 'Appearance', c: '#5e5ce6', ic: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>' },
+      { k: 'text', label: 'Text', c: '#0a84ff', ic: '<path d="M3.5 18.5 8.5 6l5 12.5M5.4 14h6.2M15.5 18.5l2.8-6.5 2.8 6.5M16.6 16.4h3.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { k: 'motion', label: 'Animation', c: '#ff9f0a', ic: '<path d="M3.5 18.5c5.5 0 4-13 9-13s3.5 13 7.5 13" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>' },
+      { k: 'list', label: 'Notes list', c: '#30b158', ic: '<path d="M9 7h11M9 12h11M9 17h11" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="4.8" cy="7" r="1.3" fill="currentColor"/><circle cx="4.8" cy="12" r="1.3" fill="currentColor"/><circle cx="4.8" cy="17" r="1.3" fill="currentColor"/>' },
+      { k: 'data', label: 'Storage and sync', c: '#8e8e93', ic: '<path d="M7 18.5a4.3 4.3 0 0 1-.6-8.55A5.7 5.7 0 0 1 17.3 8.9 4.8 4.8 0 0 1 17.5 18.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>' }
+    ];
+    var P = {};
+    P.look = grp('Mode', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)))) +
+      grp('Colors', card(crow('sel', 'Highlight') + crow('accent', 'Accent')));
+    P.text = grp('Font', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll))) +
+      grp('Size', card(rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
+    P.motion = grp('Curve', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier)) +
+      grp('Timing', card(rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
+    P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
+      row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group)));
+    P.data = grp('Storage', card('<div class="sw-pad stor" id="stor" data-l="storage used">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>'))) +
+      (NA.cloud ? grp('Account', card(row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in'))) : '') +
+      grp('Backup', card(arow('bkExp', 'Export notes') + arow('bkImp', 'Import notes') + '<div class="sw-pad stor" id="bkMsg" data-l="backup"></div>'));
+    var initial = (NA.cloud && NA.cloud.email ? NA.cloud.email : 'N').charAt(0).toUpperCase();
+    sheet.classList.add('sw');
     sheet.innerHTML =
-      '<div class="sh"><h2>Settings</h2><button class="ib" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button></div>' +
-      '<div class="sg"><h4>Appearance</h4>' + row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)) +
-      row('Highlight', dd('sel', selOpts, S.sel, function (k) { return NA.SELS[k][1]; })) + row('Accent', dd('accent', accOpts, S.accent, function (k) { return NA.ACCENTS[k][1]; })) + '</div>' +
-      '<div class="sg"><h4>Text</h4>' + row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) +
-      rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; }) + '</div>' +
-      '<div class="sg"><h4>Animation</h4>' + row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) +
-      '<div class="bz" style="margin:4px 0 8px"><div class="bzc" id="bzc"><svg viewBox="0 0 100 100" aria-label="Bezier curve editor"><rect x="15" y="32" width="70" height="40" rx="3" fill="none" stroke="currentColor" opacity=".15"/><path id="bzL1" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzL2" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzP" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle id="bzH1" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/><circle id="bzH2" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/></svg></div>' +
-      '<div class="bzn"><label>X1<input data-bz="0" inputmode="decimal"></label><label>Y1<input data-bz="1" inputmode="decimal"></label><label>X2<input data-bz="2" inputmode="decimal"></label><label>Y2<input data-bz="3" inputmode="decimal"></label></div></div>' +
-      rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) +
-      '<div class="bzt" id="bzt"><i></i></div><div class="bzb"><button type="button" class="pill" id="bzPlay">Preview</button><button type="button" class="pill" id="bzReset">Reset</button></div></div>' +
-      '<div class="sg"><h4>Notes list</h4>' + row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
-      row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group) + '</div>' +
-      '<div class="sg"><h4>Storage</h4><div class="stor" id="stor">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') + (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="' + (NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn') + '">' + (NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') + '</button></div>' : '') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="bkExp">Export notes</button><button type="button" class="pill" id="bkImp">Import notes</button></div><div class="stor" id="bkMsg"></div></div>';
+      '<aside class="sw-side"><div class="sw-sh"><h2>Settings</h2><button type="button" class="ib sw-x2" id="shClose2" aria-label="Close settings">' + NA.icon('close') + '</button></div>' +
+      '<label class="sw-search">' + NA.icon('search') + '<input type="search" id="swQ" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false"></label>' +
+      '<div class="sw-prof"><span class="sw-av">' + NA.esc(initial) + '</span><span class="sw-pt"><b>Notes</b><small>' + NA.esc(NA.cloud && NA.cloud.state === 'on' ? NA.cloud.email : 'On this device') + '</small></span></div>' +
+      '<nav class="sw-cats" aria-label="Settings">' + CATS.map(function (c) { return '<button type="button" class="sw-cat" data-pane="' + c.k + '"><i class="sw-ci" style="background:' + c.c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + c.ic + '</svg></i><span>' + c.label + '</span></button>'; }).join('') + '</nav></aside>' +
+      '<div class="sw-detail"><header class="sw-dh"><button type="button" class="ib sw-back" id="swBack" aria-label="Back to settings">' + NA.icon('back') + '</button><h3 id="swTitle"></h3><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button></header>' +
+      '<div class="sw-body" id="swBody">' + CATS.map(function (c) { return '<div class="sw-pane" data-pane="' + c.k + '" hidden>' + P[c.k] + '</div>'; }).join('') + '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
     bindSettings();
+    (function nav() {
+      var cats = $$('.sw-cat', sheet), panes = $$('.sw-pane', sheet), title = $('#swTitle'), q = $('#swQ'), none = $('#swNone');
+      var CL = {}; cats.forEach(function (c) { CL[c.dataset.pane] = c.textContent; });
+      function show(k, push) {
+        sheet.dataset.pane = k; lastPane = k;
+        panes.forEach(function (p) { p.hidden = p.dataset.pane !== k; });
+        cats.forEach(function (c) { var on = c.dataset.pane === k; c.classList.toggle('on', on); c.setAttribute('aria-current', on ? 'page' : 'false'); });
+        title.textContent = CL[k]; if (push) sheet.dataset.nav = 'detail'; $('#swBody').scrollTop = 0;
+      }
+      cats.forEach(function (c) { c.onclick = function () { show(c.dataset.pane, true); }; });
+      $('#swBack').onclick = function () { sheet.dataset.nav = 'list'; };
+      function filter() {
+        var t = q.value.trim().toLowerCase(), counts = {};
+        panes.forEach(function (p) {
+          var all = t && CL[p.dataset.pane].toLowerCase().indexOf(t) >= 0, n = 0;
+          $$('[data-l]', p).forEach(function (r) { var hit = !t || all || r.dataset.l.indexOf(t) >= 0; r.classList.toggle('sw-off', !hit); if (hit && !r.classList.contains('sw-card')) n++; });
+          $$('.sw-card', p).forEach(function (c) { c.classList.toggle('sw-off', !!t && !all && !$$('[data-l]:not(.sw-off)', c).length); });
+          $$('.sg', p).forEach(function (g) { g.classList.toggle('sw-off', !!t && !all && !$$('.sw-card:not(.sw-off)', g).length); });
+          counts[p.dataset.pane] = all ? 1 : n;
+        });
+        var first = null; cats.forEach(function (c) { var has = !t || counts[c.dataset.pane] > 0; c.classList.toggle('sw-off', !has); if (has && !first) first = c.dataset.pane; });
+        none.hidden = !t || !!first;
+        if (t && first && counts[sheet.dataset.pane] === 0) show(first, false);
+      }
+      q.addEventListener('input', filter);
+      show(lastPane || 'look', false); sheet.dataset.nav = innerWidth <= 760 ? 'list' : 'detail';
+    })();
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var el = $('#stor'); if (el && e.usage != null) el.textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' of about ' + (e.quota / 1073741824).toFixed(1) + ' GB available' : '') + '. Notes and files stay in this browser.'; });
   }
   function bindSettings() {
     var S = NA.S;
-    $('#shClose').onclick = closeSettings;
+    $('#shClose').onclick = closeSettings; if ($('#shClose2')) $('#shClose2').onclick = closeSettings;
     $$('[data-seg]', sheet).forEach(function (g) { g.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = g.dataset.seg; S[k] = b.dataset.v; $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); commit(); if (k === 'listView' || k === 'sort') renderList(true); if (k === 'docDate' && cur) setDocDate(cur); }; });
     $$('[data-dd]', sheet).forEach(function (d) {
       d.onchange = function () {
@@ -577,6 +629,20 @@
       t.onclick = flip; t.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
     });
     $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' ? v + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
+    /* colour rows open the colour selector */
+    $$('[data-color]', sheet).forEach(function (b) {
+      b.onclick = function () {
+        var k = b.dataset.color, acc = k === 'accent', Pm = acc ? NA.ACCENTS : NA.SELS, hk = acc ? 'accentHex' : 'selHex';
+        var first = Pm[Object.keys(Pm)[0]], cur = S[k] === 'custom' ? S[hk] : NA.color.toHex((Pm[S[k]] || first)[1]);
+        function paint() { var custom = S[k] === 'custom', pr = Pm[S[k]] || first; b.querySelector('.csw').style.background = custom ? S[hk] : pr[1]; b.querySelector('.cname').textContent = custom ? S[hk].toUpperCase() : pr[0]; }
+        NA.colorPicker.open({
+          anchor: b, title: acc ? 'Accent colour' : 'Highlight colour', value: cur,
+          presets: Object.keys(Pm).map(function (key) { return { key: key, name: Pm[key][0], css: Pm[key][1] }; }),
+          onChange: function (hex) { S[k] = 'custom'; S[hk] = hex; commit(); paint(); },
+          onPreset: function (key) { S[k] = key; commit(); paint(); }
+        });
+      };
+    });
     /* bezier */
     var svg = $('#bzc svg'), h1 = $('#bzH1'), h2 = $('#bzH2'), pth = $('#bzP'), l1 = $('#bzL1'), l2 = $('#bzL2'), inputs = $$('[data-bz]', sheet), drag = -1;
     function px(X) { return X0 + X * XW; } function py(Y) { return TOP - Y * PER; }

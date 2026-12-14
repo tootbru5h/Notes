@@ -1,7 +1,7 @@
 /* Offline support: keeps a copy of the app on this device.
    Online: the newest files are used (falls back to the saved copy if the network is slow or gone).
    Offline: the saved copy opens the app. Notes themselves live in the browser database, not here. */
-const V = 'notes-app-v2';
+const V = 'notes-app-v3';
 const FILES = [
  "./",
  "index.html",
@@ -10,6 +10,7 @@ const FILES = [
  "js/attach.js",
  "js/backup.js",
  "js/cloud.js",
+ "js/colorpicker.js",
  "js/config.js",
  "js/core.js",
  "js/draw.js",

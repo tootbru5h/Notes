@@ -77,7 +77,7 @@
     { k: 'overshoot', label: 'Overshoot', v: [0.34, 1.56, 0.64, 1] },
     { k: 'linear', label: 'Linear', v: [0, 0, 1, 1] }
   ];
-  var DEF = { theme: 'light', themeV: 1, font: 'system', fontAll: false, size: 17, lh: 1.5, uiScale: 1, ease: [0.32, 0.72, 0, 1], dur: 450, listView: 'list', sort: 'updated', docDate: 'updated', group: true, sideOpen: true, folder: 'all', note: null, collapsedPins: false, sel: 'gray', accent: 'yellow', sideW: 260, listW: 320 };
+  var DEF = { theme: 'light', themeV: 1, font: 'system', fontAll: false, size: 17, lh: 1.5, uiScale: 1, ease: [0.32, 0.72, 0, 1], dur: 450, listView: 'list', sort: 'updated', docDate: 'updated', group: true, sideOpen: true, folder: 'all', note: null, collapsedPins: false, sel: 'gray', accent: 'yellow', sideW: 260, listW: 320, accentHex: '#2f7cf6', selHex: '#cfe3ff', recentColors: [] };
   NA.SELS = { gray: ['Gray', 'rgba(0,0,0,.1)', 'rgba(255,255,255,.12)', '#1c1c1e', '#fff'], soft: ['Soft', '#ececf0', '#34343a', '#1c1c1e', '#fff'], sand: ['Sand', '#f3d675', '#8a6a16', '#1c1c1e', '#fff'], blue: ['Blue', '#cfe3ff', '#244a7a', '#1c1c1e', '#fff'], green: ['Green', '#cdeccd', '#2a5a34', '#1c1c1e', '#fff'], pink: ['Pink', '#ffd3de', '#7a3048', '#1c1c1e', '#fff'] };
   NA.ACCENTS = { yellow: ['Yellow', '#e0a100', '#8a6200', '#f5c242', '#f5c242', '#1c1c1e'], blue: ['Blue', '#2f7cf6', '#1f5fc7', '#5aa0ff', '#5aa0ff', '#fff'], green: ['Green', '#2fa84f', '#1f7a38', '#4cc36d', '#4cc36d', '#fff'], pink: ['Pink', '#e0457b', '#b32a5e', '#ff6f9f', '#ff6f9f', '#fff'], orange: ['Orange', '#f07a1a', '#b85a0a', '#ff9a45', '#ff9a45', '#1c1c1e'], graphite: ['Graphite', '#6b6b70', '#4a4a50', '#a1a1a8', '#a1a1a8', '#fff'] };
   NA.S = JSON.parse(JSON.stringify(DEF));
@@ -104,7 +104,13 @@
     r.style.setProperty('--note-size', S.size + 'px');
     r.style.setProperty('--note-lh', S.lh);
     r.style.setProperty('--ui-scale', S.uiScale);
-    var sl = NA.SELS[S.sel] || NA.SELS.gray, ac = NA.ACCENTS[S.accent] || NA.ACCENTS.yellow, a = dark ? ac[3] : ac[1];
+    var sl = NA.SELS[S.sel] || NA.SELS.gray, ac = NA.ACCENTS[S.accent] || NA.ACCENTS.yellow;
+    /* a colour picked with the colour selector instead of one of the presets */
+    var hexOk = function (h) { return typeof h === 'string' && /^#[0-9a-f]{6}$/i.test(h); };
+    var lumOf = function (h) { var n = parseInt(h.slice(1), 16), f = function (c) { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+    if (S.accent === 'custom' && hexOk(S.accentHex)) { var ah = S.accentHex; ac = ['Custom', ah, 'color-mix(in srgb,' + ah + ' 62%,#000)', 'color-mix(in srgb,' + ah + ' 86%,#fff)', 'color-mix(in srgb,' + ah + ' 86%,#fff)', lumOf(ah) > .4 ? '#1c1c1e' : '#fff']; }
+    if (S.sel === 'custom' && hexOk(S.selHex)) { var sh = S.selHex; sl = ['Custom', sh, 'color-mix(in srgb,' + sh + ' 42%,#1c1c1e)', lumOf(sh) > .35 ? '#1c1c1e' : '#fff', '#fff']; }
+    var a = dark ? ac[3] : ac[1];
     r.style.setProperty('--rowsel', dark ? sl[2] : sl[1]); r.style.setProperty('--rowsel-ink', dark ? sl[4] : sl[3]);
     r.style.setProperty('--accent', dark ? ac[3] : ac[1]); r.style.setProperty('--accent-ink', dark ? ac[4] : ac[2]);
     r.style.setProperty('--sel', 'color-mix(in srgb,' + a + ' 18%,transparent)'); r.style.setProperty('--on-accent', ac[5]);
