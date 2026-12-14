@@ -211,6 +211,7 @@
     db.doc('meta/folders').onSnapshot(function (s) { if (!s.metadata.fromCache || s.exists) onMeta(s); }, fail);
     db.collection('notes').onSnapshot(function (s) { clearTimeout(wd); onNotes(s); }, fail);
     db.collection('blobs').onSnapshot(onBlobs, fail);
+    window.addEventListener('online', function () { clearTimeout(flushT); flushT = setTimeout(run, 400); });
     document.addEventListener('focusout', function () { setTimeout(flushPending, 300); });
     setInterval(flushPending, 3000);
     document.addEventListener('visibilitychange', function () { if (document.hidden) { clearTimeout(flushT); flushT = setTimeout(run, 50); } else flushPending(); });
