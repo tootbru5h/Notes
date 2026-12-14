@@ -1088,3 +1088,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   .sw .sw-top{padding-top:calc(16px + env(safe-area-inset-top))!important}
   .sw .sw-body{padding-top:calc(72px + env(safe-area-inset-top))!important}
 }
+
+/* v91: list text follows the note text size */
+#notes .row{font-size:var(--note-size)}
