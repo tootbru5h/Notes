@@ -1099,3 +1099,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .app,.app *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #ed,#ed *,input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #ed .att,#ed .att *{-webkit-user-select:none;user-select:none}
+
+/* v94: with the keyboard open, the undo pill sits just above the iOS bar */
+@media(max-width:600px){html.vvp .histbar{bottom:calc(var(--kb) - 12px)!important}}
