@@ -1043,3 +1043,9 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 /* v82 closing plays the opening curve backwards, so it feels as smooth as opening and takes the same time */
 #settings.sheet.sw:not(.on):not([hidden]){transition:opacity var(--dur) var(--ease-rev),transform var(--dur) var(--ease-rev)!important}
 .scrim:not(.on){transition:opacity var(--dur) var(--ease-rev)}
+/* v83 phone: title, count and date headings line up with the Folders button; rows get the same space top and bottom as left and right */
+@media(max-width:600px){
+  .ltitle{padding-left:16px!important}
+  #notes .grp{padding-left:0!important;padding-right:0!important}
+  #notes .row{padding-top:16px!important;padding-bottom:16px!important}
+}
