@@ -1326,3 +1326,9 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   .frow:hover:not(.sel)::after{content:"";position:absolute;inset:6px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,var(--bg2));z-index:-1;pointer-events:none}
   .frow.sel:hover::after{background:color-mix(in srgb,var(--ink) 13%,var(--bg2))}
 }
+
+/* v121 taller desktop folder rows, selected name not bold */
+@media(min-width:601px){
+  .frow.sel .nm{font-weight:inherit!important}
+  .frow{padding-top:15px!important;padding-bottom:15px!important}
+}
