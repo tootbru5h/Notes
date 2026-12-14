@@ -151,7 +151,7 @@
     var c = counts(), h = '', i = 0;
     function row(id, name, ic, count, o) {
       o = o || {};
-      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0" data-f="' + id + '" style="--i:' + (i++) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
+      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0" data-f="' + id + '" style="--i:' + (i++) + ';--d:' + (o.d || 0) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
         (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') +
         fic(id, ic) + '<span class="nm">' + esc(name) + '</span><span class="ct">' + (count || 0) + '</span>' +
         (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';

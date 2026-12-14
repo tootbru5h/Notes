@@ -1160,3 +1160,25 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 
 /* v102 phones: drawings run to the same 16px screen margin as the page, using the gutter reserved on the right */
 @media(max-width:600px){.att[data-k="draw"]{margin-right:-22px}}
+
+/* v103 phones: the folders page follows the same grid as the notes list (16px margins, 18px row padding, 22px grouped cards, 44px buttons) */
+@media(max-width:600px){
+  .side-head{padding:max(10px,env(safe-area-inset-top)) 16px 10px 16px!important;min-height:64px;align-items:center}
+  .side-head h2{font-size:1.9em;line-height:1.15;font-weight:700;letter-spacing:-.01em;padding:0}
+  .side-head #btnNewFolder{width:44px;height:44px;min-width:44px;top:0;margin:0}
+  #folderList.folders{padding:6px 16px 120px;display:block}
+  .frow{display:flex;align-items:center;gap:14px;position:relative;padding:16px 46px 16px calc(18px + var(--d,0)*20px)!important;margin:0!important;border-radius:0!important;background:var(--bg2);font-size:var(--note-size);min-height:56px;box-sizing:border-box}
+  .frow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .frow .ct{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--ink2);font-size:.94em}
+  .frow .fm{right:8px}
+  .frow .fic{width:28px;height:28px}
+  .frow .fic .ic{width:22px;height:22px}
+  .frow+.frow::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:color-mix(in srgb,var(--ink) 11%,transparent);pointer-events:none}
+  .frow:first-child,.fsep+.frow{border-top-left-radius:22px!important;border-top-right-radius:22px!important}
+  .frow:last-child,.frow:has(+.fsep){border-bottom-left-radius:22px!important;border-bottom-right-radius:22px!important}
+  .fsep{height:22px!important;margin:0!important;background:none!important;border:0!important}
+  .frow.sel{background:color-mix(in srgb,var(--accent) 24%,var(--bg2))!important;color:var(--ink)!important}
+  .frow.sel::before,.frow.sel+.frow::before,.fsep+.frow::before{opacity:0}
+  .side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}
+  .side-foot #btnSettings{width:44px;height:44px}
+}
