@@ -1289,3 +1289,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v114 folder dividers: inset from the text on the left, same inset on the right */
 .frow+.frow::before{left:calc(60px + var(--d,0)*18px)!important;right:18px!important}
 @media(min-width:601px){.frow+.frow::before{left:calc(52px + var(--d,0)*18px)!important;right:16px!important}}
+
+/* v115 dividers start at the icon */
+.frow+.frow::before{left:calc(18px + var(--d,0)*18px)!important}
+@media(min-width:601px){.frow+.frow::before{left:calc(14px + var(--d,0)*18px)!important}}
