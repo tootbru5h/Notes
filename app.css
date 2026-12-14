@@ -1318,3 +1318,11 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
   .frow .ct{margin-right:12px}
   .frow .fm{right:14px!important}
 }
+
+/* v120 desktop folder hover: same inset pill (lighter), no full-width gray, no title squeeze */
+.frow:hover .nm,.frow:focus-within .nm{padding-right:0!important}
+@media(min-width:601px){
+  .frow:hover,.frow.sel:hover{background:var(--bg2)!important}
+  .frow:hover:not(.sel)::after{content:"";position:absolute;inset:6px;border-radius:14px;background:color-mix(in srgb,var(--ink) 6%,var(--bg2));z-index:-1;pointer-events:none}
+  .frow.sel:hover::after{background:color-mix(in srgb,var(--ink) 13%,var(--bg2))}
+}
