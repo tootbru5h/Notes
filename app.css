@@ -1102,3 +1102,7 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 
 /* v94: with the keyboard open, the undo pill sits just above the iOS bar */
 @media(max-width:600px){html.vvp .histbar{bottom:calc(var(--kb) - 12px)!important}}
+
+/* v95: phone glass shows the text behind it (lighter fill, stronger blur) */
+html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.5) 0%,rgba(251,251,252,.62) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
+html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important}
