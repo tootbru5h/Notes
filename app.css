@@ -1177,7 +1177,7 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .frow:first-child,.fsep+.frow{border-top-left-radius:22px!important;border-top-right-radius:22px!important}
   .frow:last-child,.frow:has(+.fsep){border-bottom-left-radius:22px!important;border-bottom-right-radius:22px!important}
   .fsep{height:22px!important;margin:0!important;background:none!important;border:0!important}
-  .frow.sel{background:color-mix(in srgb,var(--accent) 24%,var(--bg2))!important;color:var(--ink)!important}
+  .frow.sel{background:color-mix(in srgb,var(--ink) 11%,var(--bg2))!important;color:var(--ink)!important}
   .frow.sel::before,.frow.sel+.frow::before,.fsep+.frow::before{opacity:0}
   .side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}
   .side-foot #btnSettings{width:44px;height:44px}
