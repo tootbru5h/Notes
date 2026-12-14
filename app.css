@@ -1182,3 +1182,12 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}
   .side-foot #btnSettings{width:44px;height:44px}
 }
+
+/* v104 row swipe actions: round glass buttons, icon only */
+.swa{align-items:center;gap:10px;padding:0 16px 0 0;box-sizing:border-box;background:none!important}
+.swb{flex:0 0 52px!important;width:52px;height:52px;border-radius:50%!important;background:var(--gfill)!important;box-shadow:var(--gedge)!important;-webkit-backdrop-filter:blur(10px) saturate(190%);backdrop-filter:blur(10px) saturate(190%);color:var(--ink)!important}
+.swb.mv,.swb.dl{background:var(--gfill)!important;color:var(--ink)!important}
+.swb span{display:none}
+.swb .ic{width:24px;height:24px;stroke-width:1.6}
+.swb:active{filter:brightness(.94)}
+#notes:not(.gal) .row{overflow:hidden}
