@@ -1412,3 +1412,19 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v134 chevron tap zone runs to the card edge and is wider */
 .frow .tw{right:0!important;width:84px!important;box-sizing:border-box;padding-right:18px}
 @media(min-width:601px){.frow .tw{right:0!important;width:72px!important;padding-right:26px}}
+
+/* v135 dark mode glass: calmer, closer to Apple's Liquid Glass (soft translucent fill, hairline edge, no heavy rim or glow) */
+html[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide,.swb,.glass,#notes.gal .row,#drawSheet .ds-bar button){
+  --gfill:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.09) 100%)!important;
+  --gin:inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 .5px 0 0 rgba(255,255,255,.16)!important;
+  --gout:0 2px 10px rgba(0,0,0,.25)!important;
+  --gedge:var(--gin),var(--gout)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(150%)!important;backdrop-filter:blur(22px) saturate(150%)!important;
+  border-color:transparent!important;
+}
+html[data-theme="dark"] .search:focus-within{--gin:inset 0 0 0 1px rgba(255,255,255,.28),inset 0 .5px 0 0 rgba(255,255,255,.16)!important}
+
+/* v136 dark mode: true black like Apple Notes, cards in iOS dark gray */
+:root[data-theme="dark"]{--bg:#000;--side:#000;--bg2:#1c1c1e;--gbg:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.09))}
+:root[data-theme="dark"] :is(.editpane,.listpane,.side,#settings.sheet,.sheet,#drawSheet),:root[data-theme="dark"] body{background:#000}
+:root[data-theme="dark"]{background:#000}
