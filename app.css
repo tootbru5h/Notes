@@ -1017,3 +1017,8 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   .lfoot{bottom:auto!important;margin-bottom:10px!important}
   .app[data-view="folders"] .listpane,.app[data-view="folders"] .editpane,.app[data-view="list"] .editpane{visibility:hidden;transition:transform var(--dur) var(--ease),opacity var(--dur) var(--ease),visibility 0s var(--dur)}
 }
+/* v78 phone: title, count, date headings and row text all start on the same line */
+@media(max-width:600px){
+  .ltitle{padding-left:34px!important}
+  #notes .grp{padding-left:18px!important;padding-right:18px!important}
+}
