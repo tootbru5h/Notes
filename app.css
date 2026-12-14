@@ -1101,14 +1101,14 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 #ed .att,#ed .att *{-webkit-user-select:none;user-select:none}
 
 /* v94: with the keyboard open, the undo pill sits just above the iOS bar */
-@media(max-width:600px){html.vvp .histbar{bottom:calc(var(--kb) - 12px)!important}}
+
 
 /* v95: phone glass shows the text behind it (lighter fill, stronger blur) */
 html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.5) 0%,rgba(251,251,252,.62) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
 html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important}
 
 /* v96: anchor the undo pill to the visible area (not the layout viewport) so it stays above the iOS bar */
-@media(max-width:600px){html.vvp .histbar{top:calc(var(--vvt,0px) + var(--vvh,100%) - 112px)!important;bottom:auto!important}}
+
 
 /* v97: phone draw tray fits the screen, scrolls if needed, and rides above the keyboard bar */
 @media(max-width:600px){
@@ -1116,5 +1116,13 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   #drawTray::-webkit-scrollbar{display:none}
   #drawTray .dt,#drawTray .dw{width:40px!important;height:40px!important;flex:none}
   #drawTray .dc{width:24px!important;height:24px!important;flex:none}
-  html.vvp #drawTray{top:calc(var(--vvt,0px) + var(--vvh,100%) - 112px)!important;bottom:auto!important}
+}
+
+/* v98 phones: undo pill + pencil tray sit inside the app box (see viewport.js) and clear the iOS keyboard bar */
+@media(max-width:600px){
+  .app>.histbar{position:absolute!important;top:auto!important;left:auto!important;right:16px!important;bottom:max(22px,env(safe-area-inset-bottom))!important;z-index:70}
+  html.vvp .app>.histbar{bottom:70px!important}
+  .app>#drawTray{position:absolute!important;top:auto!important;left:16px!important;right:16px!important;width:auto!important;max-width:none!important;transform:none;bottom:calc(max(22px,env(safe-area-inset-bottom)) + 56px)!important;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;overflow:visible!important;border-radius:28px;padding:4px 6px;z-index:70;transition:opacity var(--dur) var(--ease)}
+  .app>#drawTray:not(.open){opacity:0;pointer-events:none}
+  html.vvp .app>#drawTray{bottom:122px!important}
 }

@@ -40,3 +40,21 @@
   window.addEventListener('resize', sync); window.addEventListener('na-settings', sync);
   setTimeout(sync, 60); setTimeout(sync, 600);
 })();
+
+/* Phones: the undo pill and the pencil tray live inside the app box, which already follows the visible area above the keyboard,
+   so they never depend on layout-viewport maths. */
+(function () {
+  'use strict';
+  var mq = window.matchMedia('(max-width:600px)');
+  function dock() {
+    var app = document.getElementById('app'); if (!app) return;
+    ['histBar', 'drawTray'].forEach(function (id) {
+      var el = document.getElementById(id); if (!el) return;
+      if (mq.matches) { if (el.parentNode !== app) app.appendChild(el); }
+      else if (el.parentNode === app) document.body.appendChild(el);
+    });
+  }
+  dock(); window.addEventListener('load', dock); window.addEventListener('resize', dock);
+  if (mq.addEventListener) mq.addEventListener('change', dock);
+  setTimeout(dock, 300); setTimeout(dock, 1200);
+})();
