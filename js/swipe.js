@@ -19,20 +19,22 @@
   function paint(dx) {
     var p = Math.min(1, Math.max(0, dx / W));
     cur.style.transform = 'translateX(' + dx + 'px)';
+    cur.style.borderRadius = (32 * Math.min(1, dx / 90)).toFixed(1) + 'px';
     prev.style.transform = 'translateX(' + (-30 * (1 - p)) + '%)';
     prev.style.opacity = String(0.4 + 0.6 * p);
   }
-  function clear(delay) {
+  function clear(delay, go) {
     [cur, prev].forEach(function (el) { if (!el) return; el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.boxShadow = ''; });
+    if (cur) { cur.style.transition = 'transform var(--dur) var(--ease), opacity var(--dur) var(--ease), border-radius var(--dur) var(--ease)'; cur.style.borderRadius = go ? '32px' : '0px'; }
     var pv = prev, cv = cur, d = (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur')) || 450) + 80;
     if (pv) setTimeout(function () { pv.style.visibility = ''; pv.style.pointerEvents = ''; }, delay || 0);
-    if (cv) setTimeout(function () { cv.style.borderRadius = ''; cv.style.overflow = ''; }, d);
+    if (cv) setTimeout(function () { cv.style.borderRadius = ''; cv.style.overflow = ''; cv.style.transition = ''; }, d);
   }
   function finish(go) {
     var c = cur, p = prev, back = panes() && panes().back;
     drag = false; on = false;
     if (go && back) { document.getElementById(back).click(); }
-    clear(go ? 50 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur')) || 450) + 60);
+    clear(go ? 50 : (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur')) || 450) + 60, go);
     cur = prev = null;
   }
   document.addEventListener('touchstart', function (e) {
@@ -51,7 +53,7 @@
       cur = pn.cur; prev = pn.prev; W = innerWidth; drag = true;
       cur.style.transition = prev.style.transition = 'none';
       prev.style.visibility = 'visible'; prev.style.pointerEvents = 'none';
-      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.14)'; cur.style.borderRadius = '32px'; cur.style.overflow = 'hidden';
+      cur.style.boxShadow = '-10px 0 30px rgba(0,0,0,.14)'; cur.style.borderRadius = '0px'; cur.style.overflow = 'hidden';
     }
     if (e.cancelable) e.preventDefault();
     var now = Date.now(), dt = now - lt; if (dt > 0) vel = (t.clientX - lx) / dt; lx = t.clientX; lt = now;
