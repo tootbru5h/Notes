@@ -1094,3 +1094,8 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 
 /* v92: slightly tighter row spacing */
 @media(max-width:600px){#notes .row{padding-top:12px!important;padding-bottom:12px!important}}
+
+/* v93: selection stays inside the note text */
+.app,.app *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#ed,#ed *,input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#ed .att,#ed .att *{-webkit-user-select:none;user-select:none}
