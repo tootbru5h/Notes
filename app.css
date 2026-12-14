@@ -1404,3 +1404,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v132 Folders back pill: even padding left and right */
 #btnBackFolders{padding:0 16px 0 10px!important;gap:2px;border-radius:22px;min-width:0}
 #btnBackFolders span{padding-right:0}
+
+/* v133 larger tap area on the back buttons */
+#btnBackFolders,#btnBackList{position:relative}
+#btnBackFolders::after,#btnBackList::after{content:"";position:absolute;inset:-8px -12px -8px -16px}
