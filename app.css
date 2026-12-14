@@ -1237,3 +1237,14 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 .sheet input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
 .sheet input[type=range]::-moz-range-thumb{width:18px;height:18px}
 .sw .sw-st+.sg>.sw-card{margin-top:0}
+
+/* v109 settings use neutral dark gray instead of the accent */
+.sw{--sgray:#6e6e73}
+@media(prefers-color-scheme:dark){html:not([data-theme=light]) .sw{--sgray:#aeaeb2}}
+html[data-theme=dark] .sw{--sgray:#aeaeb2}
+html[data-theme=light] .sw{--sgray:#6e6e73}
+.sw .tgl.on .sw2{background:var(--sgray)!important}
+.sw .seg button.on{color:var(--ink)!important}
+.sw input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--sgray) var(--p,0%),rgba(120,120,128,.28) var(--p,0%))!important}
+.sw input[type=range]::-moz-range-progress{background:var(--sgray)}
+.sw input[type=range]{accent-color:var(--sgray)}
