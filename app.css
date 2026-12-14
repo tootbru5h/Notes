@@ -1356,3 +1356,6 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .frow{overflow:hidden}
 .frow .tw{margin:0 0 0 8px!important}
 @media(min-width:601px){.frow .fm{right:14px!important}.frow:has(.tw) .fm{right:46px!important}}
+
+/* v125 no options button on touch or phone; swipe replaces it */
+@media(max-width:600px),(hover:none){.frow .fm{display:none!important}}
