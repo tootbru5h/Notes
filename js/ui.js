@@ -1,0 +1,737 @@
+/* App shell: folders, note list, menus, settings, navigation */
+(function () {
+  'use strict';
+  var NA = window.NA, $ = NA.$, $$ = NA.$$, esc = NA.esc, Ed = NA.Editor;
+  var app = $('#app'), side = $('#side'), ed = Ed.el, doc = $('#doc'), noEdit = $('#noEdit');
+  var folders = [], notes = [], cur = null, query = '', DAY = 864e5, TRASH_DAYS = 30;
+  var byId = function (id) { for (var i = 0; i < notes.length; i++) if (notes[i].id === id) return notes[i]; return null; };
+  var fById = function (id) { for (var i = 0; i < folders.length; i++) if (folders[i].id === id) return folders[i]; return null; };
+  NA.curId = function () { return cur ? cur.id : null; };
+
+  /* ---------- text helpers ---------- */
+  function lines(html) {
+    var t = document.createElement('template');
+    t.innerHTML = (html || '').replace(/<\/(div|li|tr|p|td)>|<br\s*\/?>/gi, '$&\n');
+    return t.content.textContent.split(/\n+/).map(function (s) { return s.replace(/[​﻿]/g, '').trim(); }).filter(Boolean);
+  }
+  function attIds(html) { var out = [], re = /data-aid="([\w.\-]+)"/g, m; while ((m = re.exec(html || ''))) out.push(m[1]); return out; }
+  function refresh(n) { var l = lines(n.html); n.title = l[0] || ''; n.snip = l[1] || ''; n.text = l.join('\n').toLowerCase(); n.atts = attIds(n.html); }
+  function save(n) { var c = {}; Object.keys(n).forEach(function (k) { c[k] = n[k]; }); return NA.set('notes', n.id, c); }
+  var ficons = {};
+  function saveFolders() { NA.set('kv', 'folders', folders); }
+  function saveFicons() { NA.set('kv', 'ficons', ficons); }
+  function isEmptyNote(n) { return !n.title && !(n.atts && n.atts.length) && !/<table|class="cl"|<ul/.test(n.html || ''); }
+
+  /* ---------- dates ---------- */
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function startOfDay(t) { var d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  function bucket(ts) {
+    var now = Date.now(), sod = startOfDay(now), d = new Date(ts);
+    if (ts >= sod) return { k: 0, l: 'Today' };
+    if (ts >= sod - DAY) return { k: 1, l: 'Yesterday' };
+    if (ts >= sod - 7 * DAY) return { k: 2, l: 'Previous 7 Days' };
+    if (ts >= sod - 30 * DAY) return { k: 3, l: 'Previous 30 Days' };
+    if (d.getFullYear() === new Date(now).getFullYear()) return { k: 100 - d.getMonth(), l: MONTHS[d.getMonth()] };
+    return { k: 1000 - d.getFullYear() + 3000 * 0, l: String(d.getFullYear()) };
+  }
+  function shortDate(ts) {
+    var d = new Date(ts), sod = startOfDay(Date.now());
+    if (ts >= sod) return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+    if (ts >= sod - 6 * DAY) return d.toLocaleDateString(undefined, { weekday: 'long' });
+    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : '2-digit' });
+  }
+  function longDate(ts) { var d = new Date(ts); return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' }); }
+
+  /* ---------- menus ---------- */
+  var menuEl = $('#menu'), scrim = $('#scrim'), menuOn = false, lastAnchor = null, closedAt = 0;
+  menuEl.addEventListener('toggle', function (e) { if (e.newState === 'closed') { menuOn = false; closedAt = Date.now(); menuEl.classList.remove('on'); } });
+  function placeMenu(a) {
+    var r = a.getBoundingClientRect ? a.getBoundingClientRect() : { left: a.x, right: a.x, top: a.y, bottom: a.y, width: 0 };
+    var w = menuEl.offsetWidth, h = menuEl.offsetHeight, vw = innerWidth, vh = innerHeight;
+    var left = Math.min(Math.max(8, r.right - w), vw - w - 8), top = r.bottom + 8;
+    if (a.x != null && !a.getBoundingClientRect) left = Math.min(Math.max(8, r.left), vw - w - 8);
+    if (top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+    menuEl.style.left = left + 'px'; menuEl.style.top = top + 'px';
+    menuEl.style.setProperty('--ox', (r.right - left > w / 2 ? 'top right' : 'top left'));
+  }
+  var skipAnchor = null, skipT = 0;
+  document.addEventListener('pointerdown', function (e) {
+    if (!menuOn) return;
+    var b = e.target.closest && e.target.closest('button'); if (!b || b.closest('#menu')) return;
+    skipAnchor = b; clearTimeout(skipT); skipT = setTimeout(function () { skipAnchor = null; }, 1500);
+  }, true);
+  function openMenu(anchor, build) {
+    if (anchor === skipAnchor) { skipAnchor = null; return; }
+    if (anchor === lastAnchor && Date.now() - closedAt < 250) return;
+    lastAnchor = anchor; menuEl.innerHTML = ''; build(menuEl);
+    if (menuEl.matches(':popover-open')) menuEl.hidePopover();
+    menuEl.showPopover(); menuOn = true; placeMenu(anchor); void menuEl.offsetWidth; menuEl.classList.add('on');
+    var f = menuEl.querySelector('.mi'); if (f) f.focus({ preventScroll: true });
+  }
+  function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.remove('on'); closedAt = Date.now(); try { menuEl.hidePopover(); } catch (e) { } }
+  function listMenu(arr) {
+    return function (m) {
+      arr.forEach(function (it) {
+        if (it.sep) { m.insertAdjacentHTML('beforeend', '<div class="msep"></div>'); return; }
+        if (it.head) { m.insertAdjacentHTML('beforeend', '<div class="mhead">' + esc(it.head) + '</div>'); return; }
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'mi' + (it.danger ? ' danger' : '') + (it.chk ? ' chk' : ''); b.setAttribute('role', 'menuitem');
+        b.innerHTML = (it.icon ? NA.icon(it.icon) : '') + '<span>' + esc(it.label) + '</span>';
+        b.style.paddingLeft = (12 + (it.indent || 0) * 16) + 'px';
+        b.addEventListener('click', function () { closeMenu(); if (it.fn) setTimeout(it.fn, 0); });
+        m.appendChild(b);
+      });
+    };
+  }
+  /* ---------- dialog ---------- */
+  var dlg = $('#dlg'), dlgForm = $('#dlgForm'), dlgInput = $('#dlgInput'), dlgCb = null;
+  function ask(o, cb) {
+    $('#dlgTitle').textContent = o.title; $('#dlgMsg').textContent = o.msg || ''; $('#dlgMsg').hidden = !o.msg;
+    dlgInput.hidden = !o.input; dlgInput.value = o.value || ''; dlgInput.placeholder = o.placeholder || '';
+    $('#dlgOk').textContent = o.ok || 'OK'; $('#dlgOk').classList.toggle('danger', !!o.danger); dlgCb = cb;
+    dlg.hidden = false; setTimeout(function () { (o.input ? dlgInput : $('#dlgOk')).focus(); if (o.input) dlgInput.select(); }, 30);
+  }
+  function endAsk(ok) { var cb = dlgCb, v = dlgInput.value.trim(); dlgCb = null; dlg.hidden = true; if (ok && cb) cb(v); }
+  dlgForm.addEventListener('submit', function (e) { e.preventDefault(); if (!dlgInput.hidden && !dlgInput.value.trim()) return; endAsk(true); });
+  $('#dlgCancel').addEventListener('click', function () { endAsk(false); });
+  dlg.addEventListener('mousedown', function (e) { if (e.target === dlg) endAsk(false); });
+
+  /* ---------- folders ---------- */
+  function folderTree() {
+    var out = [];
+    (function walk(parent, depth) {
+      folders.filter(function (f) { return (f.parent || null) === parent; }).forEach(function (f) { out.push({ f: f, d: depth }); if (f.open !== false) walk(f.id, depth + 1); });
+    })(null, 0);
+    return out;
+  }
+  function descendants(id) { var out = [id]; folders.forEach(function (f) { if (f.parent === id) out = out.concat(descendants(f.id)); }); return out; }
+  function counts() {
+    var c = { all: 0, trash: 0 };
+    notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
+    return c;
+  }
+  var animate = true;
+  function fic(id, def) {
+    var o = ficons[id] || {}, inner;
+    if (o.e && o.e.slice(0, 2) === 'i:') inner = NA.icon(o.e.slice(2)); else if (o.e) inner = '<span class="em">' + esc(o.e) + '</span>'; else inner = NA.icon(def);
+    return '<span class="fic' + (o.bg ? ' bg' : '') + '" data-ic="' + id + '"' + (o.bg ? ' style="--fbg:#' + o.bg + '"' : '') + '>' + inner + '</span>';
+  }
+  var EMOJI = ['🏠','📁','⭐','❤️','💡','📚','🛒','✈️','🎯','🎨','🎵','💼','🧠','🌱','🔥','✅','🍽️','🏋️','💰','🎮','📷','🧳','🛠️','🎁'];
+  var GLYPHS = ['folder','note','star','heart','home','book','bulb','cart','plane','tag'];
+  var SWATCH = ['ff3b30','ff9500','ffcc00','34c759','0a84ff','5e5ce6','ff2d55','8e8e93'];
+  function iconPicker(id, anchor) {
+    openMenu(anchor, function (m) {
+      var box = document.createElement('div'); box.className = 'icp';
+      function draw() {
+        var o = ficons[id] || {};
+        box.innerHTML = '<div class="icp-h">Icon</div><div class="icp-g">' +
+          '<button type="button" class="icp-i' + (!o.e ? ' on' : '') + '" data-e="" title="Default">' + NA.icon(id === 'all' ? 'all' : id === 'trash' ? 'trash' : 'folder') + '</button>' +
+          GLYPHS.filter(function (g) { return g !== 'folder'; }).map(function (g) { return '<button type="button" class="icp-i' + (o.e === 'i:' + g ? ' on' : '') + '" data-e="i:' + g + '" title="' + g + '">' + NA.icon(g) + '</button>'; }).join('') +
+          EMOJI.map(function (e) { return '<button type="button" class="icp-i' + (o.e === e ? ' on' : '') + '" data-e="' + e + '">' + e + '</button>'; }).join('') +
+          '</div><input class="icp-in" type="text" maxlength="8" placeholder="Type or paste an emoji" aria-label="Custom emoji">' +
+          '<div class="icp-h">Background</div><div class="icp-c">' +
+          '<button type="button" class="icp-sw none' + (!o.bg ? ' on' : '') + '" data-bg="" title="No color" aria-label="No color"></button>' +
+          SWATCH.map(function (c) { return '<button type="button" class="icp-sw' + (o.bg === c ? ' on' : '') + '" data-bg="' + c + '" style="--c:#' + c + '" aria-label="Color"></button>'; }).join('') + '</div>';
+      }
+      function set(k, v) { var o = ficons[id] || (ficons[id] = {}); if (v) o[k] = v; else delete o[k]; if (!o.e && !o.bg) delete ficons[id]; saveFicons(); animate = false; renderFolders(); draw(); }
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.dataset.e !== undefined && b.classList.contains('icp-i')) set('e', b.dataset.e);
+        else if (b.dataset.bg !== undefined) set('bg', b.dataset.bg);
+      });
+      box.addEventListener('input', function (e) {
+        if (!e.target.classList.contains('icp-in')) return;
+        var v = Array.from(e.target.value.trim())[0 ] ? e.target.value.trim() : ''; if (v) { var o = ficons[id] || (ficons[id] = {}); o.e = v; saveFicons(); animate = false; renderFolders(); }
+      });
+      box.addEventListener('change', function (e) { if (e.target.classList.contains('icp-in') && e.target.value.trim()) draw(); });
+      draw(); m.appendChild(box);
+    });
+  }
+  function renderFolders() {
+    if (document.querySelector('#folderList .fren')) return;
+    var c = counts(), h = '', i = 0;
+    function row(id, name, ic, count, o) {
+      o = o || {};
+      return '<div class="frow' + (NA.S.folder === id ? ' sel' : '') + '" role="button" tabindex="0" data-f="' + id + '" style="--i:' + (i++) + ';padding-left:' + (10 + (o.d || 0) * 18) + 'px">' +
+        (o.tw ? '<span class="tw' + (o.open ? ' open' : '') + '" data-tw="' + id + '">' + NA.icon('chev') + '</span>' : '') +
+        fic(id, ic) + '<span class="nm">' + esc(name) + '</span><span class="ct">' + (count || 0) + '</span>' +
+        (o.menu ? '<button type="button" class="fm" data-fm="' + id + '" aria-label="Folder options">' + NA.icon('more') + '</button>' : '') + '</div>';
+    }
+    h += row('all', 'All Notes', 'all', c.all);
+    folderTree().forEach(function (t) {
+      var kids = folders.some(function (f) { return f.parent === t.f.id; });
+      h += row(t.f.id, t.f.name, 'folder', c[t.f.id], { d: t.d, menu: true, tw: kids, open: t.f.open !== false });
+    });
+    h += '<div class="fsep"></div>' + row('trash', 'Recently Deleted', 'trash', c.trash);
+    var el = $('#folderList'); el.classList.toggle('na', !animate); el.innerHTML = h;
+  }
+  function setFolder(id, keepView) {
+    leave(); NA.S.folder = id; NA.saveSettings(); query = ''; $('#q').value = '';
+    animate = true; renderFolders(); renderList(true);
+    var vis = visible(); if (!NA.mobile()) { if (vis.length) select(vis[0].id); else select(null); } else if (!keepView) go('list');
+  }
+  function folderName(id) { if (id === 'all') return 'All Notes'; if (id === 'trash') return 'Recently Deleted'; var f = fById(id); return f ? f.name : 'Notes'; }
+  function newFolder(parent) {
+    ask({ title: parent ? 'New Subfolder' : 'New Folder', input: true, placeholder: 'Name', ok: 'Create' }, function (name) {
+      var f = { id: NA.uid('f'), name: name, parent: parent || null }; folders.push(f);
+      if (parent) { var p = fById(parent); if (p) p.open = true; }
+      saveFolders(); animate = false; renderFolders(); setFolder(f.id, true); if (NA.mobile()) go('list');
+    });
+  }
+  function folderMenu(id, anchor) {
+    var f = fById(id); if (!f) return;
+    openMenu(anchor, listMenu([
+      { label: 'Rename', icon: 'edit', fn: function () { ask({ title: 'Rename Folder', input: true, value: f.name, ok: 'Save' }, function (v) { f.name = v; saveFolders(); animate = false; renderFolders(); renderList(false); }); } },
+      { label: 'Icon & Color', icon: 'star', fn: function () { setTimeout(function () { var a = document.querySelector('.fic[data-ic="' + id + '"]'); if (a) iconPicker(a.dataset.ic, a); }, 30); } },
+      { label: 'New Subfolder', icon: 'plus', fn: function () { newFolder(id); } },
+      { sep: 1 },
+      { label: 'Delete Folder', icon: 'trash', danger: true, fn: function () {
+        var ids = descendants(id), n = notes.filter(function (x) { return !x.del && ids.indexOf(x.folder) >= 0; }).length;
+        ask({ title: 'Delete "' + f.name + '"?', msg: n ? n + (n > 1 ? ' notes move' : ' note moves') + ' to Recently Deleted.' : 'This folder is empty.', ok: 'Delete', danger: true }, function () {
+          leave(); notes.forEach(function (x) { if (ids.indexOf(x.folder) >= 0 && !x.del) { x.del = Date.now(); save(x); } });
+          folders = folders.filter(function (x) { return ids.indexOf(x.id) < 0; }); if (!folders.length) folders.push({ id: 'f-notes', name: 'Notes', parent: null });
+          saveFolders(); if (ids.indexOf(NA.S.folder) >= 0) NA.S.folder = 'all'; animate = false; setFolder(NA.S.folder, true);
+        });
+      } }
+    ]));
+  }
+  function defaultFolder() { if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && fById(NA.S.folder)) return NA.S.folder; return null; }
+
+  /* ---------- list ---------- */
+  function visible() {
+    var f = NA.S.folder, q = query.trim().toLowerCase(), out = notes.filter(function (n) {
+      if (q) { return !n.del && (n.text || '').indexOf(q) >= 0; }
+      if (f === 'trash') return !!n.del;
+      if (n.del) return false;
+      return f === 'all' || n.folder === f;
+    });
+    var key = NA.S.sort;
+    out.sort(function (a, b) {
+      if (key === 'title') return (a.title || '~').localeCompare(b.title || '~');
+      return (b[key === 'created' ? 'created' : 'updated'] || 0) - (a[key === 'created' ? 'created' : 'updated'] || 0);
+    });
+    return out;
+  }
+  function rowHtml(n, i, showFolder) {
+    var f = fById(n.folder), sel = cur && cur.id === n.id;
+    return '<div class="row' + (sel ? ' sel' : '') + '" role="listitem" draggable="true" tabindex="0" data-id="' + n.id + '" data-att="' + esc(n.atts && n.atts[0] || '') + '" style="--i:' + Math.min(i, 14) + '">' +
+      '<div class="tx"><div class="tt">' + (n.pinned ? NA.icon('pin') : '') + '<span>' + esc(n.title || 'New Note') + '</span></div>' +
+      '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b>' + esc(n.snip || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>' +
+      (showFolder && f ? '<div class="fl">' + NA.icon('folder') + '<span>' + esc(f.name) + '</span></div>' : '') + '</div></div>';
+  }
+  function renderList(anim) {
+    var list = visible(), h = '', i = 0, showF = NA.S.folder === 'all' || !!query.trim(), box = $('#notes'), sc = box.scrollTop;
+    box.classList.toggle('na', anim === false); box.classList.toggle('gal', NA.S.listView === 'gallery');
+    $('#listTitle').textContent = query.trim() ? 'Search' : folderName(NA.S.folder);
+    $('#listCount').textContent = list.length ? list.length + (list.length > 1 ? ' notes' : ' note') : '';
+    if (!list.length) {
+      h = '<div class="empty">' + (query.trim() ? 'No results' : (NA.S.folder === 'trash' ? 'Nothing deleted' : 'No notes yet')) + '</div>';
+    } else {
+      var pinned = NA.S.folder === 'trash' || query.trim() ? [] : list.filter(function (n) { return n.pinned; }), rest = list.filter(function (n) { return pinned.indexOf(n) < 0; });
+      if (pinned.length) { h += '<div class="grp">Pinned</div>'; pinned.forEach(function (n) { h += rowHtml(n, i++, showF); }); }
+      if (NA.S.group && NA.S.sort !== 'title') {
+        var cur0 = null;
+        rest.forEach(function (n) {
+          var b = bucket(NA.S.sort === 'created' ? n.created : n.updated);
+          if (!cur0 || cur0 !== b.l) { cur0 = b.l; h += '<div class="grp">' + esc(b.l) + '</div>'; }
+          h += rowHtml(n, i++, showF);
+        });
+      } else {
+        if (pinned.length && rest.length) h += '<div class="grp">Notes</div>';
+        rest.forEach(function (n) { h += rowHtml(n, i++, showF); });
+      }
+    }
+    box.innerHTML = h; box.scrollTop = sc;
+    var g0 = box.firstElementChild; $('#listCount').textContent = g0 && g0.classList.contains('grp') ? g0.textContent : '';
+    $('#listCount').textContent = list.length ? list.length + (list.length > 1 ? ' notes' : ' note') : '';
+    $$('.row', box).forEach(function (r) {
+      var aid = r.getAttribute('data-att'); if (!aid || !NA.att) return;
+      NA.att.thumb(aid).then(function (u) { if (!u || !r.isConnected) return; var im = new Image(); im.className = 'th'; im.alt = ''; im.src = u; if (NA.S.listView === 'gallery') r.insertBefore(im, r.firstChild); else r.appendChild(im); });
+    });
+  }
+  function refreshAll() { animate = false; renderFolders(); renderList(false); }
+  var refreshSoon = NA.debounce(refreshAll, 200);
+
+  /* ---------- navigation ---------- */
+  function go(v) { app.dataset.view = v; }
+  function setSide(open) {
+    if (innerWidth > 1000) { NA.S.sideOpen = open; NA.saveSettings(); }
+    if (innerWidth > 600) app.classList.toggle('noside', !open);
+  }
+  $('#btnSide').addEventListener('click', function () {
+    setSide(app.classList.contains('noside'));
+  });
+  function syncSide() { var o = !app.classList.contains('noside'), b = $('#btnSide'); b.setAttribute('aria-label', o ? 'Hide sidebar' : 'Show sidebar'); b.title = o ? 'Hide sidebar' : 'Show sidebar'; }
+  new MutationObserver(syncSide).observe(app, { attributes: true, attributeFilter: ['class'] }); syncSide();
+  $('#btnBackFolders').addEventListener('click', function () { leave(); go('folders'); });
+  $('#btnBackList').addEventListener('click', function () { leave(); go('list'); select(null, true); });
+  scrim.addEventListener('click', function () {
+    if ($('#settings').classList.contains('on')) closeSettings();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { if (!dlg.hidden) endAsk(false); else if (menuOn) closeMenu(); else if ($('#settings').classList.contains('on')) closeSettings(); }
+    var mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key.toLowerCase() === 'n' && !e.shiftKey) { e.preventDefault(); newNote(); }
+    if (mod && e.key.toLowerCase() === 'f') { e.preventDefault(); $('#q').focus(); }
+  });
+
+  /* ---------- selecting and leaving a note ---------- */
+  function leave() {
+    Ed.flush();
+    if (cur && !cur.del && isEmptyNote(cur)) { var n = cur; cur = null; notes = notes.filter(function (x) { return x !== n; }); NA.del('notes', n.id); refreshSoon(); }
+  }
+  function setDocDate(n) { if (!n) return; var c = NA.S.docDate === 'created'; $('#docDate').textContent = (c ? 'Created ' : 'Edited ') + longDate(c ? (n.created || n.updated) : (n.updated || n.created)); }
+  function showEditor(on) { $('#histBar').hidden = !on; $('#docDate').hidden = !on; doc.hidden = !on; ed.hidden = !on; ed.dataset.open = on ? '1' : '0'; noEdit.hidden = on; }
+  function select(id, quiet) {
+    if (cur && (!id || cur.id !== id)) leave();
+    var n = id ? byId(id) : null; cur = n;
+    $$('.row').forEach(function (r) { r.classList.toggle('sel', !!n && r.dataset.id === n.id); });
+    if (!n) { showEditor(false); Ed.load('', null); setBtns(); return; }
+    showEditor(true);
+    ed.setAttribute('contenteditable', n.del ? 'false' : 'true');
+    Ed.load(n.html, n.id);
+    setDocDate(n);
+    doc.style.animation = 'none'; void doc.offsetWidth; doc.style.animation = '';
+    $('#edScroll').scrollTop = 0; setBtns();
+    NA.S.note = n.id; NA.saveSettings();
+    if (!quiet && NA.mobile()) go('note');
+  }
+  function setBtns() { var dis = !cur || !!cur.del; $$('#tb [data-c], #btnFmt, #btnAttach, #btnDraw, #btnFind').forEach(function (b) { if (b.dataset.c === 'undo' || b.dataset.c === 'redo') return; b.disabled = dis; }); if (dis) { $('#btnUndo').disabled = true; $('#btnRedo').disabled = true; } else NA.onHistory(Ed.canUndo(), Ed.canRedo()); }
+  function newNote() {
+    leave();
+    if (NA.S.folder === 'trash') NA.S.folder = 'all';
+    var n = { id: NA.uid('n'), folder: defaultFolder(), html: '<div><br></div>', title: '', snip: '', text: '', atts: [], created: Date.now(), updated: Date.now(), pinned: false, del: null };
+    notes.unshift(n); save(n); query = ''; $('#q').value = '';
+    animate = false; renderFolders(); renderList(false); select(n.id);
+    setTimeout(function () { Ed.focusTitle(); }, 60);
+    return n;
+  }
+  NA.ui = { newNote: newNote };
+  $('#btnCompose').addEventListener('click', newNote);
+
+  /* ---------- editor events ---------- */
+  NA.onEdit = function () {
+    if (!cur || cur.del) return;
+    var h = Ed.html(); if (h === cur.html) return;
+    cur.html = h; cur.updated = Date.now(); refresh(cur); save(cur);
+    setDocDate(cur);
+    refreshSoon();
+  };
+  NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; };
+  NA.onReorder = function (on) { $('#btnReorder').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#btnReorder').classList.toggle('on', on); };
+  $('#tb').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+  $('#histBar').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('#tb [data-c], #histBar [data-c]'); if (!b || b.disabled) return; Ed.cmd(b.dataset.c);
+  });
+  $('#notes').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) select(r.dataset.id); });
+  $('#notes').addEventListener('keydown', function (e) { var r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(r.dataset.id); } });
+  $('#notes').addEventListener('contextmenu', function (e) { var r = e.target.closest('.row'); if (!r) return; e.preventDefault(); noteMenu(byId(r.dataset.id), { x: e.clientX, y: e.clientY }); });
+  (function () { /* long press on touch opens the same menu */
+    var t = 0, sx = 0, sy = 0, box = $('#notes');
+    box.addEventListener('touchstart', function (e) { var r = e.target.closest('.row'); if (!r || e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; var id = r.dataset.id; t = setTimeout(function () { t = 0; noteMenu(byId(id), { x: sx, y: sy }); }, 520); }, { passive: true });
+    box.addEventListener('touchmove', function (e) { if (t && (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8)) { clearTimeout(t); t = 0; } }, { passive: true });
+    box.addEventListener('touchend', function () { clearTimeout(t); t = 0; });
+  })();
+  (function () { /* swipe a row left to show Move and Delete */
+    var box = $('#notes'), W = 148, s = null, open = null;
+    function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); if (open === r) open = null; }
+    function actions(r) {
+      var a = r.querySelector('.swa'); if (a) return a;
+      var n = byId(r.dataset.id); a = document.createElement('div'); a.className = 'swa';
+      a.innerHTML = n && n.del
+        ? '<button type="button" class="swb mv" data-sw="rec">' + NA.icon('restore') + '<span>Recover</span></button><button type="button" class="swb dl" data-sw="del">' + NA.icon('trash') + '<span>Delete</span></button>'
+        : '<button type="button" class="swb mv" data-sw="move">' + NA.icon('folder') + '<span>Move</span></button><button type="button" class="swb dl" data-sw="del">' + NA.icon('trash') + '<span>Delete</span></button>';
+      r.appendChild(a); return a;
+    }
+    box.addEventListener('touchstart', function (e) {
+      if (NA.S.listView === 'gallery' || e.touches.length !== 1) { s = null; return; }
+      var r = e.target.closest('.row'); if (e.target.closest('.swa')) { s = null; return; }
+      if (open && open !== r) close();
+      if (!r) { s = null; return; }
+      var t = e.touches[0]; s = { r: r, x: t.clientX, y: t.clientY, base: r.classList.contains('swo') ? -W : 0, lock: '', pos: 0 };
+    }, { passive: true });
+    box.addEventListener('touchmove', function (e) {
+      if (!s) return; var t = e.touches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+      if (!s.lock) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        s.lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+        if (s.lock === 'h') { actions(s.r); s.r.classList.add('swg'); }
+      }
+      if (s.lock !== 'h') return;
+      e.preventDefault();
+      s.pos = Math.max(-W - 30, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px');
+    }, { passive: false });
+    function end() {
+      if (!s) return; var c = s; s = null; if (c.lock !== 'h') return;
+      c.r.classList.remove('swg'); c.r.style.removeProperty('--sx'); c.r.__sw = Date.now();
+      if (c.pos < -W / 2) { c.r.classList.add('swo'); open = c.r; } else close(c.r);
+    }
+    box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.swb');
+      if (b) {
+        e.stopImmediatePropagation(); e.preventDefault();
+        var r = b.closest('.row'), n = byId(r.dataset.id), k = b.dataset.sw; if (!n) return;
+        if (k === 'move') { moveMenu(n, b); setTimeout(function () { close(r); }, 300); }
+        else if (k === 'rec') { close(r); n.del = null; save(n); if (cur === n) select(null, true); refreshAll(); NA.toast('Recovered'); }
+        else { close(r); if (n.del) delForever(n); else trashNote(n); }
+        return;
+      }
+      var row = e.target.closest('.row');
+      if (row && row.__sw && Date.now() - row.__sw < 400) { e.stopImmediatePropagation(); return; }
+      if (open) { e.stopImmediatePropagation(); close(); }
+    }, true);
+    box.addEventListener('scroll', function () { if (open && !s) close(); }, { passive: true });
+  })();
+  $('#folderList').addEventListener('click', function (e) {
+    var fm = e.target.closest('[data-fm]'); if (fm) { e.stopPropagation(); folderMenu(fm.dataset.fm, fm); return; }
+    var tw = e.target.closest('[data-tw]'); if (tw) { e.stopPropagation(); var f = fById(tw.dataset.tw); if (f) { f.open = f.open === false; saveFolders(); animate = false; renderFolders(); } return; }
+    var ic = e.target.closest('.fic'); if (ic) { e.stopPropagation(); iconPicker(ic.dataset.ic, ic); return; }
+    var r = e.target.closest('.frow'); if (r) { if (sheet.classList.contains('on')) closeSettings(); setFolder(r.dataset.f); if (innerWidth <= 1000 && innerWidth > 600) setSide(false); }
+  });
+  $('#folderList').addEventListener('keydown', function (e) { var r = e.target.closest('.frow'); if (r && (e.key === 'Enter' || e.key === ' ') && e.target === r) { e.preventDefault(); setFolder(r.dataset.f); } });
+  $('#folderList').addEventListener('contextmenu', function (e) { var r = e.target.closest('.frow'); if (!r || r.dataset.f === 'all' || r.dataset.f === 'trash') return; e.preventDefault(); folderMenu(r.dataset.f, { x: e.clientX, y: e.clientY }); });
+  /* double-click a folder name to rename it in place (the first click re-renders, so detect the pair ourselves) */
+  var lastFc = { id: '', t: 0 };
+  function startRename(id) {
+    var r = document.querySelector('.frow[data-f="' + id + '"]'), f = fById(id), nm = r && r.querySelector('.nm'); if (!f || !nm) return;
+    closeMenu();
+    var inp = document.createElement('input'); inp.type = 'text'; inp.className = 'fren'; inp.value = f.name; inp.maxLength = 60; inp.setAttribute('aria-label', 'Folder name');
+    nm.textContent = ''; nm.appendChild(inp); var done = false;
+    function fin(ok) {
+      if (done) return; done = true; var v = inp.value.trim(); inp.remove();
+      if (ok && v && v !== f.name) { f.name = v; saveFolders(); animate = false; renderFolders(); renderList(false); } else { animate = false; renderFolders(); }
+    }
+    inp.addEventListener('keydown', function (ev) { ev.stopPropagation(); if (ev.key === 'Enter') { ev.preventDefault(); fin(true); } else if (ev.key === 'Escape') { ev.preventDefault(); fin(false); } });
+    inp.addEventListener('blur', function () { fin(true); });
+    inp.addEventListener('click', function (ev) { ev.stopPropagation(); });
+    inp.focus(); inp.select();
+  }
+  $('#folderList').addEventListener('click', function (e) {
+    var r = e.target.closest('.frow'); if (!r || e.target.closest('.fic,.tw,.fm,.fren')) return;
+    var id = r.dataset.f, now = Date.now();
+    if (lastFc.id === id && now - lastFc.t < 450 && fById(id)) { lastFc.t = 0; setTimeout(function () { startRename(id); }, 60); return; }
+    lastFc = { id: id, t: now };
+  });
+  /* drag a note onto a folder to file it there */
+  (function () {
+    var dragId = null, fl = $('#folderList');
+    function target(e) { var r = e.target.closest && e.target.closest('.frow'); return r && r.dataset.f !== 'all' && r.dataset.f !== 'trash' && fById(r.dataset.f) ? r : null; }
+    function clear() { $$('.frow.dropt', fl).forEach(function (x) { x.classList.remove('dropt'); }); }
+    $('#notes').addEventListener('dragstart', function (e) { var r = e.target.closest && e.target.closest('.row'); if (!r) return; dragId = r.dataset.id; e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/x-note', dragId); } catch (er) { } r.classList.add('dragging');
+      try {
+        var cs = getComputedStyle(r), g = r.cloneNode(true), rad = parseFloat(cs.borderTopLeftRadius) > 0 ? cs.borderTopLeftRadius : '14px', bg = cs.backgroundColor;
+        if (!bg || /rgba\(0, 0, 0, 0\)|transparent/.test(bg)) bg = getComputedStyle(document.documentElement).getPropertyValue('--bg2') || '#fff';
+        g.classList.remove('dragging', 'sel'); g.removeAttribute('data-id'); g.style.cssText = 'position:fixed;top:-1000px;left:-1000px;width:' + r.offsetWidth + 'px;box-sizing:border-box;border-radius:' + rad + ';background:' + bg + ';overflow:hidden;opacity:1;animation:none;box-shadow:0 6px 20px rgba(0,0,0,.18)';
+        document.body.appendChild(g); e.dataTransfer.setDragImage(g, 24, 20); setTimeout(function () { g.remove(); }, 0);
+      } catch (er) { }
+    });
+    $('#notes').addEventListener('dragend', function () { dragId = null; clear(); $$('.row.dragging').forEach(function (x) { x.classList.remove('dragging'); }); });
+    fl.addEventListener('dragover', function (e) { if (!dragId) return; var r = target(e); clear(); if (!r) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; r.classList.add('dropt'); });
+    fl.addEventListener('dragleave', function (e) { if (!fl.contains(e.relatedTarget)) clear(); });
+    fl.addEventListener('drop', function (e) {
+      if (!dragId) return; var r = target(e); clear(); if (!r) return; e.preventDefault();
+      var n = byId(dragId), f = fById(r.dataset.f); dragId = null; if (!n || !f) return;
+      if (n.folder === f.id) { NA.toast('Already in ' + f.name); return; }
+      n.folder = f.id; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Moved to ' + f.name);
+      if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); }
+    });
+  })();
+  $('#btnNewFolder').addEventListener('click', function () { newFolder(null); });
+  $('#q').addEventListener('input', function (e) { query = e.target.value; renderList(false); });
+
+  /* ---------- note actions ---------- */
+  function moveMenu(n, anchor) {
+    var items = [{ head: 'Move to' }];
+    folderTree().forEach(function (t) { items.push({ label: t.f.name, icon: 'folder', indent: t.d, chk: n.folder === t.f.id, fn: function () { n.folder = t.f.id; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Moved to ' + t.f.name); if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); } } }); });
+    openMenu(anchor, listMenu(items));
+  }
+  function trashNote(n) {
+    var was = cur === n; Ed.flush(); n.del = Date.now(); save(n);
+    if (was) { var vis = visible(); if (NA.mobile()) { cur = null; go('list'); showEditor(false); } else select(vis[0] ? vis[0].id : null); }
+    refreshAll();
+    NA.toast('Moved to Recently Deleted', { label: 'Undo', fn: function () { n.del = null; save(n); refreshAll(); } });
+  }
+  function purge(ns) {
+    var gone = {}; ns.forEach(function (n) { attIds(n.html).forEach(function (a) { gone[a] = 1; }); });
+    notes = notes.filter(function (n) { return ns.indexOf(n) < 0; });
+    notes.forEach(function (n) { attIds(n.html).forEach(function (a) { delete gone[a]; }); });
+    ns.forEach(function (n) { NA.del('notes', n.id); });
+    Object.keys(gone).forEach(function (a) { NA.att.remove(a); });
+  }
+  function delForever(n) {
+    ask({ title: 'Delete permanently?', msg: 'This note and its attachments will be removed. This cannot be undone.', ok: 'Delete', danger: true }, function () {
+      var was = cur === n; if (was) cur = null; purge([n]);
+      if (was) { var v = visible(); if (NA.mobile()) { go('list'); showEditor(false); } else select(v[0] ? v[0].id : null); }
+      refreshAll();
+    });
+  }
+  async function duplicate(n) {
+    Ed.flush(); var html = n.html, map = {};
+    for (var i = 0; i < n.atts.length; i++) { var r = await NA.att.rec(n.atts[i]); if (r) { var nid = NA.uid('a'); map[n.atts[i]] = nid; await NA.set('blobs', nid, r); } }
+    Object.keys(map).forEach(function (o) { html = html.split('data-aid="' + o + '"').join('data-aid="' + map[o] + '"'); });
+    var c = { id: NA.uid('n'), folder: n.folder, html: html, pinned: false, del: null, created: Date.now(), updated: Date.now() }; refresh(c); notes.unshift(c); save(c);
+    refreshAll(); select(c.id, true); NA.toast('Duplicated');
+  }
+  function noteMenu(n, anchor) {
+    if (!n) return;
+    if (n.del) return openMenu(anchor, listMenu([
+      { label: 'Recover', icon: 'restore', fn: function () { n.del = null; save(n); if (cur === n) select(null, true); refreshAll(); NA.toast('Recovered'); } },
+      { label: 'Delete Permanently', icon: 'trash', danger: true, fn: function () { delForever(n); } }
+    ]));
+    openMenu(anchor, listMenu([
+      { label: n.pinned ? 'Unpin Note' : 'Pin Note', icon: 'pin', fn: function () { n.pinned = !n.pinned; save(n); refreshAll(); } },
+      { label: 'Move to Folder', icon: 'move', fn: function () { setTimeout(function () { moveMenu(n, anchor.getBoundingClientRect ? anchor : { x: anchor.x, y: anchor.y }); }, 30); } },
+      { label: 'Duplicate', icon: 'copy', fn: function () { duplicate(n); } },
+      { label: 'Remove from Folder', icon: 'folder', fn: function () { if (!n.folder) { NA.toast('Not in a folder'); return; } n.folder = null; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Removed from folder'); if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); } } },
+      { label: 'Copy as Text', icon: 'copy', fn: function () { var t = lines(n.html).join('\n'); try { navigator.clipboard.writeText(t).then(function () { NA.toast('Copied'); }, function () { NA.toast('Copy was blocked here'); }); } catch (e) { NA.toast('Copy was blocked here'); } } },
+      { sep: 1 },
+      { label: 'Delete', icon: 'trash', danger: true, fn: function () { trashNote(n); } }
+    ]));
+  }
+  $('#btnNoteMenu').addEventListener('click', function (e) { if (cur) noteMenu(cur, e.currentTarget); });
+  $('#btnListMenu').addEventListener('click', function (e) {
+    var S = NA.S, items = [
+      { head: 'View' },
+      { label: 'List', icon: 'rows', chk: S.listView === 'list', fn: function () { S.listView = 'list'; NA.saveSettings(); renderList(true); } },
+      { label: 'Gallery', icon: 'grid', chk: S.listView === 'gallery', fn: function () { S.listView = 'gallery'; NA.saveSettings(); renderList(true); } },
+      { head: 'Sort by' },
+      { label: 'Date Edited', chk: S.sort === 'updated', fn: function () { S.sort = 'updated'; NA.saveSettings(); renderList(true); } },
+      { label: 'Date Created', chk: S.sort === 'created', fn: function () { S.sort = 'created'; NA.saveSettings(); renderList(true); } },
+      { label: 'Title', chk: S.sort === 'title', fn: function () { S.sort = 'title'; NA.saveSettings(); renderList(true); } },
+      { sep: 1 },
+      { label: S.group ? 'Hide Date Groups' : 'Show Date Groups', fn: function () { S.group = !S.group; NA.saveSettings(); renderList(true); } }
+    ];
+    if (S.folder === 'trash' && visible().length) items.push({ sep: 1 }, { label: 'Delete All Permanently', icon: 'trash', danger: true, fn: function () { var all = notes.filter(function (n) { return n.del; }); ask({ title: 'Empty Recently Deleted?', msg: all.length + ' notes will be removed for good.', ok: 'Delete All', danger: true }, function () { cur = null; purge(all); select(null, true); refreshAll(); }); } });
+    openMenu(e.currentTarget, listMenu(items));
+  });
+
+  /* ---------- format popover ---------- */
+  $('#btnFmt').addEventListener('click', function (e) {
+    if (!cur || cur.del) return; var st = Ed.state();
+    openMenu(e.currentTarget, function (m) {
+      var B = [['t-title', 'Title', 'b-title'], ['t-head', 'Heading', 'b-head'], ['t-sub', 'Subheading', 'b-sub'], ['t-body', 'Body', ''], ['t-mono', 'Monostyled', 'b-mono'], ['t-quote', 'Block Quote', '']];
+      B.forEach(function (b) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi' + (st.block === b[0] ? ' chk' : ''); bt.innerHTML = '<span class="bs ' + b[2] + '">' + b[1] + '</span>'; bt.onclick = function () { closeMenu(); Ed.cmd('block', b[0]); }; m.appendChild(bt); });
+      m.insertAdjacentHTML('beforeend', '<div class="msep"></div>');
+      var r1 = document.createElement('div'); r1.className = 'mrow';
+      [['bold', '<b>B</b>', st.b], ['italic', '<i style="font-family:Georgia,serif">I</i>', st.i], ['underline', '<u>U</u>', st.u], ['strikeThrough', '<s>S</s>', st.s]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg' + (x[2] ? ' on' : ''); b.innerHTML = x[1]; b.setAttribute('aria-label', x[0]); b.onclick = function () { closeMenu(); Ed.cmd(x[0]); }; r1.appendChild(b); });
+      m.appendChild(r1);
+      var r2 = document.createElement('div'); r2.className = 'mrow';
+      [['ul', 'list', 'Bulleted list'], ['dash', 'dash', 'Dashed list'], ['num', 'num', 'Numbered list']].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg' + (st.block === x[0] ? ' on' : ''); b.innerHTML = NA.icon(x[1]); b.setAttribute('aria-label', x[2]); b.title = x[2]; b.onclick = function () { closeMenu(); Ed.cmd(x[0]); }; r2.appendChild(b); });
+      m.appendChild(r2);
+      var r3 = document.createElement('div'); r3.className = 'mrow'; r3.style.marginTop = '6px';
+      [['#fff3a3', 'Yellow'], ['#ffd1a6', 'Orange'], ['#ffc2d1', 'Pink'], ['#c9e7ff', 'Blue'], ['#c8f0c8', 'Green'], ['', 'None']].forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.setAttribute('aria-label', 'Highlight ' + c[1]); b.title = 'Highlight: ' + c[1]; b.innerHTML = '<span class="sw" style="background:' + (c[0] || 'transparent') + '">' + (c[0] ? '' : '') + '</span>'; b.onclick = function () { closeMenu(); Ed.cmd('hl', c[0]); }; r3.appendChild(b); });
+      m.appendChild(r3);
+    });
+  });
+
+  /* ---------- settings sheet ---------- */
+  var sheet = $('#settings');
+  function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); sheet.style.setProperty('--setl', (innerWidth > 600 ? (NA.S.sideW || 260) : 0) + 'px'); scrim.classList.remove('on'); renderSettings(); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); var c = sheet.querySelector('button'); if (c) c.focus({ preventScroll: true }); }
+  function closeSettings() { sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 500); }
+  $('#btnSettings').addEventListener('click', openSettings);
+  function commit() { NA.applySettings(); NA.saveSettings(); }
+  var TOP = 72, PER = 40, X0 = 15, XW = 70;
+  function renderSettings() {
+    var S = NA.S;
+    function seg(id, opts, val) { return '<div class="seg" data-seg="' + id + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" class="' + (val === o[0] ? 'on' : '') + '">' + (o[2] ? NA.icon(o[2]) : '') + '<span>' + o[1] + '</span></button>'; }).join('') + '</div>'; }
+    function rngOld(id, label, min, max, step, val, fmt) { return '<div class="rg"><span>' + label + '</span><input type="range" data-r="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"><output>' + fmt(val) + '</output></div>'; }
+    function row(label, ctl) { return '<div class="ir"><span class="il">' + label + '</span><div class="ic2">' + ctl + '</div></div>'; }
+    function dd(id, opts, val, sw) {
+      return '<label class="dd' + (sw ? ' hs' : '') + '">' + (sw ? '<i class="dsw" style="background:' + sw(val) + '"></i>' : '') + '<select data-dd="' + id + '" aria-label="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === val ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>';
+    }
+    function tgl(k, label, on) { return '<div class="ir tgl' + (on ? ' on' : '') + '" data-tgl="' + k + '" role="switch" aria-checked="' + !!on + '" tabindex="0"><span class="il">' + label + '</span><div class="ic2"><span class="sw2"></span></div></div>'; }
+    function rg2(id, label, min, max, step, val, fmt) { return '<div class="ir rg"><span class="il">' + label + '</span><div class="ic2"><input type="range" data-r="' + id + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '" aria-label="' + label + '"><output>' + fmt(val) + '</output></div></div>'; }
+    var selOpts = Object.keys(NA.SELS).map(function (k) { return [k, NA.SELS[k][0]]; }), accOpts = Object.keys(NA.ACCENTS).map(function (k) { return [k, NA.ACCENTS[k][0]]; });
+    var curP = NA.PRESETS.filter(function (x) { return x.v.every(function (v, n) { return Math.abs(v - S.ease[n]) < .001; }); })[0];
+    var preOpts = NA.PRESETS.map(function (p) { return [p.k, p.label]; }).concat(curP ? [] : [['custom', 'Custom']]);
+    sheet.innerHTML =
+      '<div class="sh"><h2>Settings</h2><button class="ib" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button></div>' +
+      '<div class="sg"><h4>Appearance</h4>' + row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)) +
+      row('Highlight', dd('sel', selOpts, S.sel, function (k) { return NA.SELS[k][1]; })) + row('Accent', dd('accent', accOpts, S.accent, function (k) { return NA.ACCENTS[k][1]; })) + '</div>' +
+      '<div class="sg"><h4>Text</h4>' + row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) +
+      rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('uiScale', 'Interface', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; }) + '</div>' +
+      '<div class="sg"><h4>Animation</h4>' + row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) +
+      '<div class="bz" style="margin:4px 0 8px"><div class="bzc" id="bzc"><svg viewBox="0 0 100 100" aria-label="Bezier curve editor"><rect x="15" y="32" width="70" height="40" rx="3" fill="none" stroke="currentColor" opacity=".15"/><path id="bzL1" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzL2" stroke="currentColor" opacity=".35" stroke-width="1" fill="none"/><path id="bzP" stroke="var(--accent)" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle id="bzH1" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/><circle id="bzH2" r="4.6" fill="var(--bg2)" stroke="var(--accent)" stroke-width="2" style="cursor:grab"/></svg></div>' +
+      '<div class="bzn"><label>X1<input data-bz="0" inputmode="decimal"></label><label>Y1<input data-bz="1" inputmode="decimal"></label><label>X2<input data-bz="2" inputmode="decimal"></label><label>Y2<input data-bz="3" inputmode="decimal"></label></div></div>' +
+      rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) +
+      '<div class="bzt" id="bzt"><i></i></div><div class="bzb"><button type="button" class="pill" id="bzPlay">Preview</button><button type="button" class="pill" id="bzReset">Reset</button></div></div>' +
+      '<div class="sg"><h4>Notes list</h4>' + row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
+      row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group) + '</div>' +
+      '<div class="sg"><h4>Storage</h4><div class="stor" id="stor">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="bkExp">Export notes</button><button type="button" class="pill" id="bkImp">Import notes</button></div><div class="stor" id="bkMsg"></div></div>';
+    bindSettings();
+    if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var el = $('#stor'); if (el && e.usage != null) el.textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' of about ' + (e.quota / 1073741824).toFixed(1) + ' GB available' : '') + '. Notes and files stay in this browser.'; });
+  }
+  function bindSettings() {
+    var S = NA.S;
+    $('#shClose').onclick = closeSettings;
+    $$('[data-seg]', sheet).forEach(function (g) { g.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; var k = g.dataset.seg; S[k] = b.dataset.v; $$('button', g).forEach(function (x) { x.classList.toggle('on', x === b); }); commit(); if (k === 'listView' || k === 'sort') renderList(true); if (k === 'docDate' && cur) setDocDate(cur); }; });
+    $$('[data-dd]', sheet).forEach(function (d) {
+      d.onchange = function () {
+        var k = d.dataset.dd, v = d.value; if (k === 'preset') { if (v === 'custom') return; var p = NA.PRESETS.filter(function (x) { return x.k === v; })[0]; S.ease = p.v.slice(); drawCurve(); NA.applySettings(); NA.saveSettings(); playCurve(); return; }
+        S[k] = v; var sw = d.parentNode.querySelector('.dsw'); if (sw) sw.style.background = (k === 'sel' ? NA.SELS : NA.ACCENTS)[v][1]; commit();
+      };
+    });
+    $$('[data-tgl]', sheet).forEach(function (t) {
+      function flip() { var k = t.dataset.tgl; S[k] = !S[k]; t.classList.toggle('on', S[k]); t.setAttribute('aria-checked', !!S[k]); commit(); if (k === 'group') renderList(true); }
+      t.onclick = flip; t.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
+    });
+    $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' ? v + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
+    /* bezier */
+    var svg = $('#bzc svg'), h1 = $('#bzH1'), h2 = $('#bzH2'), pth = $('#bzP'), l1 = $('#bzL1'), l2 = $('#bzL2'), inputs = $$('[data-bz]', sheet), drag = -1;
+    function px(X) { return X0 + X * XW; } function py(Y) { return TOP - Y * PER; }
+    function draw() {
+      var e = S.ease, ax = px(0), ay = py(0), bx = px(1), by = py(1);
+      pth.setAttribute('d', 'M' + ax + ' ' + ay + ' C' + px(e[0]) + ' ' + py(e[1]) + ' ' + px(e[2]) + ' ' + py(e[3]) + ' ' + bx + ' ' + by);
+      l1.setAttribute('d', 'M' + ax + ' ' + ay + ' L' + px(e[0]) + ' ' + py(e[1])); l2.setAttribute('d', 'M' + bx + ' ' + by + ' L' + px(e[2]) + ' ' + py(e[3]));
+      h1.setAttribute('cx', px(e[0])); h1.setAttribute('cy', py(e[1])); h2.setAttribute('cx', px(e[2])); h2.setAttribute('cy', py(e[3]));
+      inputs.forEach(function (i, n) { if (document.activeElement !== i) i.value = (+e[n]).toFixed(2); });
+      var ps = $('[data-dd="preset"]', sheet); if (ps) { var m = NA.PRESETS.filter(function (x) { return x.v.every(function (v, n) { return Math.abs(v - e[n]) < .001; }); })[0], cu = ps.querySelector('option[value="custom"]'); if (m) { ps.value = m.k; if (cu) cu.remove(); } else { if (!cu) { cu = document.createElement('option'); cu.value = 'custom'; cu.textContent = 'Custom'; ps.appendChild(cu); } ps.value = 'custom'; } }
+    }
+    function pt(ev) { var r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 100; return [Math.max(0, Math.min(1, (x - X0) / XW)), Math.max(-.6, Math.min(1.6, (TOP - y) / PER))]; }
+    function setH(n, p) { S.ease[n * 2] = Math.round(p[0] * 100) / 100; S.ease[n * 2 + 1] = Math.round(p[1] * 100) / 100; draw(); NA.applySettings(); NA.saveSettings(); }
+    [h1, h2].forEach(function (h, n) {
+      h.addEventListener('pointerdown', function (ev) { drag = n; h.setPointerCapture(ev.pointerId); ev.preventDefault(); });
+      h.addEventListener('pointermove', function (ev) { if (drag === n) setH(n, pt(ev)); });
+      h.addEventListener('pointerup', function () { drag = -1; play(); });
+    });
+    inputs.forEach(function (i, n) { i.onchange = function () { var v = parseFloat(i.value.replace(',', '.')); if (isNaN(v)) { draw(); return; } if (n % 2 === 0) v = Math.max(0, Math.min(1, v)); else v = Math.max(-.6, Math.min(1.6, v)); S.ease[n] = v; draw(); NA.applySettings(); NA.saveSettings(); play(); }; });
+    var drawCurve = function () { draw(); }, playCurve = function () { play(); };
+    function play() { var t = $('#bzt'); if (!t) return; t.classList.remove('go'); void t.offsetWidth; t.classList.add('go'); }
+    $('#bzPlay').onclick = play;
+    $('#bzReset').onclick = function () { S.ease = [0.32, 0.72, 0, 1]; S.dur = 450; var r = $('[data-r="dur"]', sheet); r.value = 450; r.nextElementSibling.textContent = '450 ms'; draw(); commit(); play(); };
+    draw();
+  }
+
+  /* ---------- press effect, ported from the Travel buttons ---------- */
+  (function () {
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var SEL = 'button', cur = null;
+    function shape(e) {
+      var r = cur.getBoundingClientRect(); if (!r.width || !r.height) return;
+      var fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), fy = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      cur.style.transformOrigin = ((1 - fx) * 100) + '% ' + ((1 - fy) * 100) + '%';
+      var gx = (fx - .5) * 2, gy = (fy - .5) * 2; /* -1..1 */
+         /* resistance: the pull grows slower the further you drag, and never moves far */
+         var rx = Math.tanh(gx * .9) * .9, ry = Math.tanh(gy * .9) * .7;
+         cur.style.transform = 'translate(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px) scale(1.015)';
+    }
+    document.addEventListener('pointerdown', function (e) {
+      if (e.button) return; var b = e.target.closest(SEL); if (!b || b.disabled || b.closest('#ed')) return;
+      document.documentElement.classList.add('btn-hold');
+      cur = b; b.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1), background-color .15s'; shape(e);
+    }, true);
+    document.addEventListener('pointermove', function (e) { if (cur) shape(e); }, true);
+    function release() {
+      if (!cur) return; var b = cur; cur = null; document.documentElement.classList.remove('btn-hold'); b.style.transform = '';
+      setTimeout(function () { b.style.transition = ''; b.style.transformOrigin = ''; if (!b.getAttribute('style')) b.removeAttribute('style'); }, 560);
+    }
+    document.addEventListener('pointerup', release, true); document.addEventListener('pointercancel', release, true); window.addEventListener('blur', release);
+  })();
+
+  /* ---------- resizable panels ---------- */
+  var LIM = { side: [200, 420, 'sideW', '--sidew'], list: [260, 560, 'listW', '--listw'] }, EDMIN = 320;
+  function curW(k) { return k === 'side' ? (app.classList.contains('noside') ? 0 : $('#side').getBoundingClientRect().width) : $('#listPane').getBoundingClientRect().width; }
+  function setW(k, w) {
+    var L = LIM[k], other = k === 'side' ? $('#listPane').getBoundingClientRect().width : (app.classList.contains('noside') ? 0 : $('#side').getBoundingClientRect().width);
+    w = Math.round(Math.max(L[0], Math.min(L[1], innerWidth - other - EDMIN, w)));
+    NA.S[L[2]] = w; app.style.setProperty(L[3], w + 'px'); NA.saveSettings(); if (NA.refreshGrips) NA.refreshGrips();
+  }
+  function applyW() { app.style.setProperty('--sidew', (NA.S.sideW || 260) + 'px'); app.style.setProperty('--listw', (NA.S.listW || 320) + 'px'); }
+  [['rzSide', 'side', 260], ['rzList', 'list', 320]].forEach(function (d) {
+    var el = $('#' + d[0]), st = null;
+    el.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); st = { x: e.clientX, w: curW(d[1]) }; el.setPointerCapture(e.pointerId); el.classList.add('on'); app.classList.add('rs'); });
+    el.addEventListener('pointermove', function (e) { if (st) setW(d[1], st.w + e.clientX - st.x); });
+    function end() { st = null; el.classList.remove('on'); app.classList.remove('rs'); }
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('dblclick', function () { setW(d[1], d[2]); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setW(d[1], curW(d[1]) + (e.key === 'ArrowRight' ? 16 : -16)); } });
+  });
+
+  /* ---------- keyboard (mobile) and viewport ---------- */
+  if (window.visualViewport) {
+    var vv = window.visualViewport, onVV = function () {
+      var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop); document.documentElement.style.setProperty('--kb', kb > 80 ? kb + 'px' : '0px');
+      if (kb > 80 && document.activeElement === ed) { var s = getSelection(); if (s.rangeCount) { var rc = s.getRangeAt(0).getBoundingClientRect(), sc = $('#edScroll'), br = sc.getBoundingClientRect(); if (rc.bottom > vv.height - 20) sc.scrollTop += rc.bottom - vv.height + 60; } }
+    };
+    vv.addEventListener('resize', onVV); vv.addEventListener('scroll', onVV);
+  }
+  window.addEventListener('resize', function () {
+    if (innerWidth <= 600) app.classList.remove('noside');
+    if (innerWidth > 600 && app.dataset.view === 'folders') go('list');
+  });
+
+  /* ---------- first run content ---------- */
+  function welcome() {
+    var h = '<div class="t-title">Welcome</div><div>A quick look at what this notes app can do. Edit or delete this note any time.</div><div><br></div>' +
+      '<ul class="ck"><li data-done="1">Tick a checklist item</li><li>Drag in an image or a PDF</li><li>Try undo and redo</li></ul><div><br></div>' +
+      '<div class="cl" data-open="1"><div class="clh">Collapsible lists</div><div class="clb"><div>Click the arrow after the title to fold this section.</div><div>Hover a line, then drag the grip on the right to move it.</div></div></div><div><br></div>' +
+      '<div class="cl" data-open="0"><div class="clh">Folded by default</div><div class="clb"><div>You can drop lines onto a folded list to tuck them inside.</div></div></div><div><br></div><div>Open settings (the gear in the sidebar) to change fonts, sizes and the animation curve.</div>';
+    var n = { id: 'n-welcome', seed: 1, folder: null, html: h, created: Date.now(), updated: Date.now(), pinned: false, del: null }; refresh(n); return n;
+  }
+
+  /* one Welcome note only: untouched extra copies (from other devices or fresh storage) are removed */
+  var WMARK = 'A quick look at what this notes app can do.';
+  function dedupeWelcome() {
+    var ws = notes.filter(function (n) { return n && !n.del && typeof n.html === 'string' && n.html.indexOf(WMARK) >= 0; });
+    if (ws.length < 2) return null;
+    function chg(n) { return (n.updated || 0) - (n.created || 0) > 3000; }
+    var edd = ws.filter(chg).sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); });
+    var keep = edd[0] || ws.filter(function (n) { return n.id === 'n-welcome'; })[0] || ws.slice().sort(function (a, b) { return (a.created || 0) - (b.created || 0); })[0];
+    var gone = ws.filter(function (n) { return n !== keep && !chg(n); });
+    if (!gone.length) return null;
+    gone.forEach(function (n) { var i = notes.indexOf(n); if (i >= 0) notes.splice(i, 1); NA.del('notes', n.id); });
+    return gone.map(function (n) { return n.id; });
+  }
+
+  /* ---------- changes arriving from other devices (sync) ---------- */
+  NA.applyRemote = function (m) {
+    var curId = cur ? cur.id : null, reload = false;
+    (m.gone || []).forEach(function (id) {
+      var i = -1; for (var k = 0; k < notes.length; k++) if (notes[k].id === id) i = k;
+      if (i < 0) return; if (id === curId) { reload = true; curId = null; }
+      notes.splice(i, 1); NA.del('notes', id);
+    });
+    (m.notes || []).forEach(function (d) {
+      var n = {}; Object.keys(d).forEach(function (k) { n[k] = d[k]; }); refresh(n);
+      var i = -1; for (var k = 0; k < notes.length; k++) if (notes[k].id === n.id) i = k;
+      if (i >= 0) notes[i] = n; else notes.push(n);
+      if (n.id === curId) reload = true;
+      save(n);
+    });
+    if (m.folders) { folders = m.folders; saveFolders(); }
+    if (m.ficons) { ficons = m.ficons; saveFicons(); }
+    if (m.redraw && curId) reload = true;
+    if (cur && curId && reload) { cur = byId(curId); }
+    if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && !fById(NA.S.folder)) NA.S.folder = 'all';
+    renderFolders(); renderList();
+    if (reload) { if (curId && byId(curId)) select(curId, true); else select(null, true); }
+    setTimeout(function () { var g = dedupeWelcome(); if (!g) return; renderFolders(); renderList(); if (cur && g.indexOf(cur.id) >= 0) select(null, true); }, 0);
+  };
+  document.addEventListener('na-sync', function () { var el = $('#syncst'); if (el) el.textContent = NA.sync.text(); });
+
+  /* ---------- boot ---------- */
+  (async function boot() {
+    await NA.dbReady; await NA.loadSettings(); NA.applySettings(); applyW();
+    ficons = (await NA.get('kv', 'ficons')) || {}; folders = (await NA.get('kv', 'folders')) || null; var all = await NA.getAll('notes');
+    if (!folders || !folders.length) { folders = [{ id: 'f-notes', name: 'Notes', parent: null }]; saveFolders(); }
+    notes = (all || []).filter(function (n) { return n && n.id; });
+    /* v-unfile: notes used to land in the first folder by default; unfile the ones that got there that way (anything moved or edited after this fix keeps its folder) */
+    if (!(await NA.get('kv', 'unfiled1'))) { var CUT = Date.UTC(2026, 11, 12, 14, 0); notes.forEach(function (n) { if (n.folder === 'f-notes' && (n.updated || 0) < CUT) { n.folder = null; save(n); } }); NA.set('kv', 'unfiled1', 1); }
+    if (!notes.length && !(await NA.get('kv', 'seeded'))) { var w = welcome(); notes.push(w); save(w); NA.set('kv', 'seeded', 1); }
+    dedupeWelcome();
+    /* clear old deleted notes */
+    var old = notes.filter(function (n) { return n.del && Date.now() - n.del > TRASH_DAYS * DAY; }); if (old.length) purge(old);
+    if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && !fById(NA.S.folder)) NA.S.folder = 'all';
+    if (innerWidth > 600) app.classList.toggle('noside', innerWidth > 1000 ? !NA.S.sideOpen : true);
+    go(NA.mobile() ? 'list' : 'note');
+    renderFolders(); renderList(true);
+    var start = NA.S.note && byId(NA.S.note); if (start && !visible().some(function (n) { return n.id === start.id; })) start = null;
+    if (!start && !NA.mobile()) { var v = visible(); start = v[0] || null; }
+    if (start && !NA.mobile()) select(start.id, true); else select(null, true);
+    if (NA.mobile()) go('list');
+    window.addEventListener('pagehide', function () { Ed.flush(); });
+    document.addEventListener('visibilitychange', function () { if (document.hidden) Ed.flush(); });
+    window.NA_READY = true;
+  })();
+})();

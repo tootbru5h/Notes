@@ -1,0 +1,11 @@
+/* Swipe a note row left to reveal Move and Delete */
+.row { position: relative; }
+.row > .tx, .row > .th { transform: translateX(var(--sx, 0px)); transition: transform var(--dur, 450ms) var(--ease, ease); }
+.row.swo { --sx: -148px; }
+.row.swg > .tx, .row.swg > .th, .row.swg > .swa { transition: none; }
+.swa { position: absolute; top: 0; right: 0; bottom: 0; width: max(0px, calc(var(--sx, 0px) * -1)); display: flex; justify-content: flex-end; overflow: hidden; border-radius: inherit; transition: width var(--dur, 450ms) var(--ease, ease); z-index: 1; }
+.swb { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; margin: 0; padding: 0; font: 600 12px/1.2 var(--ui-font); cursor: pointer; }
+.swb .ic { width: 22px; height: 22px; }
+.swb.mv { background: var(--accent); color: var(--on-accent); }
+.swb.dl { background: #ff3b30; color: #fff; }
+.gal .swa { display: none; }
