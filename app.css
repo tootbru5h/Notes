@@ -1027,3 +1027,11 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
   html:has(#tb:not(.narrow):not(.compact)) .histbar{top:var(--hist-top,8px);bottom:auto;right:calc(16px + 230px + 12px);transition:right .42s cubic-bezier(.22,1,.36,1),opacity .2s}
   html:has(#tb:not(.narrow):not(.compact).finding) .histbar{opacity:0;pointer-events:none}
 }
+
+/* v80 the search button always stays in the toolbar row; when the pane is tight the formatting buttons scroll sideways instead */
+#tb.ehead{flex-wrap:nowrap!important}
+#tb .tbgrp{flex:0 1 auto;min-width:0;max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+#tb .tbgrp::-webkit-scrollbar{display:none}
+#tb .tbgrp>*{flex:none}
+#tb>.grow{min-width:0}
+#tb>#fnd,#tb>#btnNoteMenu,#tb>#btnBackList{flex:none}
