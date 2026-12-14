@@ -132,11 +132,26 @@
           '</div><input class="icp-in" type="text" maxlength="8" placeholder="Type or paste an emoji" aria-label="Custom emoji">' +
           '<div class="icp-h">Background</div><div class="icp-c">' +
           '<button type="button" class="icp-sw none' + (!o.bg ? ' on' : '') + '" data-bg="" title="No color" aria-label="No color"></button>' +
-          SWATCH.map(function (c) { return '<button type="button" class="icp-sw' + (o.bg === c ? ' on' : '') + '" data-bg="' + c + '" style="--c:#' + c + '" aria-label="Color"></button>'; }).join('') + '</div>';
+          SWATCH.map(function (c) { return '<button type="button" class="icp-sw' + (o.bg === c ? ' on' : '') + '" data-bg="' + c + '" style="--c:#' + c + '" aria-label="Color"></button>'; }).join('') +
+          '<button type="button" class="icp-sw cust' + (o.bg && SWATCH.indexOf(o.bg) < 0 ? ' on' : '') + '" data-custom="1" ' + (o.bg && SWATCH.indexOf(o.bg) < 0 ? 'style="--c:#' + o.bg + '" ' : '') + 'title="Custom color" aria-label="Custom color"></button></div>';
       }
       function set(k, v) { var o = ficons[id] || (ficons[id] = {}); if (v) o[k] = v; else delete o[k]; if (!o.e && !o.bg) delete ficons[id]; saveFicons(); animate = false; renderFolders(); draw(); }
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.dataset.custom) {
+          var cur = (ficons[id] && ficons[id].bg) ? '#' + ficons[id].bg : '#0a84ff';
+          closeMenu();
+          setTimeout(function () {
+            var anc = document.querySelector('.fic[data-ic="' + id + '"]') || anchor;
+            NA.colorPicker.open({
+              anchor: anc, title: 'Background colour', value: cur,
+              presets: SWATCH.map(function (c) { return { key: c, name: '#' + c, css: '#' + c }; }),
+              onChange: function (hex) { var o = ficons[id] || (ficons[id] = {}); o.bg = hex.slice(1); saveFicons(); animate = false; renderFolders(); },
+              onPreset: function (key) { var o = ficons[id] || (ficons[id] = {}); o.bg = key; saveFicons(); animate = false; renderFolders(); }
+            });
+          }, 30);
+          return;
+        }
         if (b.dataset.e !== undefined && b.classList.contains('icp-i')) set('e', b.dataset.e);
         else if (b.dataset.bg !== undefined) set('bg', b.dataset.bg);
       });
