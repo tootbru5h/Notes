@@ -1265,3 +1265,4 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .sw .bzt{height:28px}
 .sw .bzt i{width:18px;height:18px;top:5px;left:5px;background:var(--sblue)}
 @keyframes bzm{from{left:5px}to{left:calc(100% - 23px)}}
+.menu.up{transform:scale(.96) translateY(4px)}.menu.up.on{transform:none}

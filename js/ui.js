@@ -50,9 +50,11 @@
     var w = menuEl.offsetWidth, h = menuEl.offsetHeight, vw = innerWidth, vh = innerHeight;
     var left = Math.min(Math.max(8, r.right - w), vw - w - 8), top = r.bottom + 8;
     if (a.x != null && !a.getBoundingClientRect) left = Math.min(Math.max(8, r.left), vw - w - 8);
-    if (top + h > vh - 8) top = Math.max(8, r.top - h - 8);
+    var up = (r.top + r.bottom) / 2 > vh * .55 || top + h > vh - 8;
+    if (up) top = Math.max(8, r.top - h - 8);
     menuEl.style.left = left + 'px'; menuEl.style.top = top + 'px';
-    menuEl.style.setProperty('--ox', (r.right - left > w / 2 ? 'top right' : 'top left'));
+    menuEl.style.setProperty('--ox', (up ? 'bottom ' : 'top ') + (r.right - left > w / 2 ? 'right' : 'left'));
+    menuEl.classList.toggle('up', up);
   }
   var skipAnchor = null, skipT = 0;
   document.addEventListener('pointerdown', function (e) {
