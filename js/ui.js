@@ -113,9 +113,10 @@
   }
   var animate = true;
   function fic(id, def) {
-    var o = ficons[id] || {}, inner;
+    var o = ficons[id] || {}, inner, bg = o.bg;
+    for (var pf = fById(id), g = 0; !bg && pf && pf.parent && g < 20; g++) { bg = (ficons[pf.parent] || {}).bg; pf = fById(pf.parent); }
     if (o.e && o.e.slice(0, 2) === 'i:') inner = NA.icon(o.e.slice(2)); else if (o.e) inner = '<span class="em">' + esc(o.e) + '</span>'; else inner = NA.icon(def);
-    return '<span class="fic' + (o.bg ? ' bg' : '') + '" data-ic="' + id + '"' + (o.bg ? ' style="--fbg:#' + o.bg + '"' : '') + '>' + inner + '</span>';
+    return '<span class="fic' + (bg ? ' bg' : '') + '" data-ic="' + id + '"' + (bg ? ' style="--fbg:#' + bg + '"' : '') + '>' + inner + '</span>';
   }
   var EMOJI = ['🏠','📁','⭐','❤️','💡','📚','🛒','✈️','🎯','🎨','🎵','💼','🧠','🌱','🔥','✅','🍽️','🏋️','💰','🎮','📷','🧳','🛠️','🎁'];
   var GLYPHS = ['folder','note','star','heart','home','book','bulb','cart','plane','tag','suitcase','case','workout','chat','journal','health','laptop','train'];
