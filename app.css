@@ -1035,3 +1035,7 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 #tb .tbgrp>*{flex:none}
 #tb>.grow{min-width:0}
 #tb>#fnd,#tb>#btnNoteMenu,#tb>#btnBackList{flex:none}
+/* v81 settings: no section icons, no outline on the white cards, dark gray avatar */
+.sw .sw-card{box-shadow:none!important}
+.sw .sw-top{box-shadow:none!important;padding-bottom:6px}
+.sw .sw-av{background:#48484a!important;color:#fff!important}

@@ -580,10 +580,10 @@
     sheet.classList.add('sw');
     sheet.innerHTML =
       '<div class="sw-wrap"><header class="sw-top"><h2>Settings</h2><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button>' +
-      '<label class="sw-search">' + NA.icon('search') + '<input type="search" id="swQ" placeholder="Search" aria-label="Search settings" autocomplete="off" spellcheck="false"></label></header>' +
+      '</header>' +
       '<div class="sw-body" id="swBody">' +
       '<div class="sw-prof"><span class="sw-av">' + NA.esc(initial) + '</span><span class="sw-pt"><b>Notes</b><small>' + NA.esc(NA.cloud && NA.cloud.state === 'on' ? NA.cloud.email : 'On this device') + '</small></span></div>' +
-      CATS.map(function (c) { return '<section class="sw-pane" data-pane="' + c.k + '" data-name="' + c.label.toLowerCase() + '"><h3 class="sw-st"><i class="sw-ci" style="background:' + c.c + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + c.ic + '</svg></i>' + c.label + '</h3>' + P[c.k] + '</section>'; }).join('') +
+      CATS.map(function (c) { return '<section class="sw-pane" data-pane="' + c.k + '" data-name="' + c.label.toLowerCase() + '"><h3 class="sw-st">' + c.label + '</h3>' + P[c.k] + '</section>'; }).join('') +
       '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
     bindSettings();
     (function nav() {
@@ -599,7 +599,7 @@
         });
         none.hidden = !t || shown > 0; body.scrollTop = 0;
       }
-      q.addEventListener('input', filter);
+      if (q) q.addEventListener('input', filter);
       function fill(r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
       $$('input[type=range]', sheet).forEach(function (r) { fill(r); r.addEventListener('input', function () { fill(r); }); });
     })();
