@@ -1073,3 +1073,11 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .sw .sw-top::before{background:none!important}
 /* v88 phone: the very first paint already uses the page color, so nothing beige can be sampled for the status bar */
 @media(max-width:600px){html,body{background:var(--bg2)}}
+/* v89 phone: every pill and round button, top or bottom, is 44px tall */
+@media(max-width:600px){
+  .lfoot .search{height:44px!important}
+  .lfoot #btnListMenu{width:44px!important;height:44px!important;min-width:44px!important}
+  #tb .tbgrp{height:44px!important;box-sizing:border-box}
+  .histbar{height:44px!important;padding:0!important;align-items:center}
+  .histbar .ib{width:44px!important;height:44px!important}
+}
