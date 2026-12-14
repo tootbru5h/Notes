@@ -1428,3 +1428,7 @@ html[data-theme="dark"] .search:focus-within{--gin:inset 0 0 0 1px rgba(255,255,
 :root[data-theme="dark"]{--bg:#000;--side:#000;--bg2:#1c1c1e;--gbg:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.09))}
 :root[data-theme="dark"] :is(.editpane,.listpane,.side,#settings.sheet,.sheet,#drawSheet),:root[data-theme="dark"] body{background:#000}
 :root[data-theme="dark"]{background:#000}
+
+/* v137: iOS 26 takes the status bar colour from a full-width opaque fixed box at the top edge (no blur, no theme-color) */
+#sbfix{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background-color:var(--sbc,var(--bg));z-index:2147483000;pointer-events:auto}
+@media(min-width:601px){#sbfix{display:none}}

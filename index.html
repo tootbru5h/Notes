@@ -6,8 +6,6 @@
 <meta name="claude:search" content="Notes app with folders, checklists, collapsible lists, tables, image and PDF attachments, undo and redo, glass UI, dark mode and custom animation curve">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-status-bar-style" content="default" id="sbs">
-<script>(function(){try{var t=localStorage.getItem('na-theme'),d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme:dark)').matches);document.getElementById('sbs').setAttribute('content',d?'black-translucent':'white-translucent')}catch(e){}})()</script>
 <link rel="icon" href="icons/favicon-32.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: light)">
 <link rel="icon" href="icons/favicon-dark-32.png" type="image/png" sizes="32x32" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="icons/favicon-16.png" type="image/png" sizes="16x16" media="(prefers-color-scheme: light)">
@@ -21,10 +19,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=95">
-<link rel="stylesheet" href="swipe-row.css?v=95">
+<link rel="stylesheet" href="app.css?v=96">
+<link rel="stylesheet" href="swipe-row.css?v=96">
 </head>
 <body>
+<div id="sbfix" aria-hidden="true"></div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
@@ -182,22 +181,22 @@
 <div class="toast glass" id="toast" role="status" aria-live="polite"></div>
 <input type="file" id="file" accept="image/*,application/pdf" multiple hidden>
 
-<script src="js/core.js?v=95"></script>
-<script src="js/vendor/supabase.js?v=95"></script>
-<script src="js/config.js?v=95"></script>
-<script src="js/cloud.js?v=95"></script>
-<script src="js/sync.js?v=95"></script>
-<script src="js/editor.js?v=95"></script>
-<script src="js/attach.js?v=95"></script>
-<script src="js/draw.js?v=95"></script>
-<script src="js/find.js?v=95"></script>
-<script src="js/mag.js?v=95"></script>
-<script src="js/colorpicker.js?v=95"></script>
-<script src="js/ui.js?v=95"></script>
-<script src="js/backup.js?v=95"></script>
-<script src="js/swipe.js?v=95"></script>
-<script src="js/viewport.js?v=95"></script>
-<script src="js/pwa.js?v=95"></script>
+<script src="js/core.js?v=96"></script>
+<script src="js/vendor/supabase.js?v=96"></script>
+<script src="js/config.js?v=96"></script>
+<script src="js/cloud.js?v=96"></script>
+<script src="js/sync.js?v=96"></script>
+<script src="js/editor.js?v=96"></script>
+<script src="js/attach.js?v=96"></script>
+<script src="js/draw.js?v=96"></script>
+<script src="js/find.js?v=96"></script>
+<script src="js/mag.js?v=96"></script>
+<script src="js/colorpicker.js?v=96"></script>
+<script src="js/ui.js?v=96"></script>
+<script src="js/backup.js?v=96"></script>
+<script src="js/swipe.js?v=96"></script>
+<script src="js/viewport.js?v=96"></script>
+<script src="js/pwa.js?v=96"></script>
 <script type="module" src="js/lg.js"></script>
 </body>
 </html>

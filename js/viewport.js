@@ -37,7 +37,7 @@
     var st = document.getElementById('settings');
     el = innerWidth <= 600 && st && st.classList.contains('on') ? st : innerWidth <= 600 ? (v === 'note' ? app.querySelector('.editpane') : v === 'list' ? app.querySelector('.listpane') : app.querySelector('.side')) : app.querySelector('.editpane');
     var c = el ? bg(el) : getComputedStyle(root).getPropertyValue('--bg') || bg(document.body);
-    if (meta.getAttribute('content') !== c) meta.setAttribute('content', c); if (root.style.backgroundColor !== c) root.style.backgroundColor = c; if (document.body.style.backgroundColor !== c) document.body.style.backgroundColor = c;
+    if (meta.getAttribute('content') !== c) meta.setAttribute('content', c); root.style.setProperty('--sbc', c); if (root.style.backgroundColor !== c) root.style.backgroundColor = c; if (document.body.style.backgroundColor !== c) document.body.style.backgroundColor = c;
   }
   new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['data-view'] });
   var stEl = document.getElementById('settings'); if (stEl) new MutationObserver(sync).observe(stEl, { attributes: true, attributeFilter: ['class'] });
