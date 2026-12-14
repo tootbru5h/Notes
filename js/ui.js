@@ -116,7 +116,7 @@
     return '<span class="fic' + (o.bg ? ' bg' : '') + '" data-ic="' + id + '"' + (o.bg ? ' style="--fbg:#' + o.bg + '"' : '') + '>' + inner + '</span>';
   }
   var EMOJI = ['🏠','📁','⭐','❤️','💡','📚','🛒','✈️','🎯','🎨','🎵','💼','🧠','🌱','🔥','✅','🍽️','🏋️','💰','🎮','📷','🧳','🛠️','🎁'];
-  var GLYPHS = ['folder','note','star','heart','home','book','bulb','cart','plane','tag'];
+  var GLYPHS = ['folder','note','star','heart','home','book','bulb','cart','plane','tag','suitcase','case','workout','chat','journal','health','laptop','train'];
   var SWATCH = ['ff3b30','ff9500','ffcc00','34c759','0a84ff','5e5ce6','ff2d55','8e8e93'];
   function iconPicker(id, anchor) {
     openMenu(anchor, function (m) {
