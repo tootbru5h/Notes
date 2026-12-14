@@ -1282,3 +1282,6 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 .frow:hover .nm,.frow:focus-within .nm{padding-right:34px}
 .frow.dragging{opacity:.45}
 .docdate{transition:opacity .15s}.docdate.ovl{opacity:0!important}
+
+/* v113 emoji optical centering in folder icon squares */
+.frow .fic .em{width:1.2em;height:1.2em;line-height:1.2em;display:flex;align-items:center;justify-content:center;text-align:center;overflow:visible;letter-spacing:0;font-variant-emoji:emoji;transform:translateY(-.09em)}
