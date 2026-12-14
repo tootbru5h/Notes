@@ -1071,3 +1071,5 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 }
 /* v87 settings title area: blur only, no color fill */
 .sw .sw-top::before{background:none!important}
+/* v88 phone: the very first paint already uses the page color, so nothing beige can be sampled for the status bar */
+@media(max-width:600px){html,body{background:var(--bg2)!important}}
