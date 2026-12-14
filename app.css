@@ -1408,3 +1408,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 /* v133 larger tap area on the back buttons */
 #btnBackFolders,#btnBackList{position:relative}
 #btnBackFolders::after,#btnBackList::after{content:"";position:absolute;inset:-8px -12px -8px -16px}
+
+/* v134 chevron tap zone runs to the card edge and is wider */
+.frow .tw{right:0!important;width:84px!important;box-sizing:border-box;padding-right:18px}
+@media(min-width:601px){.frow .tw{right:0!important;width:72px!important;padding-right:26px}}
