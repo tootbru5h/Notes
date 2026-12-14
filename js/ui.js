@@ -558,7 +558,7 @@
       '<div class="bzt" id="bzt"><i></i></div><div class="bzb"><button type="button" class="pill" id="bzPlay">Preview</button><button type="button" class="pill" id="bzReset">Reset</button></div></div>' +
       '<div class="sg"><h4>Notes list</h4>' + row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
       row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group) + '</div>' +
-      '<div class="sg"><h4>Storage</h4><div class="stor" id="stor">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="bkExp">Export notes</button><button type="button" class="pill" id="bkImp">Import notes</button></div><div class="stor" id="bkMsg"></div></div>';
+      '<div class="sg"><h4>Storage</h4><div class="stor" id="stor">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') + (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="' + (NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn') + '">' + (NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') + '</button></div>' : '') + '<div class="bzb" style="margin-top:8px"><button type="button" class="pill" id="bkExp">Export notes</button><button type="button" class="pill" id="bkImp">Import notes</button></div><div class="stor" id="bkMsg"></div></div>';
     bindSettings();
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var el = $('#stor'); if (el && e.usage != null) el.textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' of about ' + (e.quota / 1073741824).toFixed(1) + ' GB available' : '') + '. Notes and files stay in this browser.'; });
   }
@@ -708,7 +708,10 @@
     if (reload) { if (curId && byId(curId)) select(curId, true); else select(null, true); }
     setTimeout(function () { var g = dedupeWelcome(); if (!g) return; renderFolders(); renderList(); if (cur && g.indexOf(cur.id) >= 0) select(null, true); }, 0);
   };
-  document.addEventListener('na-sync', function () { var el = $('#syncst'); if (el) el.textContent = NA.sync.text(); });
+  document.addEventListener('na-sync', function () {
+    var el = $('#syncst'); if (el) el.textContent = NA.sync.text();
+    var ac = $('#cloudAcc'); if (ac && NA.cloud) { ac.textContent = NA.cloud.text(); var b = $('#cloudOut') || $('#cloudIn'); if (b) { var on = NA.cloud.state === 'on'; b.id = on ? 'cloudOut' : 'cloudIn'; b.textContent = on ? 'Sign out' : 'Sign in'; } }
+  });
 
   /* ---------- boot ---------- */
   (async function boot() {

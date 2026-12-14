@@ -18,6 +18,7 @@
   function sigOf(n) { return JSON.stringify(payload(n)); }
   S.text = function () {
     if (S.state === 'off') return 'Off';
+    if (S.state === 'signin') return 'Not signed in';
     if (S.state === 'wait') return 'Connecting';
     if (S.state === 'error') return 'Problem: ' + S.msg;
     var t = S.last ? new Date(S.last).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
@@ -196,9 +197,11 @@
 
   /* ---------- start ---------- */
   async function start() {
-    if (!window.claude || !window.claude.use) return;
-    set('wait');
-    var d = null; try { d = await window.claude.use('db'); } catch (e) { d = null; }
+    var inClaude = !!(window.claude && window.claude.use);
+    if (!inClaude && !(NA.cloud && NA.cloud.enabled)) return;
+    var d = null;
+    if (inClaude) { set('wait'); try { d = await window.claude.use('db'); } catch (e) { d = null; } }
+    else { set('signin'); d = await NA.cloud.db(); set('wait'); }
     if (!d) { set('off'); return; }
     db = d;
     var t0 = 0; for (; !window.NA_READY && t0 < 100; t0++) await sleep(100);
