@@ -1091,3 +1091,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 
 /* v91: list text follows the note text size */
 #notes .row{font-size:var(--note-size)}
+
+/* v92: slightly tighter row spacing */
+@media(max-width:600px){#notes .row{padding-top:12px!important;padding-bottom:12px!important}}
