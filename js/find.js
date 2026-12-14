@@ -44,7 +44,7 @@
   }
   go.addEventListener('click', function (e) { e.preventDefault(); if (go.disabled) return; setOpen(!open); });
   /* wide screens: the pill is always visible, clicking into it starts a search */
-  q.addEventListener('focus', function () { if (!open && innerWidth >= 900) setOpen(true); });
+  q.addEventListener('focus', function () { if (!open && innerWidth > 600) setOpen(true); });
   $('#fndX').addEventListener('click', function (e) { e.preventDefault(); setOpen(false); });
   $('#fndPrev').addEventListener('click', function (e) { e.preventDefault(); step(-1); q.focus(); });
   $('#fndNext').addEventListener('click', function (e) { e.preventDefault(); step(1); q.focus(); });
@@ -62,10 +62,12 @@
   (function () {
     var pane = $('#editPane'), grp = tb.querySelector('.tbgrp'), back = $('#btnBackList');
     function fit() {
-      var extra = 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0), icon = grp.offsetWidth + 40 + extra, full = grp.offsetWidth + 230 + 86 + extra;
+      var extra = 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0), sp = pane.clientWidth - grp.offsetWidth - extra, wide = innerWidth > 600;
+      var full = sp >= 230 + 86, flex = wide && !full && sp >= 120;
       tb.classList.remove('narrow');
-      /* not enough room for the open pill: keep just the round search button in the toolbar row */
-      tb.classList.toggle('compact', innerWidth >= 900 && pane.clientWidth >= icon && pane.clientWidth < full);
+      /* room for the full pill and the undo pill, a shorter pill that fills the gap, or just the round button */
+      tb.classList.toggle('flexp', flex); tb.classList.toggle('compact', wide && !full && !flex);
+      if (flex) tb.style.setProperty('--fw', Math.min(230, Math.floor(sp)) + 'px'); else tb.style.removeProperty('--fw');
     }
     if (window.ResizeObserver) new ResizeObserver(fit).observe(pane); window.addEventListener('resize', fit); fit(); setTimeout(fit, 300);
   })();

@@ -963,8 +963,8 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .sw .crow{width:100%}
 
 /* v74 wide screens: search pill always open in the note toolbar */
-@media(min-width:900px){
-  #tb:not(.narrow):not(.compact) #fnd.fnd:not(.open){width:230px!important;min-width:230px!important;margin-left:0!important;justify-content:flex-start!important;cursor:text}
+@media(min-width:601px){
+  #tb:not(.narrow):not(.compact) #fnd.fnd:not(.open){width:var(--fw,230px)!important;min-width:var(--fw,230px)!important;margin-left:0!important;justify-content:flex-start!important;cursor:text}
   #tb:not(.narrow):not(.compact) #fnd.fnd:not(.open)>input{display:block!important;opacity:1!important;width:auto!important;flex:1;min-width:0;padding:0 14px 0 0;cursor:text}
   #tb:not(.narrow):not(.compact) #fnd.fnd:not(.open) .fnd-go{width:44px!important;height:100%!important;flex:none}
   #tb:not(.narrow):not(.compact) #fnd.fnd.open{width:310px;margin-left:0}
@@ -1024,7 +1024,7 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 }
 /* v79 wide screens: undo and redo sit in the top row, just left of the search pill */
 @media(min-width:900px){
-  html:has(#tb:not(.narrow):not(.compact)) .histbar{top:var(--hist-top,8px);bottom:auto;right:calc(16px + 230px + 12px);transition:right .42s cubic-bezier(.22,1,.36,1),opacity .2s}
+  html:has(#tb:not(.narrow):not(.compact):not(.flexp)) .histbar{top:var(--hist-top,8px);bottom:auto;right:calc(16px + 230px + 12px);transition:right .42s cubic-bezier(.22,1,.36,1),opacity .2s}
   html:has(#tb:not(.narrow):not(.compact).finding) .histbar{opacity:0;pointer-events:none}
 }
 
