@@ -1145,6 +1145,19 @@
       if (s.rangeCount && !s.isCollapsed && s.toString().trim() && isUrl(t)) { applyLink(normUrl(t)); return; }
       checkpoint(); document.execCommand('insertText', false, t);
     }, true);
+    /* copy: hand other apps clean HTML (no inherited colours, fonts or sizes), so it pastes neatly into Gmail and the like */
+    function cleanCopy(e) {
+      var sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)) return;
+      var box = document.createElement('div'); box.appendChild(sel.getRangeAt(0).cloneContents());
+      Array.prototype.forEach.call(box.querySelectorAll('ul.ck > li'), function (li) { li.insertBefore(document.createTextNode(li.getAttribute('data-done') === '1' ? '\u2611 ' : '\u2610 '), li.firstChild); });
+      Array.prototype.forEach.call(box.querySelectorAll('*'), function (el) {
+        Array.prototype.slice.call(el.attributes).forEach(function (a) { if (!(el.tagName === 'A' && a.name === 'href') && !(el.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt'))) el.removeAttribute(a.name); });
+      });
+      var t = sel.toString();
+      e.clipboardData.setData('text/html', box.innerHTML); e.clipboardData.setData('text/plain', t); e.preventDefault();
+      if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
+    }
+    ed.addEventListener('copy', cleanCopy); ed.addEventListener('cut', cleanCopy);
     ed.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a'); if (a && (e.metaKey || e.ctrlKey)) { e.preventDefault(); window.open(a.href, '_blank', 'noopener'); } });
   })();
 
