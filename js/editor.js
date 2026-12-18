@@ -908,6 +908,13 @@
 
   /* ---------- keyboard and click handling ---------- */
   ed.addEventListener('input', queue);
+  /* typing "-" then a space turns the line into a dashed list straight away */
+  ed.addEventListener('input', function (e) {
+    if (e.inputType !== 'insertText' || (e.data !== ' ' && e.data !== '\u00a0')) return;
+    var sl = window.getSelection(); if (!sl.rangeCount || !sl.isCollapsed) return;
+    var ln = anchorLine(sl);
+    if (ln && ln.tagName === 'DIV' && /^\s*[-\u2013\u2014][ \u00a0]$/.test(ln.textContent)) dashLine();
+  });
   document.addEventListener('selectionchange', function () {
     var s = window.getSelection();
     if (s.rangeCount && ed.contains(s.anchorNode)) lastRange = s.getRangeAt(0).cloneRange();
