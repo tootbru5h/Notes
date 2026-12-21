@@ -265,7 +265,7 @@
         if (s.lock === 'h') { actions(s.r); s.r.classList.add('swg'); }
       }
       if (s.lock !== 'h') return;
-      e.preventDefault(); s.pos = Math.max(-W - 24, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px');
+      e.preventDefault(); s.pos = Math.max(-W - 30, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px');
     }, { passive: false });
     function end() {
       if (!s) return; var c = s; s = null; if (c.lock !== 'h') return;
@@ -429,7 +429,7 @@
     box.addEventListener('touchend', function () { clearTimeout(t); t = 0; });
   })();
   (function () { /* swipe a row left to show Move and Delete */
-    var box = $('#notes'), W = 118, s = null, open = null;
+    var box = $('#notes'), W = 128, s = null, open = null;
     function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); if (open === r) open = null; }
     function actions(r) {
       var a = r.querySelector('.swa'); if (a) return a;
