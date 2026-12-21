@@ -1486,3 +1486,7 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
 .icp-all{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:190px;overflow:auto;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid rgba(120,120,128,.2)}
 /* v143 list spacing setting */
 html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;padding-bottom:17px!important}
+/* v144 checklist: smaller circles with breathing room so rows never touch */
+#ed ul.ck>li{padding-top:3px;padding-bottom:3px;padding-left:30px}
+#ed ul.ck>li::before{width:16px;height:16px;left:2px;top:calc(var(--note-lh,1.5)*.5em - 8px + 3px)}
+#ed ul.ck>li.stk::after{left:30px;top:calc(var(--note-lh,1.5)*.5em + .05em + 3px)}
