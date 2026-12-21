@@ -1665,3 +1665,10 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .sw .seg{border-radius:999px!important}
 .sw .seg button{border-radius:999px!important}
 .sw .seg button.on,:root[data-theme="dark"] .sw .seg button.on{box-shadow:none!important}
+/* v163 own scrollbar between the header and the bottom bar */
+.listpane>#notes,.side>.folders{scrollbar-width:none}
+.listpane>#notes::-webkit-scrollbar,.side>.folders::-webkit-scrollbar{display:none}
+.nsb{position:absolute;right:3px;top:0;width:5px;border-radius:3px;background:rgba(60,60,67,.4);opacity:0;transition:opacity .25s;z-index:4;pointer-events:none;display:none}
+.nsb.on{opacity:1;pointer-events:auto}
+.nsb::before{content:"";position:absolute;left:-6px;right:-4px;top:0;bottom:0}
+:root[data-theme="dark"] .nsb{background:rgba(235,235,245,.45)}
