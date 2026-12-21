@@ -234,6 +234,12 @@
     if (!a.nextElementSibling) { var b = document.createElement('div'); b.innerHTML = '<br>'; par.insertBefore(b, a.nextSibling); }
     if (!a.previousElementSibling && par === ed) { var b2 = document.createElement('div'); b2.innerHTML = '<br>'; par.insertBefore(b2, a); }
   }
+  /* non-breaking spaces between words (left behind by typing/pasting) make word selection grab several words: turn them into normal spaces */
+  function fixNbsp() {
+    var w = document.createTreeWalker(ed, 4), n, list = [];
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf('\u00a0') >= 0 && !(n.parentNode.closest && n.parentNode.closest('.att,pre,code'))) list.push(n);
+    list.forEach(function (t) { var v = t.nodeValue.replace(/([^\s\u00a0])\u00a0(?=[^\s\u00a0])/g, '$1 '); if (v !== t.nodeValue) t.nodeValue = v; });
+  }
   function normalize() {
     var s = window.getSelection(), keep = s.rangeCount && ed.contains(s.anchorNode) ? { n: s.anchorNode, o: s.anchorOffset } : null;
     nFlatten(ed);
@@ -1236,7 +1242,7 @@
       var h = key != null && hist[key] ? hist[key] : { u: [], r: [] };
       ustack = h.u; rstack = h.r; burst = false;
       var c = clean(html);
-      ed.innerHTML = c || '<div><br></div>'; normalize(); if (NA.att) NA.att.hydrate(ed);
+      ed.innerHTML = c || '<div><br></div>'; fixNbsp(); normalize(); if (NA.att) NA.att.hydrate(ed);
       if (pan.classList.contains('nreorder')) setReorder(false);
       histChanged();
     },
