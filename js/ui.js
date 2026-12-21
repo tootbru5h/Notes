@@ -727,7 +727,7 @@
     var APPRUN = (function () { var sc = document.querySelector('script[src*="js/core.js"]'), m = sc && /[?&]v=(\d+)/.exec(sc.src); return m ? +m[1] : 0; })();
     P.data = grp('', card(row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') +
       (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') : '')) + '<p class="sw-cap stor" id="stor" data-l="storage used">Notes and files stay in this browser.</p>') +
-      grp('App', card(row('Version', '<span id="appVer">v' + (APPRUN || '') + '</span>') + arow('appReload', 'Reload latest version'))) +
+      grp('App', card(row('Version', '<span id="appVer">v' + (APPRUN || '') + '</span>') + tgl('dbg', 'Selection log', S.dbg) + arow('appReload', 'Reload latest version'))) +
       grp('Backup', card(arow('bkExp', 'Export notes') + arow('bkImp', 'Import notes')) + '<p class="sw-cap stor" id="bkMsg" data-l="backup"></p>');
     sheet.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('#appReload'); if (b && window.NA_hardReload) { b.textContent = 'Reloading...'; window.NA_hardReload(); } });
     if (window.NA_latest) window.NA_latest().then(function (v) { var el = $('#appVer'); if (el && v) el.textContent = 'v' + (APPRUN || '') + (v > (APPRUN || 0) ? ' (v' + v + ' available)' : ' (latest)'); }).catch(function () { });
