@@ -1762,3 +1762,26 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   #notes:not(.gal) .row{padding-left:0!important;padding-right:0!important;border-radius:0!important}
   #notes:not(.gal) .row+.row::before{left:0!important;right:0!important}
 }
+
+/* v153 phone note swipe: the row shrinks into a rounded grey card and slides left, round coloured buttons appear in the space (no labels) */
+@media(max-width:600px){
+  #notes:not(.gal) .row{margin-left:-12px!important;margin-right:calc(-12px + var(--sx,0px)*-1)!important;padding-left:12px!important;padding-right:12px!important;border-radius:20px!important;overflow:visible!important;clip-path:inset(-2px -400px -2px 0);transition:margin-right var(--dur,420ms) cubic-bezier(.2,.8,.2,1),background .12s!important}
+  #notes:not(.gal) .row.swg{transition:background .12s!important}
+  #notes:not(.gal) .row.swo{--sx:-118px}
+  #notes:not(.gal) .row+.row::before{left:12px!important;right:12px!important}
+  #notes:not(.gal) .row.swg,#notes:not(.gal) .row.swo{background:color-mix(in srgb,var(--ink) 7%,var(--bg2))!important}
+  #notes:not(.gal) .row>:not(.swa){translate:var(--sx,0px) 0;transition:translate var(--dur,420ms) cubic-bezier(.2,.8,.2,1)}
+  #notes:not(.gal) .row.swg>:not(.swa){transition:none}
+  #notes:not(.gal) .row .swa{position:absolute;top:0;bottom:0;left:100%;display:flex;align-items:center;gap:10px;padding:0 0 0 10px;width:118px;box-sizing:border-box;overflow:visible;background:none!important;visibility:hidden;transition:visibility 0s .42s}
+  #notes:not(.gal) .row.swg .swa,#notes:not(.gal) .row.swo .swa{visibility:visible;transition:none}
+  html #notes .row .swb{flex:0 0 48px!important;width:48px!important;height:48px!important;border-radius:50%!important;border:0;padding:0;display:grid;place-items:center;background:#7a79ef!important;color:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html #notes .row .swb.dl{background:#ee5350!important}
+  html #notes .row .swb[data-sw="rec"]{background:#4a90f0!important}
+  html #notes .row .swb .ic{width:22px;height:22px;stroke-width:1.7;color:#fff}
+}
+
+/* v153b keep part of the text visible while sliding, buttons end at the list margin */
+@media(max-width:600px){
+  #notes:not(.gal) .row>:not(.swa){translate:calc(var(--sx,0px)*.5) 0}
+  #notes:not(.gal) .row .swa{left:calc(100% - 12px)}
+}
