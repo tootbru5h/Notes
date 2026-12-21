@@ -4,7 +4,7 @@
    so the refraction is the same everywhere. Add ?lg=copy to the URL to force the copy mode. */
 import { createGlass, engine } from './vendor/liquid-glass.js';
 
-const SEL = '.ehead > .ib, .tbgrp, .histbar, .search, #btnCompose, #btnSide, #btnListMenu, #btnBackFolders, #btnNewFolder, #btnSettings, #shClose';
+const SEL = '.ehead > .ib, .tbgrp, .histbar, .search, #btnCompose, #btnSide, #btnListMenu, #btnBackFolders, #btnNewFolder, #btnSettings, #shClose, #notes .swb';
 const FALLBACK = 'blur(10px) saturate(190%) brightness(1.04)';
 /* Safari/Firefox: the live-copy refraction clones the whole note into every control and re-lays it out on
    scroll, typing and animation, which is what made them stutter. Default there is plain native blur

@@ -430,7 +430,7 @@
   })();
   (function () { /* swipe a row left to show Move and Delete */
     var box = $('#notes'), W = 128, s = null, open = null;
-    function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); if (open === r) open = null; }
+    function close(r) { r = r || open; if (!r) return; r.classList.remove('swo', 'swg'); r.style.removeProperty('--sx'); r.style.removeProperty('--sp'); if (open === r) open = null; }
     function actions(r) {
       var a = r.querySelector('.swa'); if (a) return a;
       var n = byId(r.dataset.id); a = document.createElement('div'); a.className = 'swa';
@@ -455,11 +455,11 @@
       }
       if (s.lock !== 'h') return;
       e.preventDefault();
-      s.pos = Math.max(-W - 24, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px');
+      s.pos = Math.max(-W - 24, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px'); s.r.style.setProperty('--sp', (-s.pos / W).toFixed(3));
     }, { passive: false });
     function end() {
       if (!s) return; var c = s; s = null; if (c.lock !== 'h') return;
-      c.r.classList.remove('swg'); c.r.style.removeProperty('--sx'); c.r.__sw = Date.now();
+      c.r.classList.remove('swg'); c.r.style.removeProperty('--sx'); c.r.style.removeProperty('--sp'); c.r.__sw = Date.now();
       if (c.pos < -W / 2) { c.r.classList.add('swo'); open = c.r; } else close(c.r);
     }
     box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
