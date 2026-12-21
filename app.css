@@ -1475,3 +1475,13 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
   .frow,.fsep+.frow,.frow:first-child:has(+.fsep){min-height:44px!important}
   .frow.sel::after,.frow:hover:not(.sel)::after,.frow.sel:hover::after{inset:3px 6px!important}
 }
+/* v142 icon picker: field on top, pill style, more-emoji button */
+.icp-top{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
+.icp .icp-in{flex:1;min-width:0;width:auto;margin:0;height:36px;padding:0 14px;border-radius:999px;border:0;background:var(--gfill,rgba(120,120,128,.14));box-shadow:var(--gedge,inset 0 0 0 1px rgba(120,120,128,.25));color:var(--ink);font:inherit;font-size:15px;box-sizing:border-box}
+.icp .icp-in::placeholder{color:var(--ink2)}
+.icp .icp-in:focus{box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.55)}
+:root[data-theme="dark"] .icp .icp-in:focus{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.icp-mo{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:var(--gfill,rgba(120,120,128,.14));box-shadow:var(--gedge,inset 0 0 0 1px rgba(120,120,128,.25))}
+.icp-mo .ic{width:20px;height:20px;stroke-width:1.6}
+.icp-mo.on{background:rgba(120,120,128,.26)}
+.icp-all{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:190px;overflow:auto;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid rgba(120,120,128,.2)}

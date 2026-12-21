@@ -123,18 +123,21 @@
     return '<span class="fic' + (bg ? ' bg' : '') + '" data-ic="' + id + '"' + (bg ? ' style="--fbg:#' + bg + '"' : '') + '>' + inner + '</span>';
   }
   var EMOJI = ['🏠','📁','⭐','❤️','💡','📚','🛒','✈️','🎯','🎨','🎵','💼','🧠','🌱','🔥','✅','🍽️','🏋️','💰','🎮','📷','🧳','🛠️','🎁'];
+  var MORE = ('😀😃😄😁😆😅😂🙂😉😊😍🥰😘😎🤓🤔😴🥳😇🤩😌😏🙃🥹😭😤🤯😱🙏👍👏🙌💪👀🧘🏃🚴🏊⚽🏀🎾🏆🎬🎤🎧🎸🎹📖✏️🖊️📝📌📎✂️🔑🔒💻📱⌚📅⏰🌞🌙⭐🌈☀️⛅🌧️❄️🌸🌷🌻🌳🌴🍀🌍🏔️🏖️🏕️🚗🚲🚆🛫⛵🍎🍕🍔🍣🍜🥗🍰🍪☕🍷🍺🐶🐱🐻🦊🐼🦋🐢🐬💎💡🔧🧰🏡🏢🏫🏥🛒🎓💼📈💳🎉🎈').match(/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu);
   var GLYPHS = ['folder','note','star','heart','home','book','bulb','cart','plane','tag','suitcase','case','workout','chat','journal','health','laptop','train'];
   var SWATCH = ['ff3b30','ff9500','ffcc00','34c759','0a84ff','5e5ce6','ff2d55','8e8e93'];
   function iconPicker(id, anchor) {
     openMenu(anchor, function (m) {
-      var box = document.createElement('div'); box.className = 'icp';
+      var box = document.createElement('div'); box.className = 'icp'; var more = false;
       function draw() {
         var o = ficons[id] || {};
-        box.innerHTML = '<div class="icp-h">Icon</div><div class="icp-g">' +
+        box.innerHTML = '<div class="icp-top"><input class="icp-in" type="text" maxlength="8" placeholder="Type or paste an emoji" aria-label="Custom emoji"><button type="button" class="icp-mo' + (more ? ' on' : '') + '" data-more="1" title="More emoji" aria-label="More emoji">' + NA.icon('smile') + '</button></div>' +
+          (more ? '<div class="icp-all">' + MORE.map(function (e) { return '<button type="button" class="icp-i' + (o.e === e ? ' on' : '') + '" data-e="' + e + '">' + e + '</button>'; }).join('') + '</div>' : '') +
+          '<div class="icp-h">Icon</div><div class="icp-g">' +
           '<button type="button" class="icp-i' + (!o.e ? ' on' : '') + '" data-e="" title="Default">' + NA.icon(id === 'all' ? 'all' : id === 'trash' ? 'trash' : 'folder') + '</button>' +
           GLYPHS.filter(function (g) { return g !== 'folder'; }).map(function (g) { return '<button type="button" class="icp-i' + (o.e === 'i:' + g ? ' on' : '') + '" data-e="i:' + g + '" title="' + g + '">' + NA.icon(g) + '</button>'; }).join('') +
           EMOJI.map(function (e) { return '<button type="button" class="icp-i' + (o.e === e ? ' on' : '') + '" data-e="' + e + '">' + e + '</button>'; }).join('') +
-          '</div><input class="icp-in" type="text" maxlength="8" placeholder="Type or paste an emoji" aria-label="Custom emoji">' +
+          '</div>' +
           '<div class="icp-h">Background</div><div class="icp-c">' +
           '<button type="button" class="icp-sw none' + (!o.bg ? ' on' : '') + '" data-bg="" title="No color" aria-label="No color"></button>' +
           SWATCH.map(function (c) { return '<button type="button" class="icp-sw' + (o.bg === c ? ' on' : '') + '" data-bg="' + c + '" style="--c:#' + c + '" aria-label="Color"></button>'; }).join('') +
@@ -143,6 +146,7 @@
       function set(k, v) { var o = ficons[id] || (ficons[id] = {}); if (v) o[k] = v; else delete o[k]; if (!o.e && !o.bg) delete ficons[id]; saveFicons(); animate = false; renderFolders(); draw(); }
       box.addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+        if (b.dataset.more) { more = !more; draw(); var inp = box.querySelector('.icp-in'); if (inp && !more) inp.focus(); return; }
         if (b.dataset.custom) {
           var cur = (ficons[id] && ficons[id].bg) ? '#' + ficons[id].bg : '#0a84ff';
           closeMenu();
