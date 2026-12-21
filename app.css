@@ -1756,3 +1756,9 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   #notes:not(.gal) .row,#notes:not(.gal) .row.sel{background:transparent!important}
   #notes:not(.gal) .row:active{background:color-mix(in srgb,var(--ink) 4%,var(--bg2))!important}
 }
+
+/* v152: phone list text and dividers line up with the title and section header */
+@media(max-width:600px){
+  #notes:not(.gal) .row{padding-left:0!important;padding-right:0!important;border-radius:0!important}
+  #notes:not(.gal) .row+.row::before{left:0!important;right:0!important}
+}
