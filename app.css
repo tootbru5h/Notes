@@ -1689,8 +1689,6 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 }
 /* v135 settings: regular-weight inactive segments, black sliders/curve, shorter segments, one button size */
 .sw .seg button,.sw .seg button.on{font-weight:400!important;font-size:13px!important}
-.sw .seg{height:26px!important}
-.sw .seg button{height:22px!important}
 .sw{--sblue:var(--ink)}
 .sw input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--ink) var(--p,0%),rgba(120,120,128,.28) var(--p,0%))!important}
 .sw input[type=range]::-moz-range-progress{background:var(--ink)}
@@ -1702,3 +1700,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   .fsep+.frow:last-child:not(.sel):hover,.frow:first-child:last-child:not(.sel):hover,.frow:first-child:has(+.fsep):not(.sel):hover{background:color-mix(in srgb,var(--ink) 6%,var(--bg2))!important}
   .fsep+.frow:last-child:not(.sel):hover::after,.frow:first-child:has(+.fsep):not(.sel):hover::after{display:none}
 }
+/* v137 smaller green toggles */
+.sw .tgl .sw2{width:36px!important;height:22px!important}
+.sw .tgl .sw2::after{width:18px!important;height:18px!important;left:2px!important;top:2px!important}
+.sw .tgl.on .sw2::after{transform:translateX(14px)!important}
