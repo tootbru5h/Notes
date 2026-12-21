@@ -458,7 +458,7 @@ html.lg-on[data-theme="dark"],html.lg-copy[data-theme="dark"]{--gin:inset 0 0 0 
 #btnSide,#btnListMenu,#btnSettings,#shClose{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%}
 #btnSide{top:8px}
 #btnNewFolder{height:40px}
-#btnSide:hover,#btnListMenu:hover,#btnBackFolders:hover,#btnNewFolder:hover,#btnSettings,#shClose:hover{filter:brightness(.98)}
+#btnSide:hover,#btnListMenu:hover,#btnBackFolders:hover,#btnNewFolder:hover,#btnSettings:hover,#shClose:hover{filter:brightness(.98)}
 html:not(.lg-on):not(.lg-copy) #btnSide{background:var(--gfill)}
 /* v20 compose in the list header (top right); view and sort left of search */
 #btnCompose{order:0;width:40px;height:40px;min-width:40px}
@@ -518,7 +518,7 @@ html:not(.lg-on):not(.lg-copy) #btnSide{background:var(--gfill)}
 
 /* v29 */
 .ehead .tbgrp .ib .aa{font:500 18px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:currentColor}
-.ehead>.ib .ic,.histbar .ib .ic,#btnCompose .ic,.lfoot #btnListMenu .ic,#btnNewFolder .ic,#btnSide .ic,#btnSettings,#shClose .ic,#btnBackFolders .ic,.drwtools .dt .ic{stroke-width:1.5}
+.ehead>.ib .ic,.histbar .ib .ic,#btnCompose .ic,.lfoot #btnListMenu .ic,#btnNewFolder .ic,#btnSide .ic,#btnSettings .ic,#shClose .ic,#btnBackFolders .ic,.drwtools .dt .ic{stroke-width:1.5}
 
 /* v30 pencil tray + draw mode */
 #drawTray{position:fixed;left:50%;top:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:70;max-width:calc(100vw - 24px);padding:6px 10px;gap:6px;background:var(--bg2);background-image:var(--gfill);box-shadow:var(--gedge),0 6px 22px rgba(0,0,0,.12)}
@@ -745,7 +745,7 @@ html.drawing .drwbox{box-shadow:0 0 0 1.5px rgba(120,120,128,.7)}
 .ehead .tbgrp .ib .aa{font-size:21px}
 .ehead>.ib,#fnd,#btnFind,.ehead #btnNoteMenu{width:44px;height:44px;min-width:44px}
 #btnCompose,#btnNewFolder,#btnSettings,#shClose,#btnSide,#btnBackList{width:44px;height:44px}
-#btnCompose .ic,#btnNewFolder .ic,#btnSettings,#shClose .ic,#btnBackList .ic,#btnFind .ic,#fnd .ic{width:25px;height:25px}
+#btnCompose .ic,#btnNewFolder .ic,#btnSettings .ic,#shClose .ic,#btnBackList .ic,#btnFind .ic,#fnd .ic{width:25px;height:25px}
 #btnBackFolders{height:44px}
 .histbar .ib{width:44px;height:44px}
 .drwtools .dt{width:40px;height:40px}
@@ -1584,3 +1584,12 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .sw .il,.sw .crow,.sw .crow .il,.sw .ir output,.sw .dd select,.sw .ir>.ic2,.sw .ir a,.sw .ir button:not(.seg button){font-size:15px!important;font-weight:400!important}
 .sw .ir output,.sw .dd select,.sw .ir .ic2>span:not(.sw2):not(.csw){color:var(--ink2)!important}
 .sw .sw-pad,.sw .sw-pad button,.sw .sw-pad label{font-size:13px!important}
+/* v155 edge blur: lists scroll under the header and bottom bar */
+.listpane{--edge:var(--bg2)}.side{--edge:var(--side)}
+.listpane,.side{--et:0px;--eb:0px}
+.listpane>.lhead,.listpane>.ltitle,.listpane>.lfoot,.side>.side-head,.side>.side-foot{z-index:3}
+.listpane>#notes{margin-top:calc(var(--et)*-1)!important;padding-top:var(--et)!important;margin-bottom:calc(var(--eb)*-1)!important;padding-bottom:calc(var(--eb) + 12px)!important}
+.side>.folders{margin-top:calc(var(--et)*-1)!important;padding-top:calc(var(--et) + 6px)!important;margin-bottom:calc(var(--eb)*-1)!important;padding-bottom:calc(var(--eb) + 12px)!important}
+.listpane::before,.side::before,.listpane::after,.side::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.listpane::before,.side::before{top:0;height:calc(var(--et) + 26px);background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 8px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--et) + 6px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%)}
+.listpane::after,.side::after{bottom:0;height:calc(var(--eb) + 30px);background:linear-gradient(to top,color-mix(in srgb,var(--edge) 88%,transparent) 0,color-mix(in srgb,var(--edge) 88%,transparent) calc(var(--eb) - 14px),color-mix(in srgb,var(--edge) 50%,transparent) calc(var(--eb) + 4px),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)}
