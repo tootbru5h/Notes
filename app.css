@@ -1840,3 +1840,12 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   html #notes .row .swb.dl{--swt:rgba(236,72,68,.86)}
   html #notes .row .swb[data-sw="rec"]{--swt:rgba(52,128,236,.86)}
 }
+
+/* v156 swipe buttons: plain round glass, no stretch; no sideways page scroll */
+@media(max-width:600px){
+  html #notes .row .swb{transform:none!important;scale:none!important;opacity:1!important;aspect-ratio:1/1;border-radius:50%!important;transition:none!important}
+  html #notes .row .swb:active{scale:none!important;filter:brightness(.92)}
+  html #notes .row:not(.swg):not(.swo) .swa{display:none}
+  #notes,.listpane,.listpane .scroll,#listScroll{overflow-x:hidden!important}
+  html,body{overflow-x:hidden}
+}
