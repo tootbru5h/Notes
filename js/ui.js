@@ -699,7 +699,7 @@
     P.look = grp('', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)) + crow('sel', 'Highlight') + crow('accent', 'Accent') +
       rg2('uiScale', 'Interface size', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
     P.text = grp('', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) +
-      rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); })));
+      rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('ckSize', 'Checkmark size', 14, 28, 1, S.ckSize || 19, function (v) { return v + ' px'; }) + rg2('ckY', 'Checkmark position', -6, 6, .5, S.ckY || 0, function (v) { return (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' px'; })));
     P.motion = grp('', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier +
       rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
     P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Spacing', seg('listSpace', [['narrow', 'Narrow'], ['spacious', 'Spacious']], S.listSpace || 'narrow')) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
@@ -754,7 +754,7 @@
       function flip() { var k = t.dataset.tgl; S[k] = !S[k]; t.classList.toggle('on', S[k]); t.setAttribute('aria-checked', !!S[k]); commit(); if (k === 'group') renderList(true); }
       t.onclick = flip; t.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
     });
-    $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' || k === 'listTitle' ? v + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
+    $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' || k === 'listTitle' || k === 'ckSize' ? v + ' px' : k === 'ckY' ? (v > 0 ? '+' : '') + v.toFixed(1) + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
     /* colour rows open the colour selector */
     $$('[data-color]', sheet).forEach(function (b) {
       b.onclick = function () {

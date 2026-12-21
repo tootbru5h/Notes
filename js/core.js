@@ -77,7 +77,7 @@
     { k: 'overshoot', label: 'Overshoot', v: [0.34, 1.56, 0.64, 1] },
     { k: 'linear', label: 'Linear', v: [0, 0, 1, 1] }
   ];
-  var DEF = { theme: 'light', themeV: 1, font: 'system', fontAll: false, size: 17, lh: 1.5, uiScale: 1, ease: [0.32, 0.72, 0, 1], dur: 450, listView: 'list', listSpace: 'narrow', sort: 'updated', docDate: 'updated', group: true, sideOpen: true, folder: 'all', note: null, collapsedPins: false, sel: 'gray', accent: 'yellow', sideW: 260, listW: 320, accentHex: '#2f7cf6', selHex: '#cfe3ff', recentColors: [] };
+  var DEF = { theme: 'light', themeV: 1, font: 'system', fontAll: false, size: 17, lh: 1.5, uiScale: 1, ease: [0.32, 0.72, 0, 1], dur: 450, listView: 'list', listSpace: 'narrow', ckSize: 19, ckY: 0, sort: 'updated', docDate: 'updated', group: true, sideOpen: true, folder: 'all', note: null, collapsedPins: false, sel: 'gray', accent: 'yellow', sideW: 260, listW: 320, accentHex: '#2f7cf6', selHex: '#cfe3ff', recentColors: [] };
   NA.SELS = { gray: ['Gray', 'rgba(0,0,0,.1)', 'rgba(255,255,255,.12)', '#1c1c1e', '#fff'], soft: ['Soft', '#ececf0', '#34343a', '#1c1c1e', '#fff'], sand: ['Sand', '#f3d675', '#8a6a16', '#1c1c1e', '#fff'], blue: ['Blue', '#cfe3ff', '#244a7a', '#1c1c1e', '#fff'], green: ['Green', '#cdeccd', '#2a5a34', '#1c1c1e', '#fff'], pink: ['Pink', '#ffd3de', '#7a3048', '#1c1c1e', '#fff'] };
   NA.ACCENTS = { yellow: ['Yellow', '#e0a100', '#8a6200', '#f5c242', '#f5c242', '#1c1c1e'], blue: ['Blue', '#2f7cf6', '#1f5fc7', '#5aa0ff', '#5aa0ff', '#fff'], green: ['Green', '#2fa84f', '#1f7a38', '#4cc36d', '#4cc36d', '#fff'], pink: ['Pink', '#e0457b', '#b32a5e', '#ff6f9f', '#ff6f9f', '#fff'], orange: ['Orange', '#f07a1a', '#b85a0a', '#ff9a45', '#ff9a45', '#1c1c1e'], graphite: ['Graphite', '#6b6b70', '#4a4a50', '#a1a1a8', '#a1a1a8', '#fff'] };
   NA.S = JSON.parse(JSON.stringify(DEF));
@@ -107,6 +107,7 @@
     r.style.setProperty('--note-size', S.size + 'px');
     r.style.setProperty('--note-lh', S.lh);
     r.dataset.space = S.listSpace === 'spacious' ? 'spacious' : 'narrow';
+    r.style.setProperty('--ck-size', (S.ckSize || 19) + 'px'); r.style.setProperty('--ck-y', (S.ckY || 0) + 'px');
     r.style.setProperty('--list-title', (S.listTitle || 14) + 'px');
     r.style.setProperty('--ui-scale', S.uiScale);
     var sl = NA.SELS[S.sel] || NA.SELS.gray, ac = NA.ACCENTS[S.accent] || NA.ACCENTS.yellow;
