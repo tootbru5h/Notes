@@ -8,7 +8,7 @@
   function hide() { bar.classList.remove('on'); last = ''; }
   function place() {
     raf = 0;
-    if (!document.documentElement.classList.contains('shortcaret')) return hide();
+    if (!document.documentElement.classList.contains('shortcaret') || navigator.maxTouchPoints > 0) return hide();
     var s = window.getSelection();
     if (!s || !s.rangeCount || !s.isCollapsed || document.activeElement !== ed || !ed.contains(s.anchorNode)) return hide();
     var r = s.getRangeAt(0), n = r.startContainer, el = n.nodeType === 1 ? n : n.parentElement; if (!el) return hide();

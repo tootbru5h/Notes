@@ -1753,3 +1753,4 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   .menu.fmtm{transform:translateY(36px) scale(.97);transform-origin:bottom center}
   .menu.fmtm.on{transform:none}
 }
+@media(pointer:coarse),(hover:none){.tcaret{display:none!important}html.shortcaret #ed{caret-color:auto!important}}

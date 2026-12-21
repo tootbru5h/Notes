@@ -1083,7 +1083,7 @@
       var pr = pan.getBoundingClientRect(), er = $('#edScroll').getBoundingClientRect(), w = bub.offsetWidth, h = bub.offsetHeight;
       var touch = window.matchMedia('(hover:none)').matches;
       var left = Math.max(er.left + 4, Math.min(rect.left + rect.width / 2 - w / 2, er.right - w - 4));
-      var top = touch ? rect.bottom + 10 : rect.top - h - 8;
+      var top = touch ? rect.bottom + 44 : rect.top - h - 8;
       if (!touch && top < er.top + 60) top = rect.bottom + 8;
       if (touch && top + h > er.bottom) top = rect.top - h - 10;
       bub.style.left = (left - pr.left) + 'px'; bub.style.top = (top - pr.top) + 'px';
