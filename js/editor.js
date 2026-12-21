@@ -1067,6 +1067,18 @@
       while (b < t.length && (isW(t.charAt(b)) || (A.test(t.charAt(b)) && isW(t.charAt(b + 1)) && isW(t.charAt(b - 1))))) b++;
       return b > a ? [a, b] : null;
     }
+    var wGuard = null;
+    document.addEventListener('selectionchange', function () {
+      var g = wGuard; if (!g || g.busy) return;
+      if (Date.now() > g.until || !g.n.isConnected) { wGuard = null; return; }
+      var sel = window.getSelection();
+      if (sel.rangeCount && sel.anchorNode === g.n && sel.focusNode === g.n && Math.min(sel.anchorOffset, sel.focusOffset) === g.a && Math.max(sel.anchorOffset, sel.focusOffset) === g.b) return;
+      g.busy = true;
+      setTimeout(function () {
+        try { var r = document.createRange(); r.setStart(g.n, g.a); r.setEnd(g.n, g.b); sel.removeAllRanges(); sel.addRange(r); } catch (er) { }
+        setTimeout(function () { g.busy = false; }, 30);
+      }, 0);
+    });
     ed.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1 || pan.classList.contains('nreorder') || !document.caretRangeFromPoint) { tT = 0; return; }
       var t = e.touches[0], now = Date.now(), tg = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentNode);
@@ -1081,6 +1093,8 @@
             var r = document.createRange(); r.setStart(cr.startContainer, w[0]); r.setEnd(cr.startContainer, w[1]);
             if (document.activeElement !== ed) ed.focus({ preventScroll: true });
             var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            /* iOS runs its own word selection a moment later and stretches it to the end of the text: keep ours for a short while */
+            wGuard = { n: cr.startContainer, a: w[0], b: w[1], until: Date.now() + 700, busy: false };
             return;
           }
         }

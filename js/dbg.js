@@ -30,10 +30,16 @@
   ['touchstart', 'touchend'].forEach(function (t) {
     document.addEventListener(t, function (e) { var p = (e.changedTouches || e.touches || [])[0]; add(t === 'touchstart' ? 'TS' : 'TE', p ? Math.round(p.clientX) + ',' + Math.round(p.clientY) + ' ' + path(e.target) + (e.defaultPrevented ? ' PREVENTED' : '') : ''); }, { capture: true, passive: true });
   });
+  function codes() {
+    var t = ed.textContent, m = {}, out = [], i, c;
+    for (i = 0; i < t.length; i++) { c = t.charCodeAt(i); if (!/[A-Za-z0-9\u00c0-\u024f]/.test(t.charAt(i))) { var k = c.toString(16); m[k] = (m[k] || 0) + 1; } }
+    Object.keys(m).forEach(function (k) { out.push('U+' + k + 'x' + m[k]); });
+    return out.join(' ');
+  }
   ['pointerdown', 'dblclick', 'contextmenu'].forEach(function (t) { document.addEventListener(t, function (e) { if (ed.contains(e.target)) add(t.slice(0, 3).toUpperCase(), e.pointerType || ''); }, true); });
   function draw() {
     if (!hud || hud.hidden) return;
-    hud.textContent = log.slice(-16).join('\n');
+    hud.textContent = 'CHARS ' + codes() + '\n' + log.slice(-14).join('\n');
   }
   function sync() {
     var on = window.NA && NA.S && NA.S.dbg;
