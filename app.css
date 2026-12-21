@@ -1486,10 +1486,6 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
 .icp-all{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:190px;overflow:auto;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid rgba(120,120,128,.2)}
 /* v143 list spacing setting */
 html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;padding-bottom:17px!important}
-/* v144 checklist: smaller circles with breathing room so rows never touch */
-#ed ul.ck>li{padding-top:3px;padding-bottom:3px;padding-left:30px}
-#ed ul.ck>li::before{width:16px;height:16px;left:2px;top:calc(var(--note-lh,1.5)*.5em - 8px + 3px)}
-#ed ul.ck>li.stk::after{left:30px;top:calc(var(--note-lh,1.5)*.5em + .05em + 3px)}
 /* v145 Recently Deleted (standalone card): no hover pill */
 @media(min-width:601px){.fsep+.frow:not(.sel):hover::after{content:none!important;display:none!important}}
 /* v146 desktop: first and last row of a card get extra room so the card radius sits well around the pill */
@@ -1509,9 +1505,6 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
   .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .fm{bottom:4px!important}
   .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .tw{height:calc(100% - 4px)!important}
 }
-#ed ul.ck>li::before{box-sizing:border-box}
-#ed ul.ck>li::before{top:calc(var(--note-lh,1.5)*.5em - 8px + 1.2px)}
-#ed ul.ck>li.stk::after{top:calc(var(--note-lh,1.5)*.5em + .05em + 2px)}
 /* v147 list rows: title size follows its own setting only; date/preview and folder label are fixed */
 .row .tt{font-size:var(--list-title,14px)}
 .row .sb{font-size:13px}
