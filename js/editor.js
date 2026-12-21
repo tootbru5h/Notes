@@ -1049,6 +1049,39 @@
       toggleDone(c.li);
     }, { passive: false });
   })();
+  /* double-tap a word on touch screens: select exactly that word (iOS grabbed a whole chunk of the paragraph) */
+  (function () {
+    var tT = 0, tX = 0, tY = 0, W = /[\p{L}\p{N}_]/u, A = /['\u2019\-]/;
+    function isW(c) { return c && W.test(c); }
+    function wordAt(n, o) {
+      var t = n.nodeValue, a = o, b = o;
+      if (!isW(t.charAt(a)) && isW(t.charAt(a - 1))) { a--; b--; }
+      if (!isW(t.charAt(a))) { while (a < t.length && !isW(t.charAt(a))) a++; if (a >= t.length) return null; b = a; }
+      while (a > 0 && (isW(t.charAt(a - 1)) || (A.test(t.charAt(a - 1)) && isW(t.charAt(a - 2)) && isW(t.charAt(a))))) a--;
+      while (b < t.length && (isW(t.charAt(b)) || (A.test(t.charAt(b)) && isW(t.charAt(b + 1)) && isW(t.charAt(b - 1))))) b++;
+      return b > a ? [a, b] : null;
+    }
+    ed.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || pan.classList.contains('nreorder') || !document.caretRangeFromPoint) { tT = 0; return; }
+      var t = e.touches[0], now = Date.now(), tg = e.target && e.target.nodeType === 1 ? e.target : (e.target && e.target.parentNode);
+      var li = tg && tg.closest && tg.closest('ul.ck > li');
+      if (li && t.clientX - li.getBoundingClientRect().left <= 30) { tT = 0; return; }
+      if (tT && now - tT < 350 && Math.abs(t.clientX - tX) < 24 && Math.abs(t.clientY - tY) < 24) {
+        var cr = document.caretRangeFromPoint(t.clientX, t.clientY);
+        if (cr && cr.startContainer.nodeType === 3 && ed.contains(cr.startContainer)) {
+          var w = wordAt(cr.startContainer, cr.startOffset);
+          if (w) {
+            e.preventDefault(); tT = 0;
+            var r = document.createRange(); r.setStart(cr.startContainer, w[0]); r.setEnd(cr.startContainer, w[1]);
+            if (document.activeElement !== ed) ed.focus({ preventScroll: true });
+            var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            return;
+          }
+        }
+      }
+      tT = now; tX = t.clientX; tY = t.clientY;
+    }, { passive: false });
+  })();
   document.addEventListener('keydown', function (e) {
     if (!NA.noteOpen || !NA.noteOpen()) return;
     var k0 = e.key.toLowerCase();
