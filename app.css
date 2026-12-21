@@ -1470,5 +1470,8 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
   .frow:not(:has(.tw)):has(.fm):hover .ct,.frow:not(:has(.tw)):has(.fm):focus-within .ct{opacity:0!important}
 }
 @media(min-width:601px){.frow:has(.tw) .fm{right:46px!important}}
-/* v141 desktop: tighter folder rows */
-@media(min-width:601px){.frow,.fsep+.frow,.frow:first-child:has(+.fsep){min-height:42px!important}}
+/* v141 desktop: items keep their size, less space between them (row 44px, pill stays 38px) */
+@media(min-width:601px){
+  .frow,.fsep+.frow,.frow:first-child:has(+.fsep){min-height:44px!important}
+  .frow.sel::after,.frow:hover:not(.sel)::after,.frow.sel:hover::after{inset:3px 6px!important}
+}
