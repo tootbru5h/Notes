@@ -1484,3 +1484,5 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
 .icp-mo .ic{width:20px;height:20px;stroke-width:1.6}
 .icp-mo.on{background:rgba(120,120,128,.26)}
 .icp-all{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;max-height:190px;overflow:auto;margin:0 0 6px;padding-bottom:6px;border-bottom:1px solid rgba(120,120,128,.2)}
+/* v143 list spacing setting */
+html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;padding-bottom:17px!important}
