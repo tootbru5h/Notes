@@ -1704,3 +1704,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .sw .tgl .sw2{width:36px!important;height:22px!important}
 .sw .tgl .sw2::after{width:18px!important;height:18px!important;left:2px!important;top:2px!important}
 .sw .tgl.on .sw2::after{transform:translateX(14px)!important}
+/* v138 no icons in segments, compact font dropdown */
+.sw .seg button .ic{display:none!important}
+.sw .dd select{height:30px!important;line-height:30px;font-size:14px!important;padding:0 24px 0 10px!important;border-radius:8px;max-width:190px}
+.sw .dd select option{font-size:14px}
