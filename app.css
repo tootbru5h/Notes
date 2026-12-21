@@ -1490,3 +1490,5 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 #ed ul.ck>li{padding-top:3px;padding-bottom:3px;padding-left:30px}
 #ed ul.ck>li::before{width:16px;height:16px;left:2px;top:calc(var(--note-lh,1.5)*.5em - 8px + 3px)}
 #ed ul.ck>li.stk::after{left:30px;top:calc(var(--note-lh,1.5)*.5em + .05em + 3px)}
+/* v145 Recently Deleted (standalone card): no hover pill */
+@media(min-width:601px){.fsep+.frow:not(.sel):hover::after{content:none!important;display:none!important}}
