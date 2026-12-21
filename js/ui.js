@@ -540,19 +540,33 @@
       if (r.dataset.f === 'all') return r;
       return fById(r.dataset.f) && descendants(dragF).indexOf(r.dataset.f) < 0 ? r : null;
     }
-    function clr() { $$('.frow.dropt', fl).forEach(function (x) { x.classList.remove('dropt'); }); }
+    function clr() { $$('.frow.dropt,.frow.dropb,.frow.dropa', fl).forEach(function (x) { x.classList.remove('dropt', 'dropb', 'dropa'); }); }
+    /* top / bottom quarter of a folder row = place before / after it; the middle = nest inside it */
+    function zoneOf(e, r) { if (r.dataset.f === 'all') return 'in'; var b = r.getBoundingClientRect(), y = (e.clientY - b.top) / b.height; return y < .27 ? 'before' : y > .73 ? 'after' : 'in'; }
     fl.addEventListener('dragstart', function (e) {
       var r = e.target.closest && e.target.closest('.frow[draggable]'); if (!r) return; dragF = r.dataset.f; e.dataTransfer.effectAllowed = 'move';
       try { e.dataTransfer.setData('text/x-folder', dragF); } catch (er) { } r.classList.add('dragging');
     });
     fl.addEventListener('dragend', function () { dragF = null; clr(); $$('.frow.dragging', fl).forEach(function (x) { x.classList.remove('dragging'); }); });
-    fl.addEventListener('dragover', function (e) { if (!dragF) return; var r = tgt(e); clr(); if (!r) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; r.classList.add('dropt'); });
+    fl.addEventListener('dragover', function (e) {
+      if (!dragF) return; var r = tgt(e); clr(); if (!r) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+      var z = zoneOf(e, r); r.classList.add(z === 'before' ? 'dropb' : z === 'after' ? 'dropa' : 'dropt');
+    });
     fl.addEventListener('drop', function (e) {
-      if (!dragF) return; var r = tgt(e); clr(); if (!r) return; e.preventDefault();
-      var f = fById(dragF), to = r.dataset.f === 'all' ? null : r.dataset.f; dragF = null; if (!f) return;
-      if ((f.parent || null) === to) return;
-      f.parent = to; if (to) { var p = fById(to); if (p) p.open = true; }
-      saveFolders(); animate = false; renderFolders(); NA.toast(to ? 'Moved into ' + fById(to).name : 'Moved to top level');
+      if (!dragF) return; var r = tgt(e); if (!r) { clr(); return; } var z = zoneOf(e, r); clr(); e.preventDefault();
+      var f = fById(dragF); dragF = null; if (!f) return;
+      if (z === 'in') {
+        var to = r.dataset.f === 'all' ? null : r.dataset.f;
+        if ((f.parent || null) === to) return;
+        f.parent = to; if (to) { var p = fById(to); if (p) p.open = true; }
+        saveFolders(); animate = false; renderFolders(); NA.toast(to ? 'Moved into ' + fById(to).name : 'Moved to top level'); return;
+      }
+      var t = fById(r.dataset.f); if (!t) return;
+      folders.splice(folders.indexOf(f), 1);
+      var i = folders.indexOf(t) + (z === 'after' ? 1 : 0);
+      f.parent = t.parent || null; if (!f.parent) delete f.parent;
+      folders.splice(i, 0, f);
+      saveFolders(); animate = false; renderFolders();
     });
   })();
   $('#btnNewFolder').addEventListener('click', function () { newFolder(null); });

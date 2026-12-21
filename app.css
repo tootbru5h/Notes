@@ -1515,3 +1515,7 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
   .frow:has(.tw) .fm{z-index:2}
   .frow .fm .ic{width:15px!important;height:15px!important}
 }
+/* v149 folder drag: placement line before/after a row */
+.frow.dropb{box-shadow:inset 0 2px 0 var(--accent)!important}
+.frow.dropa{box-shadow:inset 0 -2px 0 var(--accent)!important}
+@media(min-width:601px){.frow:not(:has(.tw)) .fm{right:17.5px!important}}
