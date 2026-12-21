@@ -640,20 +640,38 @@
 
   /* ---------- format popover ---------- */
   $('#btnFmt').addEventListener('click', function (e) {
-    if (!cur || cur.del) return; var st = Ed.state();
+    if (!cur || cur.del) return; var st = Ed.state(), I = NA.icon;
     openMenu(e.currentTarget, function (m) {
-      var B = [['t-title', 'Title', 'b-title'], ['t-head', 'Heading', 'b-head'], ['t-sub', 'Subheading', 'b-sub'], ['t-body', 'Body', ''], ['t-mono', 'Monostyled', 'b-mono'], ['t-quote', 'Block Quote', '']];
-      B.forEach(function (b) { var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'mi' + (st.block === b[0] ? ' chk' : ''); bt.innerHTML = '<span class="bs ' + b[2] + '">' + b[1] + '</span>'; bt.onclick = function () { closeMenu(); Ed.cmd('block', b[0]); }; m.appendChild(bt); });
-      m.insertAdjacentHTML('beforeend', '<div class="msep"></div>');
-      var r1 = document.createElement('div'); r1.className = 'mrow';
-      [['bold', '<b>B</b>', st.b], ['italic', '<i style="font-family:Georgia,serif">I</i>', st.i], ['underline', '<u>U</u>', st.u], ['strikeThrough', '<s>S</s>', st.s]].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg' + (x[2] ? ' on' : ''); b.innerHTML = x[1]; b.setAttribute('aria-label', x[0]); b.onclick = function () { closeMenu(); Ed.cmd(x[0]); }; r1.appendChild(b); });
-      m.appendChild(r1);
-      var r2 = document.createElement('div'); r2.className = 'mrow';
-      [['ul', 'list', 'Bulleted list'], ['dash', 'dash', 'Dashed list'], ['num', 'num', 'Numbered list']].forEach(function (x) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg' + (st.block === x[0] ? ' on' : ''); b.innerHTML = NA.icon(x[1]); b.setAttribute('aria-label', x[2]); b.title = x[2]; b.onclick = function () { closeMenu(); Ed.cmd(x[0]); }; r2.appendChild(b); });
-      m.appendChild(r2);
-      var r3 = document.createElement('div'); r3.className = 'mrow'; r3.style.marginTop = '6px';
-      [['#fff3a3', 'Yellow'], ['#ffd1a6', 'Orange'], ['#ffc2d1', 'Pink'], ['#c9e7ff', 'Blue'], ['#c8f0c8', 'Green'], ['', 'None']].forEach(function (c) { var b = document.createElement('button'); b.type = 'button'; b.className = 'tg'; b.setAttribute('aria-label', 'Highlight ' + c[1]); b.title = 'Highlight: ' + c[1]; b.innerHTML = '<span class="sw" style="background:' + (c[0] || 'transparent') + '">' + (c[0] ? '' : '') + '</span>'; b.onclick = function () { closeMenu(); Ed.cmd('hl', c[0]); }; r3.appendChild(b); });
-      m.appendChild(r3);
+      m.classList.add('fmtm');
+      function mk(cls, html, lbl, on, fn, keep) { var b = document.createElement('button'); b.type = 'button'; b.className = cls + (on ? ' on' : ''); b.innerHTML = html; if (lbl) { b.setAttribute('aria-label', lbl); b.title = lbl; } b.onclick = function () { if (!keep) closeMenu(); fn(b); }; return b; }
+      function cap(cls) { var d = document.createElement('div'); d.className = 'fcap ' + (cls || ''); return d; }
+      var hd = document.createElement('div'); hd.className = 'fhd'; hd.innerHTML = '<span>Format</span>';
+      hd.appendChild(mk('fx', I('close'), 'Close', false, function () { }));
+      m.appendChild(hd);
+      var pill = document.createElement('div'); pill.className = 'fpill';
+      [['t-title', 'Title', 'b-title'], ['t-head', 'Heading', 'b-head'], ['t-sub', 'Subheading', 'b-sub'], ['t-body', 'Body', ''], ['t-mono', 'Monostyled', 'b-mono'], ['t-quote', 'Block Quote', '']].forEach(function (x) {
+        pill.appendChild(mk('fp ' + x[2], x[1], x[1], st.block === x[0], function () { Ed.cmd('block', x[0]); }));
+      });
+      m.appendChild(pill);
+      var r1 = document.createElement('div'); r1.className = 'frow2';
+      var c1 = cap('f4');
+      [['bold', '<b>B</b>', st.b, 'Bold'], ['italic', '<i style="font-family:Georgia,serif">I</i>', st.i, 'Italic'], ['underline', '<u>U</u>', st.u, 'Underline'], ['strikeThrough', '<s>S</s>', st.s, 'Strikethrough']].forEach(function (x) { c1.appendChild(mk('fb', x[1], x[3], x[2], function () { Ed.cmd(x[0]); })); });
+      var c2 = cap('f2'), sw = document.createElement('div'); sw.className = 'fsw'; sw.hidden = true;
+      var hlc = '#fff3a3';
+      c2.appendChild(mk('fb', I('edit'), 'Highlight', false, function () { Ed.cmd('hl', hlc); }));
+      var dot = mk('fb', '<i class="fdot" style="background:' + hlc + '"></i>', 'Highlight colors', false, function () { sw.hidden = !sw.hidden; }, true);
+      c2.appendChild(dot);
+      [['#fff3a3', 'Yellow'], ['#ffd1a6', 'Orange'], ['#ffc2d1', 'Pink'], ['#c9e7ff', 'Blue'], ['#c8f0c8', 'Green'], ['', 'None']].forEach(function (c) { sw.appendChild(mk('fs', '<i style="background:' + (c[0] || 'transparent') + '"></i>', 'Highlight ' + c[1], false, function () { Ed.cmd('hl', c[0]); })); });
+      r1.appendChild(c1); r1.appendChild(c2); m.appendChild(r1); m.appendChild(sw);
+      var r2 = document.createElement('div'); r2.className = 'frow2 fr3';
+      var c3 = cap('f3');
+      [['ul', 'list', 'Bulleted list'], ['dash', 'dash', 'Dashed list'], ['num', 'num', 'Numbered list']].forEach(function (x) { c3.appendChild(mk('fb', I(x[1]), x[2], st.block === x[0], function () { Ed.cmd(x[0]); })); });
+      var c4 = cap('f2');
+      c4.appendChild(mk('fb', I('outdent'), 'Decrease indent', false, function () { Ed.cmd('outdent'); }));
+      c4.appendChild(mk('fb', I('indent'), 'Increase indent', false, function () { Ed.cmd('indent'); }));
+      var q = mk('fb fq', I('quote'), 'Block quote', st.block === 't-quote', function () { Ed.cmd('block', 't-quote'); });
+      r2.appendChild(c3); r2.appendChild(c4); r2.appendChild(q); m.appendChild(r2);
+      var on = pill.querySelector('.on'); if (on) setTimeout(function () { pill.scrollLeft = Math.max(0, on.offsetLeft - 16); }, 0);
     });
   });
 

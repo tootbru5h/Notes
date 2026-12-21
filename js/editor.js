@@ -1245,6 +1245,7 @@
       else if (c === 'bold' || c === 'italic' || c === 'underline' || c === 'strikeThrough') document.execCommand(c);
       else if (c === 'hl') { if (arg) document.execCommand('backColor', false, arg); else document.execCommand('backColor', false, 'transparent'); }
       else if (c === 'block') setBlock(arg);
+      else if (c === 'indent' || c === 'outdent') { var tl = indLis(); if (tl.length) indent(tl, c === 'indent' ? 1 : -1); }
       queue();
     }
   };
