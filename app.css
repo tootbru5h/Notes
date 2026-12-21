@@ -1542,3 +1542,37 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 }
 /* v152 space between checklist rows follows the Checklist spacing setting */
 #ed ul.ck>li+li{margin-top:var(--ck-gap,0px)}
+/* v153 Settings cleanup: calmer type, more air, slim sliders without knobs, lighter segmented controls */
+.sw{--sw-fs:14px}
+.sw .sg{margin:0 0 28px!important}
+.sw .sg>h4{margin:0 0 9px 4px!important;font-size:13px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:0!important;text-transform:none!important}
+.sw .sw-card{border-radius:18px!important}
+.sw .sw-card>.ir,.sw .sw-card>.sw-pad{padding:0 16px!important;min-height:52px!important}
+.sw .il{font-size:var(--sw-fs)!important;font-weight:400!important}
+.sw .ir output,.sw .dd select{font-size:13px!important;color:var(--ink2)!important}
+.sw .seg{width:auto!important;min-width:0;height:30px!important;padding:2px!important;gap:0!important;border-radius:9px!important;background:rgba(120,120,128,.14)!important}
+.sw .seg button{height:26px!important;padding:0 12px!important;border-radius:7px!important;font-size:13px!important;font-weight:500!important;color:var(--ink2)!important;gap:5px!important;box-shadow:none!important}
+.sw .seg button .ic{width:14px!important;height:14px!important}
+.sw .seg button.on{background:var(--bg2)!important;color:var(--ink)!important;font-weight:500!important;box-shadow:0 0 0 .5px rgba(0,0,0,.06),0 1px 3px rgba(0,0,0,.14)!important}
+:root[data-theme="dark"] .sw .seg button.on{background:rgba(255,255,255,.16)!important;box-shadow:none!important}
+.sw .tgl .sw2{width:42px!important;height:25px!important}
+.sw .tgl .sw2::after{width:21px!important;height:21px!important}
+.sw .tgl.on .sw2::after{transform:translateX(17px)!important}
+.sw .csw{width:22px!important;height:22px!important}
+.sw .ir.rg{padding-top:14px!important;padding-bottom:12px!important;row-gap:8px!important;min-height:0!important}
+.sw input[type=range]{height:20px!important}
+.sw input[type=range]::-webkit-slider-runnable-track{height:6px!important;border-radius:99px!important}
+.sw input[type=range]::-moz-range-track{height:6px!important;border-radius:99px!important}
+.sw input[type=range]::-moz-range-progress{height:6px!important;border-radius:99px!important}
+.sw input[type=range]::-webkit-slider-thumb{width:2px!important;height:20px!important;margin-top:-7px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.sw input[type=range]::-moz-range-thumb{width:2px!important;height:20px!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;border:0!important}
+@media(min-width:601px){
+  .sw .sw-body{padding:58px 16px 28px!important}
+  .sw .sw-card>.ir,.sw .sw-card>.sw-pad{padding:0 16px!important;min-height:50px!important}
+  .sw .seg{width:auto!important;height:30px!important}.sw .seg button{height:26px!important;padding:0 11px!important;font-size:13px!important}
+}
+.sw .sw-card>.ir.rg{padding:16px 16px 14px!important;row-gap:10px!important;min-height:0!important}
+@media(min-width:601px){.sw .sw-card>.ir.rg{padding:16px 16px 14px!important}}
+.sw .sw-st{font-size:17px!important;font-weight:700!important;margin-bottom:10px!important}
+.sw .sw-card>.sw-pad{padding:14px 16px!important;font-size:13px!important;line-height:1.45!important;color:var(--ink2)}
+.sw .sw-card>.sw-pad button{color:var(--ink)!important;font-size:13px!important}
