@@ -1653,3 +1653,7 @@ html.shortcaret #ed{caret-color:transparent}
 .tcaret{position:absolute;width:2px;border-radius:1px;background:var(--accent);pointer-events:none;z-index:5;display:none}
 html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 @keyframes tcb{0%,60%{opacity:1}61%,100%{opacity:0}}
+/* v160 thinner slider bars */
+.sw input[type=range]::-webkit-slider-runnable-track{height:3px!important}
+.sw input[type=range]::-moz-range-track,.sw input[type=range]::-moz-range-progress{height:3px!important}
+.sw input[type=range]::-webkit-slider-thumb{height:20px!important;margin-top:-8.5px!important}
