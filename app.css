@@ -1463,3 +1463,10 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
 :root[data-theme="dark"] .dlgbtns .pill{background:rgba(255,255,255,.12)}
 :root[data-theme="dark"] .dlgbtns .pill.prim{background:#f5f5f7;color:#1c1c1e}
 :root[data-theme="dark"] .dlgbtns .pill.prim.danger{background:#ff5c61;color:#fff}
+
+/* v140: desktop hover, the ... button sits right on top of the count (count fades out underneath) */
+@media(min-width:601px){
+  .frow:not(:has(.tw)) .fm{right:23px!important}
+  .frow:not(:has(.tw)):has(.fm):hover .ct,.frow:not(:has(.tw)):has(.fm):focus-within .ct{opacity:0!important}
+}
+@media(min-width:601px){.frow:has(.tw) .fm{right:46px!important}}
