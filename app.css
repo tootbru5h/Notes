@@ -1661,3 +1661,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .listpane::before,.side::before,.listpane::after,.side::after{background:none!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
 .listpane::before,.side::before{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 14px),transparent 100%)!important;mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 14px),transparent 100%)!important}
 .listpane::after,.side::after{-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)!important;mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)!important}
+/* v162 segmented controls: fully round, no shadow */
+.sw .seg{border-radius:999px!important}
+.sw .seg button{border-radius:999px!important}
+.sw .seg button.on,:root[data-theme="dark"] .sw .seg button.on{box-shadow:none!important}
