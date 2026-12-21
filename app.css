@@ -1708,3 +1708,8 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .sw .seg button .ic{display:none!important}
 .sw .dd select{height:30px!important;line-height:30px;font-size:14px!important;padding:0 24px 0 10px!important;border-radius:8px;max-width:190px}
 .sw .dd select option{font-size:14px}
+/* v139 settings close: --ease-rev was never defined, so the close transition was invalid and the panel just snapped. Real smooth close. */
+:root{--ease-rev:cubic-bezier(.4,0,.2,1)}
+#settings.sheet.sw:not([hidden]){will-change:transform,opacity}
+#settings.sheet.sw:not(.on):not([hidden]){transition:opacity 220ms cubic-bezier(.4,0,1,1),transform 300ms cubic-bezier(.4,0,.2,1)!important;pointer-events:none}
+.scrim:not(.on){transition:opacity 260ms cubic-bezier(.4,0,.2,1)!important}

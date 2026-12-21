@@ -660,7 +660,7 @@
   /* ---------- settings sheet ---------- */
   var sheet = $('#settings'), lastPane = null;
   function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); renderSettings(); scrim.classList.add('on'); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); if (!('ontouchstart' in window)) { var c = sheet.querySelector('input'); if (c) c.blur(); } }
-  function closeSettings() { if (NA.colorPicker) NA.colorPicker.close(); sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, (NA.S.dur || 450) + 80); }
+  function closeSettings() { if (NA.colorPicker) NA.colorPicker.close(); sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 340); }
   $('#btnSettings').addEventListener('click', openSettings);
   function commit() { NA.applySettings(); NA.saveSettings(); }
   var TOP = 72, PER = 40, X0 = 15, XW = 70;
