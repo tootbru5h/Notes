@@ -698,7 +698,7 @@
     var P = {};
     P.look = grp('', card(row('Theme', seg('theme', [['system', 'Auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], S.theme)) + crow('sel', 'Highlight') + crow('accent', 'Accent') +
       rg2('uiScale', 'Interface size', .85, 1.3, .05, S.uiScale, function (v) { return Math.round(v * 100) + '%'; })));
-    P.text = grp('', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) +
+    P.text = grp('', card(row('Font', dd('font', NA.FONTS.map(function (f) { return [f.k, f.label]; }), S.font)) + tgl('fontAll', 'Whole app', S.fontAll) + tgl('shortCaret', 'Short cursor', S.shortCaret !== false) +
       rg2('size', 'Size', 12, 32, 1, S.size, function (v) { return v + ' px'; }) + rg2('lh', 'Line height', 1.2, 2, .05, S.lh, function (v) { return (+v).toFixed(2); }) + rg2('ckSize', 'Checkmark size', 14, 28, 1, S.ckSize || 19, function (v) { return v + ' px'; }) + rg2('ckY', 'Checkmark position', -6, 6, .5, S.ckY || 0, function (v) { return (+v > 0 ? '+' : '') + (+v).toFixed(1) + ' px'; }) + rg2('ckGap', 'Checklist spacing', -6, 16, 1, S.ckGap || 0, function (v) { return (+v > 0 ? '+' : '') + v + ' px'; })));
     P.motion = grp('', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier +
       rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
