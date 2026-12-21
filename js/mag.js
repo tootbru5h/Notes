@@ -1,7 +1,7 @@
 /* Hover: the icon/label leans a few px toward the cursor inside its button */
 (function () {
   if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
-  var SEL = 'button.ib, button.pill, .fnd-go, .fnd-b, .drwtools .dt, .drwtools .dw, #btnSide, #btnListMenu, #btnCompose, #btnNewFolder, #btnSettings, .histbar button';
+  var SEL = 'button.ib, button.pill, .fnd-go, .fnd-b, .drwtools .dt, .drwtools .dw, #btnSide, #btnListMenu, #btnCompose, #btnNewFolder, #btnSettings, #shClose, .histbar button';
   var cur = null, MAX = 2;
   function reset(b) { if (!b) return; b.style.setProperty('--mx', '0px'); b.style.setProperty('--my', '0px'); }
   document.addEventListener('pointermove', function (e) {

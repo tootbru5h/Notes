@@ -454,11 +454,11 @@ html.lg-on[data-theme="dark"],html.lg-copy[data-theme="dark"]{--gin:inset 0 0 0 
 .lhead{transition:padding-left var(--dur) var(--ease)}
 @media(max-width:600px){#btnSide{display:none}.side-head{padding-left:18px}.app.noside .lhead{padding-left:12px}}
 /* v19 every round or pill control gets the same glass face */
-#btnSide,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings{background:var(--gfill);box-shadow:var(--gedge);border-radius:999px;-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.04);backdrop-filter:blur(10px) saturate(190%) brightness(1.04)}
-#btnSide,#btnListMenu,#btnSettings{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%}
+#btnSide,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose{background:var(--gfill);box-shadow:var(--gedge);border-radius:999px;-webkit-backdrop-filter:blur(10px) saturate(190%) brightness(1.04);backdrop-filter:blur(10px) saturate(190%) brightness(1.04)}
+#btnSide,#btnListMenu,#btnSettings,#shClose{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%}
 #btnSide{top:8px}
 #btnNewFolder{height:40px}
-#btnSide:hover,#btnListMenu:hover,#btnBackFolders:hover,#btnNewFolder:hover,#btnSettings:hover{filter:brightness(.98)}
+#btnSide:hover,#btnListMenu:hover,#btnBackFolders:hover,#btnNewFolder:hover,#btnSettings,#shClose:hover{filter:brightness(.98)}
 html:not(.lg-on):not(.lg-copy) #btnSide{background:var(--gfill)}
 /* v20 compose in the list header (top right); view and sort left of search */
 #btnCompose{order:0;width:40px;height:40px;min-width:40px}
@@ -518,7 +518,7 @@ html:not(.lg-on):not(.lg-copy) #btnSide{background:var(--gfill)}
 
 /* v29 */
 .ehead .tbgrp .ib .aa{font:500 18px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;letter-spacing:-.02em;color:currentColor}
-.ehead>.ib .ic,.histbar .ib .ic,#btnCompose .ic,.lfoot #btnListMenu .ic,#btnNewFolder .ic,#btnSide .ic,#btnSettings .ic,#btnBackFolders .ic,.drwtools .dt .ic{stroke-width:1.5}
+.ehead>.ib .ic,.histbar .ib .ic,#btnCompose .ic,.lfoot #btnListMenu .ic,#btnNewFolder .ic,#btnSide .ic,#btnSettings,#shClose .ic,#btnBackFolders .ic,.drwtools .dt .ic{stroke-width:1.5}
 
 /* v30 pencil tray + draw mode */
 #drawTray{position:fixed;left:50%;top:auto;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translate(-50%,14px);opacity:0;pointer-events:none;z-index:70;max-width:calc(100vw - 24px);padding:6px 10px;gap:6px;background:var(--bg2);background-image:var(--gfill);box-shadow:var(--gedge),0 6px 22px rgba(0,0,0,.12)}
@@ -744,8 +744,8 @@ html.drawing .drwbox{box-shadow:0 0 0 1.5px rgba(120,120,128,.7)}
 .ehead .tbgrp .ib .ic{width:24px;height:24px}
 .ehead .tbgrp .ib .aa{font-size:21px}
 .ehead>.ib,#fnd,#btnFind,.ehead #btnNoteMenu{width:44px;height:44px;min-width:44px}
-#btnCompose,#btnNewFolder,#btnSettings,#btnSide,#btnBackList{width:44px;height:44px}
-#btnCompose .ic,#btnNewFolder .ic,#btnSettings .ic,#btnBackList .ic,#btnFind .ic,#fnd .ic{width:25px;height:25px}
+#btnCompose,#btnNewFolder,#btnSettings,#shClose,#btnSide,#btnBackList{width:44px;height:44px}
+#btnCompose .ic,#btnNewFolder .ic,#btnSettings,#shClose .ic,#btnBackList .ic,#btnFind .ic,#fnd .ic{width:25px;height:25px}
 #btnBackFolders{height:44px}
 .histbar .ib{width:44px;height:44px}
 .drwtools .dt{width:40px;height:40px}
@@ -847,15 +847,15 @@ html{overflow:hidden}
 @media(max-width:600px){html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden}}
 /* v67 Safari / plain glass (phones): same fill and rim as the lens version, just a stronger frost so text behind turns into the same soft smear */
 @media(max-width:600px){
-html.lg-plain .ehead .tbgrp,html.lg-plain .ehead>.ib,html.lg-plain .histbar,html.lg-plain .search,html.lg-plain #btnCompose,html.lg-plain #btnListMenu,html.lg-plain #btnBackFolders,html.lg-plain #btnNewFolder,html.lg-plain #btnSettings,html.lg-plain #btnSide{-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important;backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important}
-html.lg-plain:not([data-theme="dark"]) .ehead .tbgrp,html.lg-plain:not([data-theme="dark"]) .ehead>.ib,html.lg-plain:not([data-theme="dark"]) .histbar,html.lg-plain:not([data-theme="dark"]) .search,html.lg-plain:not([data-theme="dark"]) #btnCompose,html.lg-plain:not([data-theme="dark"]) #btnListMenu,html.lg-plain:not([data-theme="dark"]) #btnBackFolders,html.lg-plain:not([data-theme="dark"]) #btnNewFolder,html.lg-plain:not([data-theme="dark"]) #btnSettings,html.lg-plain:not([data-theme="dark"]) #btnSide{--gfill:linear-gradient(180deg,rgba(246,246,249,.86) 0%,rgba(251,251,252,.92) 100%);--gedge:inset 0 0 0 .5px rgba(0,0,0,.12),inset 5px 0 7px -5px rgba(0,0,0,.09),inset -5px 0 7px -5px rgba(0,0,0,.09),inset 0 4px 5px -3px #fff,inset 0 -4px 5px -3px #fff,0 1px 2px rgba(0,0,0,.05)}
+html.lg-plain .ehead .tbgrp,html.lg-plain .ehead>.ib,html.lg-plain .histbar,html.lg-plain .search,html.lg-plain #btnCompose,html.lg-plain #btnListMenu,html.lg-plain #btnBackFolders,html.lg-plain #btnNewFolder,html.lg-plain #btnSettings,html.lg-plain #shClose,html.lg-plain #btnSide{-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important;backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important}
+html.lg-plain:not([data-theme="dark"]) .ehead .tbgrp,html.lg-plain:not([data-theme="dark"]) .ehead>.ib,html.lg-plain:not([data-theme="dark"]) .histbar,html.lg-plain:not([data-theme="dark"]) .search,html.lg-plain:not([data-theme="dark"]) #btnCompose,html.lg-plain:not([data-theme="dark"]) #btnListMenu,html.lg-plain:not([data-theme="dark"]) #btnBackFolders,html.lg-plain:not([data-theme="dark"]) #btnNewFolder,html.lg-plain:not([data-theme="dark"]) #btnSettings,html.lg-plain:not([data-theme="dark"]) #shClose,html.lg-plain:not([data-theme="dark"]) #btnSide{--gfill:linear-gradient(180deg,rgba(246,246,249,.86) 0%,rgba(251,251,252,.92) 100%);--gedge:inset 0 0 0 .5px rgba(0,0,0,.12),inset 5px 0 7px -5px rgba(0,0,0,.09),inset -5px 0 7px -5px rgba(0,0,0,.09),inset 0 4px 5px -3px #fff,inset 0 -4px 5px -3px #fff,0 1px 2px rgba(0,0,0,.05)}
 }
 /* v73 desktop: thinner frosted face so the note behind shows through */
-@media(min-width:601px){html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.48) 0%,rgba(251,251,252,.6) 100%)!important}
-html.lg-plain :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(12px) saturate(200%) brightness(1.06)!important;backdrop-filter:blur(12px) saturate(200%) brightness(1.06)!important}}
+@media(min-width:601px){html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.48) 0%,rgba(251,251,252,.6) 100%)!important}
+html.lg-plain :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){-webkit-backdrop-filter:blur(12px) saturate(200%) brightness(1.06)!important;backdrop-filter:blur(12px) saturate(200%) brightness(1.06)!important}}
 /* v72 desktop too: the same frosted fill and rim as the phone glass (v67), at every width */
-html.lg-plain :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important;backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important}
-html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.86) 0%,rgba(251,251,252,.92) 100%);--gedge:inset 0 0 0 .5px rgba(0,0,0,.12),inset 5px 0 7px -5px rgba(0,0,0,.09),inset -5px 0 7px -5px rgba(0,0,0,.09),inset 0 4px 5px -3px #fff,inset 0 -4px 5px -3px #fff,0 1px 2px rgba(0,0,0,.05)}
+html.lg-plain :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important;backdrop-filter:blur(16px) saturate(190%) brightness(1.04)!important}
+html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.86) 0%,rgba(251,251,252,.92) 100%);--gedge:inset 0 0 0 .5px rgba(0,0,0,.12),inset 5px 0 7px -5px rgba(0,0,0,.09),inset -5px 0 7px -5px rgba(0,0,0,.09),inset 0 4px 5px -3px #fff,inset 0 -4px 5px -3px #fff,0 1px 2px rgba(0,0,0,.05)}
 /* v70 phones: closed search stays a single centred icon (the centring rule above shifted it out of the circle when the hidden input made the box overflow) */
 #fnd.fnd:not(.open){justify-content:flex-start!important;overflow:hidden}
 #fnd.fnd:not(.open)>:not(.fnd-go){display:none!important}
@@ -978,7 +978,6 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 .sw .sw-wrap{display:flex;flex-direction:column;min-height:0;height:100%}
 .sw .sw-top{position:sticky;top:0;z-index:3;flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px 10px;padding:calc(18px + env(safe-area-inset-top)*0) 20px 12px;background:var(--side);box-shadow:0 .5px 0 var(--line)}
 .sw .sw-top h2{margin:0;font-size:1.7em;font-weight:700;letter-spacing:-.01em}
-.sw .sw-top .sw-x{width:44px;height:44px;border-radius:50%;background:var(--gfill);box-shadow:var(--gedge);position:static}
 .sw .sw-top .sw-search{grid-column:1/-1}
 .sw .sw-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px 20px calc(40px + env(safe-area-inset-bottom))!important;overscroll-behavior:contain}
 .sw .sw-prof{margin:8px 0 4px}
@@ -1104,8 +1103,8 @@ html:is(.lg-plain,.lg-on):not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,
 
 
 /* v95: phone glass shows the text behind it (lighter fill, stronger blur) */
-html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.5) 0%,rgba(251,251,252,.62) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
-html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide){-webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important}
+html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.5) 0%,rgba(251,251,252,.62) 100%)!important;-webkit-backdrop-filter:blur(14px) saturate(190%)!important;backdrop-filter:blur(14px) saturate(190%)!important}
+html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){-webkit-backdrop-filter:blur(14px) saturate(180%)!important;backdrop-filter:blur(14px) saturate(180%)!important}
 
 /* v96: anchor the undo pill to the visible area (not the layout viewport) so it stays above the iOS bar */
 
@@ -1180,7 +1179,7 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .frow.sel{background:var(--bg2)!important;color:var(--ink)!important}
   .fsep+.frow::before{opacity:0}
   .side-foot{padding:0 16px max(22px,env(safe-area-inset-bottom))!important}
-  .side-foot #btnSettings{width:44px;height:44px}
+  .side-foot #btnSettings,#shClose{width:44px;height:44px}
 }
 
 /* v104 row swipe actions: round glass buttons, icon only */
@@ -1414,7 +1413,7 @@ html[data-theme=dark] .sw{--sgreen:#30d158;--sblue:#0a84ff}
 @media(min-width:601px){.frow .tw{right:0!important;width:72px!important;padding-right:26px}}
 
 /* v135 dark mode glass: calmer, closer to Apple's Liquid Glass (soft translucent fill, hairline edge, no heavy rim or glow) */
-html[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#btnSide,.swb,.glass,#notes.gal .row,#drawSheet .ds-bar button){
+html[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide,.swb,.glass,#notes.gal .row,#drawSheet .ds-bar button){
   --gfill:linear-gradient(180deg,rgba(255,255,255,.14) 0%,rgba(255,255,255,.09) 100%)!important;
   --gin:inset 0 0 0 .5px rgba(255,255,255,.09),inset 0 .5px 0 0 rgba(255,255,255,.16)!important;
   --gout:0 2px 10px rgba(0,0,0,.25)!important;
@@ -1525,7 +1524,7 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 #ed ul.ck>li.stk::after{top:calc(var(--ckl)*.5em + .05em + 1.2px)}
 /* v151 checkmark size and vertical position follow settings */
 #ed ul.ck>li{padding-left:calc(var(--ck-size,19px) + 13px)}
-#ed ul.ck>li::before{width:var(--ck-size,19px);height:var(--ck-size,19px);top:calc(var(--ckl)*.5em - var(--ck-size,19px)/2 + 1.2px + var(--ck-y,0px))}
+#ed ul.ck>li::before{width:var(--ck-size,19px);height:var(--ck-size,19px);top:calc(var(--ckl)*.5em - var(--ck-size,19px)/2 + .2px + var(--ck-y,0px))}
 #ed ul.ck>li.stk::after{left:calc(var(--ck-size,19px) + 13px)}
 /* v151 desktop: Settings is a compact floating panel bottom left, the page stays live behind it */
 @media(min-width:601px){
@@ -1534,7 +1533,6 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
   #scrim.on{opacity:0!important;pointer-events:none!important}
   .sw .sw-top{padding:14px 16px 0!important}
   .sw .sw-top h2{font-size:1.25em}
-  .sw .sw-top .sw-x{width:34px;height:34px}
   .sw .sw-body{padding:56px 14px 24px!important}
   .sw .sg{margin-bottom:18px}
   .sw .sw-card>.ir,.sw .sw-card>.sw-pad{padding:0 14px;min-height:44px}
@@ -1576,3 +1574,13 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .sw .sw-st{font-size:17px!important;font-weight:700!important;margin-bottom:10px!important}
 .sw .sw-card>.sw-pad{padding:14px 16px!important;font-size:13px!important;line-height:1.45!important;color:var(--ink2)}
 .sw .sw-card>.sw-pad button{color:var(--ink)!important;font-size:13px!important}
+/* v154 Settings: real app glass button for close, fixed toggles, one type scale */
+.sw .sw-top #shClose{width:40px;height:40px;min-width:40px;padding:0;border-radius:50%;gap:0;justify-content:center;position:static}
+.sw .sw-top #shClose .ic{width:23px;height:23px;stroke-width:1.5}
+@media(max-width:600px){.sw .sw-top #shClose{width:44px;height:44px;min-width:44px}.sw .sw-top #shClose .ic{width:25px;height:25px}}
+.sw .tgl .sw2::after{left:2px!important;top:2px!important}
+.sw .tgl.on .sw2::after{transform:translateX(17px)!important}
+.sw,.sw *{font-family:inherit!important;letter-spacing:normal}
+.sw .il,.sw .crow,.sw .crow .il,.sw .ir output,.sw .dd select,.sw .ir>.ic2,.sw .ir a,.sw .ir button:not(.seg button){font-size:15px!important;font-weight:400!important}
+.sw .ir output,.sw .dd select,.sw .ir .ic2>span:not(.sw2):not(.csw){color:var(--ink2)!important}
+.sw .sw-pad,.sw .sw-pad button,.sw .sw-pad label{font-size:13px!important}
