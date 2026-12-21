@@ -682,7 +682,8 @@
     P.motion = grp('', card(row('Curve', dd('preset', preOpts, curP ? curP.k : 'custom')) + bezier +
       rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
     P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
-      row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group)));
+      row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group) +
+      rg2('listTitle', 'Title size', 12, 20, 1, S.listTitle || 15, function (v) { return v + ' px'; })));
     var APPRUN = (function () { var sc = document.querySelector('script[src*="js/core.js"]'), m = sc && /[?&]v=(\d+)/.exec(sc.src); return m ? +m[1] : 0; })();
     P.data = grp('', card('<div class="sw-pad stor" id="stor" data-l="storage used">Notes and files stay in this browser.</div>' + row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') +
       (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') : ''))) +
@@ -732,7 +733,7 @@
       function flip() { var k = t.dataset.tgl; S[k] = !S[k]; t.classList.toggle('on', S[k]); t.setAttribute('aria-checked', !!S[k]); commit(); if (k === 'group') renderList(true); }
       t.onclick = flip; t.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flip(); } };
     });
-    $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' ? v + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
+    $$('[data-r]', sheet).forEach(function (r) { r.oninput = function () { var k = r.dataset.r, v = parseFloat(r.value); S[k] = v; var o = r.nextElementSibling; o.textContent = k === 'size' || k === 'listTitle' ? v + ' px' : k === 'lh' ? v.toFixed(2) : k === 'uiScale' ? Math.round(v * 100) + '%' : v + ' ms'; commit(); if (k === 'size' || k === 'lh') setTimeout(function () { if (NA.refreshGrips) NA.refreshGrips(); }, 0); }; });
     /* colour rows open the colour selector */
     $$('[data-color]', sheet).forEach(function (b) {
       b.onclick = function () {
