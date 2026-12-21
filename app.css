@@ -1672,3 +1672,12 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .nsb.on{opacity:1;pointer-events:auto}
 .nsb::before{content:"";position:absolute;left:-6px;right:-4px;top:0;bottom:0}
 :root[data-theme="dark"] .nsb{background:rgba(235,235,245,.45)}
+/* v164 one type scale for the app: page titles, 15 primary, 13 secondary */
+:root{--t-title:20px;--t-body:15px;--t-small:13px;--list-title:15px}
+@media(max-width:600px){:root{--t-title:26px}}
+.side-head h2,.ltitle h1{font-size:var(--t-title)!important;line-height:1.15!important}
+.frow .nm,.frow .ct,#btnBackFolders,.search input,.row .tt{font-size:var(--t-body)!important}
+.row .tt{font-size:var(--list-title,15px)!important}
+.ltitle span,.grp,.row .sb,.row .sb b,.row .fl,.docdate{font-size:var(--t-small)!important}
+.row .sb b{margin-right:6px}
+.tbgrp .aa,.aa{font-size:17px!important}

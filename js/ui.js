@@ -704,7 +704,7 @@
       rg2('dur', 'Duration', 100, 1200, 10, S.dur, function (v) { return v + ' ms'; }) + preview));
     P.list = grp('', card(row('View', seg('listView', [['list', 'List', 'rows'], ['gallery', 'Gallery', 'grid']], S.listView)) + row('Spacing', seg('listSpace', [['narrow', 'Narrow'], ['spacious', 'Spacious']], S.listSpace || 'narrow')) + row('Sort by', seg('sort', [['updated', 'Edited'], ['created', 'Created'], ['title', 'Title']], S.sort)) +
       row('Date in note', seg('docDate', [['updated', 'Edited'], ['created', 'Created']], S.docDate)) + tgl('group', 'Group by date', S.group) +
-      rg2('listTitle', 'Title size', 12, 20, 1, S.listTitle || 14, function (v) { return v + ' px'; })));
+      rg2('listTitle', 'Title size', 12, 20, 1, S.listTitle || 15, function (v) { return v + ' px'; })));
     var APPRUN = (function () { var sc = document.querySelector('script[src*="js/core.js"]'), m = sc && /[?&]v=(\d+)/.exec(sc.src); return m ? +m[1] : 0; })();
     P.data = grp('', card(row('Sync', '<span id="syncst">' + NA.esc(NA.sync ? NA.sync.text() : 'Off') + '</span>') +
       (NA.cloud ? row('Account', '<span id="cloudAcc">' + NA.esc(NA.cloud.text()) + '</span>') + arow(NA.cloud.state === 'on' ? 'cloudOut' : 'cloudIn', NA.cloud.state === 'on' ? 'Sign out' : 'Sign in') : '')) + '<p class="sw-cap stor" id="stor" data-l="storage used">Notes and files stay in this browser.</p>') +
