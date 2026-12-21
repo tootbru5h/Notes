@@ -1492,3 +1492,20 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 #ed ul.ck>li.stk::after{left:30px;top:calc(var(--note-lh,1.5)*.5em + .05em + 3px)}
 /* v145 Recently Deleted (standalone card): no hover pill */
 @media(min-width:601px){.fsep+.frow:not(.sel):hover::after{content:none!important;display:none!important}}
+/* v146 desktop: first and last row of a card get extra room so the card radius sits well around the pill */
+@media(min-width:601px){
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))){padding-top:4px!important;min-height:54px!important}
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))).sel::after,
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))):hover:not(.sel)::after{top:10px!important}
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)){padding-bottom:4px!important;min-height:54px!important}
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)).sel::after,
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)):hover:not(.sel)::after{bottom:10px!important}
+}
+@media(min-width:601px){
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))) .ct{top:calc(50% + 2px)}
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))) .fm{top:4px!important}
+  .frow:is(:first-child,.fsep+.frow):not(:is(:last-child,:has(+.fsep))) .tw{top:4px!important;height:calc(100% - 4px)!important}
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .ct{top:calc(50% - 2px)}
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .fm{bottom:4px!important}
+  .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .tw{height:calc(100% - 4px)!important}
+}
