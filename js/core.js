@@ -107,7 +107,7 @@
     r.style.setProperty('--note-size', S.size + 'px');
     r.style.setProperty('--note-lh', S.lh);
     r.dataset.space = S.listSpace === 'spacious' ? 'spacious' : 'narrow';
-    r.style.setProperty('--ck-size', (S.ckSize || 19) + 'px'); r.style.setProperty('--ck-y', (S.ckY || 0) + 'px'); r.style.setProperty('--ck-gap', (S.ckGap || 0) + 'px'); r.classList.toggle('shortcaret', S.shortCaret !== false);
+    r.style.setProperty('--ck-size', (S.ckSize || 19) + 'px'); r.style.setProperty('--ck-y', (S.ckY || 0) + 'px'); r.style.setProperty('--ck-gap', (S.ckGap || 0) + 'px'); r.classList.toggle('shortcaret', S.shortCaret !== false && !(window.matchMedia && matchMedia('(pointer:coarse)').matches));
     r.style.setProperty('--list-title', (S.listTitle || 15) + 'px');
     r.style.setProperty('--ui-scale', S.uiScale);
     var sl = NA.SELS[S.sel] || NA.SELS.gray, ac = NA.ACCENTS[S.accent] || NA.ACCENTS.yellow;

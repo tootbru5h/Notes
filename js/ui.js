@@ -69,12 +69,13 @@
   function openMenu(anchor, build) {
     if (anchor === skipAnchor) { skipAnchor = null; return; }
     if (anchor === lastAnchor && Date.now() - closedAt < 250) return;
-    lastAnchor = anchor; menuEl.innerHTML = ''; build(menuEl);
+    clearTimeout(menuHideT); menuEl.classList.remove('fmtm'); lastAnchor = anchor; menuEl.innerHTML = ''; build(menuEl);
     if (menuEl.matches(':popover-open')) menuEl.hidePopover();
     menuEl.showPopover(); menuOn = true; placeMenu(anchor); void menuEl.offsetWidth; menuEl.classList.add('on');
     var f = menuEl.querySelector('.mi'); if (f) f.focus({ preventScroll: true });
   }
-  function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.remove('on'); closedAt = Date.now(); try { menuEl.hidePopover(); } catch (e) { } }
+  var menuHideT = 0;
+  function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.remove('on'); closedAt = Date.now(); clearTimeout(menuHideT); if (menuEl.classList.contains('fmtm')) menuHideT = setTimeout(function () { if (!menuOn) { try { menuEl.hidePopover(); } catch (e) { } } }, 330); else try { menuEl.hidePopover(); } catch (e) { } }
   function listMenu(arr) {
     return function (m) {
       arr.forEach(function (it) {
