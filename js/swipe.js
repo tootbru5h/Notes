@@ -53,7 +53,10 @@
   }
   document.addEventListener('touchstart', function (e) {
     on = false; drag = false; if (!NA.mobile() || e.touches.length !== 1) return;
-    var t = e.touches[0]; if (t.clientX > Math.max(60, innerWidth * 0.25)) return;
+    var t = e.touches[0], inEd = !!(e.target && e.target.closest && e.target.closest('#ed')), sel = window.getSelection();
+    /* over note text only the very edge goes back, so selecting words and dragging the selection handles is never taken over by the swipe */
+    if (t.clientX > (inEd ? 22 : Math.max(60, innerWidth * 0.25))) return;
+    if (inEd && sel && !sel.isCollapsed) return;
     if (blocked(e.target)) return;
     if (!panes()) return;
     sx = lx = t.clientX; sy = t.clientY; t0 = lt = Date.now(); vel = 0; on = true;
