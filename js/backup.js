@@ -53,9 +53,21 @@
       if (!data || data.format !== FORMAT || !Array.isArray(data.notes)) { note('That file is not a Notes backup.'); return; }
       await NA.dbReady;
       var have = {}; (await NA.getAll('notes')).forEach(function (n) { if (n && n.id) have[n.id] = n; });
+      /* folders marked byName join an existing folder of the same name (under parentName when given) instead of making a copy */
+      var fmap = {};
+      var curF = (await NA.get('kv', 'folders')) || [], kvf2 = (data.kv && Array.isArray(data.kv.folders)) ? data.kv.folders : [];
+      function byNm(nm, par) { nm = (nm || '').toLowerCase(); var all = curF.filter(function (f) { return (f.name || '').toLowerCase() === nm; }); if (!all.length) return null; if (par) { var pm = all.filter(function (f) { var pf = curF.filter(function (q) { return q.id === f.parent; })[0]; return pf && (pf.name || '').toLowerCase() === par.toLowerCase(); })[0]; if (pm) return pm; } return all[0]; }
+      kvf2.forEach(function (x) {
+        if (!x || !x.byName) return;
+        var hit = byNm(x.name, x.parentName);
+        if (hit) { fmap[x.id] = hit.id; }
+        else { var np = x.parentName ? byNm(x.parentName, null) : null; var nf = { id: x.id, name: x.name }; if (np) nf.parent = np.id; curF.push(nf); fmap[x.id] = x.id; }
+      });
+      if (Object.keys(fmap).length) { await NA.set('kv', 'folders', curF); }
       var added = 0, updated = 0, skipped = 0;
       for (var i = 0; i < data.notes.length; i++) {
         var n = data.notes[i]; if (!n || !n.id) continue;
+        if (n.folder && fmap[n.folder]) n.folder = fmap[n.folder];
         var mine = have[n.id];
         if (mine && (mine.updated || 0) >= (n.updated || 0)) { skipped++; continue; }
         await NA.set('notes', n.id, n); if (mine) updated++; else added++;
@@ -65,7 +77,7 @@
       var kv = data.kv || {};
       if (Array.isArray(kv.folders)) {
         var cur = (await NA.get('kv', 'folders')) || [], ids = {}; cur.forEach(function (x) { ids[x.id] = 1; });
-        kv.folders.forEach(function (x) { if (x && x.id && !ids[x.id]) cur.push(x); });
+        kv.folders.forEach(function (x) { if (x && x.id && !x.byName && !ids[x.id]) cur.push(x); });
         await NA.set('kv', 'folders', cur);
       }
       if (kv.ficons && typeof kv.ficons === 'object') { var fi = (await NA.get('kv', 'ficons')) || {}; for (var k in kv.ficons) if (!(k in fi)) fi[k] = kv.ficons[k]; await NA.set('kv', 'ficons', fi); }
