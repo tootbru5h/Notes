@@ -84,6 +84,7 @@
   NA.loadSettings = function () {
     return NA.get('kv', 'settings').then(function (s) {
       if (s && typeof s === 'object') Object.keys(s).forEach(function (k) { if (k in DEF) NA.S[k] = s[k]; });
+      if (s && typeof s === 'object' && s.listTitleV !== 2) { NA.S.listTitle = 14; NA.S.listTitleV = 2; }
       if (s && typeof s === 'object' && s.themeV !== 1) { if (s.theme === 'system') NA.S.theme = 'light'; NA.S.themeV = 1; }
       if (!Array.isArray(NA.S.ease) || NA.S.ease.length !== 4) NA.S.ease = DEF.ease.slice();
     });
@@ -106,7 +107,7 @@
     r.style.setProperty('--note-size', S.size + 'px');
     r.style.setProperty('--note-lh', S.lh);
     r.dataset.space = S.listSpace === 'spacious' ? 'spacious' : 'narrow';
-    r.style.setProperty('--list-title', (S.listTitle || 15) + 'px');
+    r.style.setProperty('--list-title', (S.listTitle || 14) + 'px');
     r.style.setProperty('--ui-scale', S.uiScale);
     var sl = NA.SELS[S.sel] || NA.SELS.gray, ac = NA.ACCENTS[S.accent] || NA.ACCENTS.yellow;
     /* a colour picked with the colour selector instead of one of the presets */

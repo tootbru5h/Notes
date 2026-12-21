@@ -1512,3 +1512,7 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 #ed ul.ck>li::before{box-sizing:border-box}
 #ed ul.ck>li::before{top:calc(var(--note-lh,1.5)*.5em - 8px + 1.2px)}
 #ed ul.ck>li.stk::after{top:calc(var(--note-lh,1.5)*.5em + .05em + 2px)}
+/* v147 list rows: title size follows its own setting only; date/preview and folder label are fixed */
+.row .tt{font-size:var(--list-title,14px)}
+.row .sb{font-size:13px}
+.row .fl{font-size:12px}
