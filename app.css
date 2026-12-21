@@ -1593,3 +1593,30 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .listpane::before,.side::before,.listpane::after,.side::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
 .listpane::before,.side::before{top:0;height:calc(var(--et) + 26px);background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 8px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--et) + 6px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%)}
 .listpane::after,.side::after{bottom:0;height:calc(var(--eb) + 30px);background:linear-gradient(to top,color-mix(in srgb,var(--edge) 88%,transparent) 0,color-mix(in srgb,var(--edge) 88%,transparent) calc(var(--eb) - 14px),color-mix(in srgb,var(--edge) 50%,transparent) calc(var(--eb) + 4px),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)}
+/* v156 Settings in the iOS Settings style: no big pane titles, centered title, big soft cards, inset dividers, captions under cards */
+.sw .sw-st{display:none!important}
+.sw .sw-top{display:grid!important;grid-template-columns:44px minmax(0,1fr) 44px!important;align-items:center!important;column-gap:8px!important}
+.sw .sw-top h2{grid-column:2;grid-row:1;text-align:center;font-size:17px!important;font-weight:600!important;letter-spacing:0}
+.sw .sw-top #shClose{grid-column:1;grid-row:1;justify-self:start}
+.sw .sg{margin:0 0 30px!important}
+.sw .sg>h4{margin:0 0 8px 20px!important;font-size:13px!important;font-weight:600!important;color:var(--ink2)!important}
+.sw .sw-card{border-radius:26px!important}
+.sw .sw-card>*+*{border-top:0!important;position:relative}
+.sw .sw-card>*+*::before{content:"";position:absolute;left:20px;right:20px;top:0;height:.5px;background:var(--line);pointer-events:none}
+.sw .sw-card>.ir,.sw .sw-card>.sw-pad{padding-left:20px!important;padding-right:20px!important;min-height:54px!important}
+.sw .sw-card>.ir.rg{padding:16px 20px 14px!important;min-height:0!important}
+.sw .sw-card>.sw-pad{padding-top:14px!important;padding-bottom:14px!important}
+.sw .il,.sw .crow,.sw .crow .il,.sw .ir output,.sw .dd select,.sw .ir>.ic2,.sw .ir a,.sw .ir button:not(.seg button){font-size:16px!important}
+.sw .tgl .sw2{width:51px!important;height:31px!important;background:rgba(120,120,128,.2)!important}
+.sw .tgl .sw2::after{width:27px!important;height:27px!important;left:2px!important;top:2px!important;box-shadow:0 2px 4px rgba(0,0,0,.2)!important}
+.sw .tgl.on .sw2::after{transform:translateX(20px)!important}
+.sw .sw-cap{margin:8px 20px 0!important;padding:0;font-size:13px!important;line-height:1.4!important;color:var(--ink2)!important}
+.sw .sw-cap:empty{display:none}
+@media(min-width:601px){
+  .sw .sw-card>.ir,.sw .sw-card>.sw-pad{padding-left:20px!important;padding-right:20px!important;min-height:52px!important}
+  .sw .sw-card>.ir.rg{padding:16px 20px 14px!important;min-height:0!important}
+  .sw .sw-top h2{font-size:17px!important}
+  .sw .sw-top{padding:12px 16px 0!important}
+}
+.sw .sw-body{padding-top:84px!important}
+@media(min-width:601px){.sw .sw-body{padding-top:68px!important}}
