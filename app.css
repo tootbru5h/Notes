@@ -1641,3 +1641,9 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
   .sw .sw-body{padding:60px 14px 20px!important}
   .sw .sw-top{padding:10px 14px 0!important}
 }
+/* v158 edge blur: same soft recipe as the Settings header, transparent, with the glass material of the toolbar pills */
+.listpane::before,.side::before,.listpane::after,.side::after{-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.04);backdrop-filter:blur(12px) saturate(190%) brightness(1.04)}
+.listpane::before,.side::before{height:calc(var(--et) + 26px);background:linear-gradient(to bottom,var(--edge) 0%,color-mix(in srgb,var(--edge) 70%,transparent) 55%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%)}
+.listpane::after,.side::after{height:calc(var(--eb) + 26px);background:linear-gradient(to top,color-mix(in srgb,var(--edge) 60%,transparent) 0%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 52%,transparent 100%)}
+.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 44px),color-mix(in srgb,var(--edge) 62%,transparent) calc(var(--et) - 10px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 30px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 30px),transparent 100%)}
+.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 16px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--et) + 2px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 12px),transparent 100%)}
