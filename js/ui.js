@@ -455,12 +455,12 @@
       }
       if (s.lock !== 'h') return;
       e.preventDefault();
-      s.pos = Math.max(-W - 24, Math.min(0, s.base + dx)); s.r.style.setProperty('--sx', s.pos + 'px'); s.r.style.setProperty('--sp', (-s.pos / W).toFixed(3));
+      var raw = -(s.base + dx); s.pos = raw <= 0 ? 0 : -(raw <= W ? raw : W + Math.min(70, (raw - W) * 0.45)); s.r.style.setProperty('--sx', s.pos + 'px'); s.r.style.setProperty('--sp', (-s.pos / W).toFixed(3));
     }, { passive: false });
     function end() {
       if (!s) return; var c = s; s = null; if (c.lock !== 'h') return;
       c.r.classList.remove('swg'); c.r.style.removeProperty('--sx'); c.r.style.removeProperty('--sp'); c.r.__sw = Date.now();
-      if (c.pos < -W / 2) { c.r.classList.add('swo'); open = c.r; } else close(c.r);
+      if (c.pos < -W * 0.4) { c.r.classList.add('swo'); open = c.r; } else close(c.r);
     }
     box.addEventListener('touchend', end); box.addEventListener('touchcancel', end);
     box.addEventListener('click', function (e) {
