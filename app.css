@@ -1224,7 +1224,7 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 #notes.gal .row .tt{font-weight:700}
 #notes.gal .row .sb{font-size:.86em;color:var(--ink2);white-space:nowrap}
 #notes.gal .row .sb b{margin-right:0}
-#notes.gal .row .pv{margin-top:6px;color:var(--ink2);font-size:.9em;line-height:1.38;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;line-clamp:7;overflow:hidden;white-space:normal;word-break:break-word}
+#notes.gal .row .pv{margin-top:6px;color:var(--ink2);font-size:.9em;line-height:1.38;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:7;overflow:hidden;white-space:normal;word-break:break-word}
 #notes.gal .row.sel{background:color-mix(in srgb,var(--ink) 9%,var(--bg2))!important}
 #notes.gal .row .fl{margin-top:auto;padding-top:8px}
 #notes.gal .row+.row::before{display:none}
@@ -1713,3 +1713,8 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 #settings.sheet.sw:not([hidden]){will-change:transform,opacity}
 #settings.sheet.sw:not(.on):not([hidden]){transition:opacity 220ms cubic-bezier(.4,0,1,1),transform 300ms cubic-bezier(.4,0,.2,1)!important;pointer-events:none}
 .scrim:not(.on){transition:opacity 260ms cubic-bezier(.4,0,.2,1)!important}
+/* v140 gallery preview: drop standard line-clamp (turns the box into a plain clipped block in new Chrome/Edge), keep -webkit-box with ellipsis */
+#notes.gal .row .pv{line-clamp:none!important;display:-webkit-box!important;-webkit-box-orient:vertical!important;-webkit-line-clamp:7!important;overflow:hidden!important;text-overflow:ellipsis}
+/* v140 gallery cards must not be squashed by the list height: rows size to content (7 line preview, then ellipsis) */
+#notes.gal{grid-auto-rows:max-content!important}
+#notes.gal .row{height:auto!important;flex-shrink:0}
