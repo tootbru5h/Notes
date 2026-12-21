@@ -1470,10 +1470,9 @@ html.sbs .app{margin-top:14px;height:calc(100dvh - 14px)}
   .frow:not(:has(.tw)):has(.fm):hover .ct,.frow:not(:has(.tw)):has(.fm):focus-within .ct{opacity:0!important}
 }
 @media(min-width:601px){.frow:has(.tw) .fm{right:46px!important}}
-/* v141 desktop: items keep their size, less space between them (row 44px, pill stays 38px) */
+/* v141 desktop: rows and pills keep their size and the even 6px inset; only the gap between items shrinks (rows overlap by 6px) */
 @media(min-width:601px){
-  .frow,.fsep+.frow,.frow:first-child:has(+.fsep){min-height:44px!important}
-  .frow.sel::after,.frow:hover:not(.sel)::after,.frow.sel:hover::after{inset:3px 6px!important}
+  .frow:not(:last-child):not(:has(+.fsep)){margin-bottom:-6px!important}
 }
 /* v142 icon picker: field on top, pill style, more-emoji button */
 .icp-top{display:flex;align-items:center;gap:8px;margin:2px 0 6px}
