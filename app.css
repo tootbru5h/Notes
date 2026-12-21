@@ -1519,3 +1519,7 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .frow.dropb{box-shadow:inset 0 2px 0 var(--accent)!important}
 .frow.dropa{box-shadow:inset 0 -2px 0 var(--accent)!important}
 @media(min-width:601px){.frow:not(:has(.tw)) .fm{right:17.5px!important}}
+/* v150 checklist: natural Apple-like rhythm, row pitch never below 1.5 x text, 19px circle centred on the text */
+#ed ul.ck>li{--ckl:max(1.5,var(--note-lh,1.5));line-height:var(--ckl)}
+#ed ul.ck>li::before{box-sizing:border-box;width:19px;height:19px;left:3px;top:calc(var(--ckl)*.5em - 8.3px)}
+#ed ul.ck>li.stk::after{top:calc(var(--ckl)*.5em + .05em + 1.2px)}
