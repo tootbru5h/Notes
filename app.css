@@ -1509,3 +1509,6 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
   .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .fm{bottom:4px!important}
   .frow:is(:last-child,:has(+.fsep)):not(:is(:first-child,.fsep+.frow)) .tw{height:calc(100% - 4px)!important}
 }
+#ed ul.ck>li::before{box-sizing:border-box}
+#ed ul.ck>li::before{top:calc(var(--note-lh,1.5)*.5em - 8px + 1.2px)}
+#ed ul.ck>li.stk::after{top:calc(var(--note-lh,1.5)*.5em + .05em + 2px)}
