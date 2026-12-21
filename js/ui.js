@@ -110,9 +110,12 @@
     return out;
   }
   function descendants(id) { var out = [id]; folders.forEach(function (f) { if (f.parent === id) out = out.concat(descendants(f.id)); }); return out; }
+  /* a folder shows its own notes and those of every sub-folder below it */
+  function inFolder(nf, f) { for (var id = nf, g = 0; id && g < 20; g++) { if (id === f) return true; var pf = fById(id); id = pf && pf.parent; } return false; }
+  function hasKids(f) { return folders.some(function (x) { return x.parent === f; }); }
   function counts() {
     var c = { all: 0, trash: 0 };
-    notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; c[n.folder] = (c[n.folder] || 0) + 1; } });
+    notes.forEach(function (n) { if (n.del) c.trash++; else { c.all++; for (var id = n.folder, g = 0; id && g < 20; g++) { c[id] = (c[id] || 0) + 1; var pf = fById(id); id = pf && pf.parent; } } });
     return c;
   }
   var animate = true; var clickedF = null, lastFH = '', lastFK = '', lastLH = '';
@@ -290,7 +293,7 @@
       if (q) { return !n.del && (n.text || '').indexOf(q) >= 0; }
       if (f === 'trash') return !!n.del;
       if (n.del) return false;
-      return f === 'all' || n.folder === f;
+      return f === 'all' || inFolder(n.folder, f);
     });
     var key = NA.S.sort;
     out.sort(function (a, b) {
@@ -309,7 +312,7 @@
       (showFolder && f ? '<div class="fl">' + NA.icon('folder') + '<span>' + esc(f.name) + '</span></div>' : '') + '</div></div>';
   }
   function renderList(anim) {
-    var list = visible(), h = '', i = 0, showF = NA.S.folder === 'all' || !!query.trim(), box = $('#notes'), sc = box.scrollTop;
+    var list = visible(), h = '', i = 0, showF = NA.S.folder === 'all' || hasKids(NA.S.folder) || !!query.trim(), box = $('#notes'), sc = box.scrollTop;
     box.classList.toggle('na', anim === false); box.classList.toggle('gal', NA.S.listView === 'gallery');
     $('#listTitle').textContent = query.trim() ? 'Search' : folderName(NA.S.folder);
     $('#listCount').textContent = list.length ? list.length + (list.length > 1 ? ' notes' : ' note') : '';
