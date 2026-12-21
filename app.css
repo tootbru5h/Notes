@@ -1509,3 +1509,9 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .row .tt{font-size:var(--list-title,14px)}
 .row .sb{font-size:13px}
 .row .fl{font-size:12px}
+/* v148 desktop: options dots stay clickable next to the chevron, and match its size */
+@media(min-width:601px){
+  .frow:has(.tw) .tw{width:44px!important;padding-right:24px!important}
+  .frow:has(.tw) .fm{z-index:2}
+  .frow .fm .ic{width:15px!important;height:15px!important}
+}
