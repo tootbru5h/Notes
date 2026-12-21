@@ -1620,3 +1620,24 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 }
 .sw .sw-body{padding-top:84px!important}
 @media(min-width:601px){.sw .sw-body{padding-top:68px!important}}
+/* v157 Settings: tighter rows and gaps */
+.sw .sg{margin-bottom:20px!important}
+.sw .sw-card{border-radius:20px!important}
+.sw .sw-card>.ir,.sw .sw-card>.sw-pad{min-height:46px!important;padding-left:16px!important;padding-right:16px!important}
+.sw .sw-card>*+*::before{left:16px;right:16px}
+.sw .sw-card>.ir.rg{padding:11px 16px 10px!important;row-gap:6px!important}
+.sw .sw-card>.sw-pad{padding-top:10px!important;padding-bottom:10px!important}
+.sw .sg>h4{margin-left:16px!important}.sw .sw-cap{margin:6px 16px 0!important}
+.sw .tgl .sw2{width:44px!important;height:26px!important}
+.sw .tgl .sw2::after{width:22px!important;height:22px!important}
+.sw .tgl.on .sw2::after{transform:translateX(18px)!important}
+.sw .il,.sw .crow,.sw .crow .il,.sw .ir output,.sw .dd select,.sw .ir>.ic2,.sw .ir a,.sw .ir button:not(.seg button){font-size:15px!important}
+@media(min-width:601px){
+  .sw .sw-card>.ir,.sw .sw-card>.sw-pad{min-height:40px!important}
+  .sw .sw-card>.ir.rg{padding:9px 16px 8px!important;row-gap:4px!important}
+  .sw .sg{margin-bottom:16px!important}
+  .sw .il,.sw .crow,.sw .crow .il,.sw .ir output,.sw .dd select,.sw .ir>.ic2,.sw .ir a,.sw .ir button:not(.seg button){font-size:14px!important}
+  .sw .seg{height:28px!important}.sw .seg button{height:24px!important;font-size:12.5px!important}
+  .sw .sw-body{padding:60px 14px 20px!important}
+  .sw .sw-top{padding:10px 14px 0!important}
+}
