@@ -45,6 +45,7 @@
   go.addEventListener('click', function (e) { e.preventDefault(); if (go.disabled) return; setOpen(!open); });
   /* wide screens: the pill is always visible, clicking into it starts a search */
   q.addEventListener('focus', function () { if (!open && innerWidth > 600) setOpen(true); });
+  document.addEventListener('pointerdown', function (e) { if (open && !box.contains(e.target) && !go.contains(e.target)) setOpen(false); }, true);
   $('#fndX').addEventListener('click', function (e) { e.preventDefault(); setOpen(false); });
   $('#fndPrev').addEventListener('click', function (e) { e.preventDefault(); step(-1); q.focus(); });
   $('#fndNext').addEventListener('click', function (e) { e.preventDefault(); step(1); q.focus(); });
