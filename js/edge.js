@@ -17,4 +17,19 @@
   function q(s) { return document.querySelector(s); }
   wire(q('#listPane'), [q('#listPane .lhead'), q('#listPane .ltitle')], q('#listPane .lfoot'));
   wire(q('.side'), [q('.side .side-head')], q('.side .side-foot'));
+
+  /* phone: the big list title scrolls away; hide it (and shorten the edge fade) until the list is back at the top */
+  (function () {
+    var lp = q('#listPane'), ls = q('#notes'), lt = q('#listPane .ltitle'), lh = q('#listPane .lhead');
+    if (!lp || !ls || !lt || !lh) return;
+    var off = false;
+    function upd() {
+      var mob = window.innerWidth <= 600, y = ls.scrollTop, want = off;
+      if (!mob) want = false; else if (y > 8) want = true; else if (y <= 1) want = false;
+      if (want === off) return;
+      off = want; lt.classList.toggle('off', off);
+      if (off) lp.style.setProperty('--eh', (lh.offsetTop + lh.offsetHeight + 6) + 'px'); else lp.style.removeProperty('--eh');
+    }
+    ls.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+  })();
 })();

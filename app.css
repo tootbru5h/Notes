@@ -1591,7 +1591,7 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 .listpane>#notes{margin-top:calc(var(--et)*-1)!important;padding-top:var(--et)!important;margin-bottom:calc(var(--eb)*-1)!important;padding-bottom:calc(var(--eb) + 12px)!important}
 .side>.folders{margin-top:calc(var(--et)*-1)!important;padding-top:calc(var(--et) + 6px)!important;margin-bottom:calc(var(--eb)*-1)!important;padding-bottom:calc(var(--eb) + 12px)!important}
 .listpane::before,.side::before,.listpane::after,.side::after{content:"";position:absolute;left:0;right:0;z-index:2;pointer-events:none;-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
-.listpane::before,.side::before{top:0;height:calc(var(--et) + 26px);background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 8px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--et) + 6px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 8px),transparent 100%)}
+.listpane::before,.side::before{top:0;height:calc(var(--eh,var(--et)) + 26px);background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--eh,var(--et)) - 8px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--eh,var(--et)) + 6px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 8px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 8px),transparent 100%)}
 .listpane::after,.side::after{bottom:0;height:calc(var(--eb) + 30px);background:linear-gradient(to top,color-mix(in srgb,var(--edge) 88%,transparent) 0,color-mix(in srgb,var(--edge) 88%,transparent) calc(var(--eb) - 14px),color-mix(in srgb,var(--edge) 50%,transparent) calc(var(--eb) + 4px),transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)}
 /* v156 Settings in the iOS Settings style: no big pane titles, centered title, big soft cards, inset dividers, captions under cards */
 .sw .sw-st{display:none!important}
@@ -1643,10 +1643,10 @@ html[data-space="spacious"] #notes:not(.gal) .row{padding-top:17px!important;pad
 }
 /* v158 edge blur: same soft recipe as the Settings header, transparent, with the glass material of the toolbar pills */
 .listpane::before,.side::before,.listpane::after,.side::after{-webkit-backdrop-filter:blur(12px) saturate(190%) brightness(1.04);backdrop-filter:blur(12px) saturate(190%) brightness(1.04)}
-.listpane::before,.side::before{height:calc(var(--et) + 26px);background:linear-gradient(to bottom,var(--edge) 0%,color-mix(in srgb,var(--edge) 70%,transparent) 55%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%)}
+.listpane::before,.side::before{height:calc(var(--eh,var(--et)) + 26px);background:linear-gradient(to bottom,var(--edge) 0%,color-mix(in srgb,var(--edge) 70%,transparent) 55%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 52%,transparent 100%)}
 .listpane::after,.side::after{height:calc(var(--eb) + 26px);background:linear-gradient(to top,color-mix(in srgb,var(--edge) 60%,transparent) 0%,color-mix(in srgb,var(--edge) 35%,transparent) 55%,transparent 100%);-webkit-mask-image:linear-gradient(to top,#000 0,#000 52%,transparent 100%);mask-image:linear-gradient(to top,#000 0,#000 52%,transparent 100%)}
-.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 44px),color-mix(in srgb,var(--edge) 62%,transparent) calc(var(--et) - 10px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 30px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 30px),transparent 100%)}
-.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--et) - 16px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--et) + 2px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 12px),transparent 100%)}
+.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--eh,var(--et)) - 44px),color-mix(in srgb,var(--edge) 62%,transparent) calc(var(--eh,var(--et)) - 10px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 30px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 30px),transparent 100%)}
+.listpane::before,.side::before{background:linear-gradient(to bottom,var(--edge) 0,var(--edge) calc(var(--eh,var(--et)) - 16px),color-mix(in srgb,var(--edge) 60%,transparent) calc(var(--eh,var(--et)) + 2px),transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 12px),transparent 100%);mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 12px),transparent 100%)}
 /* v159 short cursor */
 .doc{position:relative}
 html.shortcaret #ed{caret-color:transparent}
@@ -1659,7 +1659,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .sw input[type=range]::-webkit-slider-thumb{height:20px!important;margin-top:-8.5px!important}
 /* v161 edge blur: no color at all, only blur that fades out */
 .listpane::before,.side::before,.listpane::after,.side::after{background:none!important;-webkit-backdrop-filter:blur(14px)!important;backdrop-filter:blur(14px)!important}
-.listpane::before,.side::before{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 14px),transparent 100%)!important;mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--et) - 14px),transparent 100%)!important}
+.listpane::before,.side::before{-webkit-mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 14px),transparent 100%)!important;mask-image:linear-gradient(to bottom,#000 0,#000 calc(var(--eh,var(--et)) - 14px),transparent 100%)!important}
 .listpane::after,.side::after{-webkit-mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)!important;mask-image:linear-gradient(to top,#000 0,#000 calc(var(--eb) - 14px),transparent 100%)!important}
 /* v162 segmented controls: fully round, no shadow */
 .sw .seg{border-radius:999px!important}
@@ -1873,3 +1873,13 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 #ed a{color:var(--link,var(--accent-ink))!important;text-decoration-color:currentColor}
 .fmtm .fb .stkS{position:relative;display:inline-block;font:600 18px/1 -apple-system,"SF Pro Text","Inter",system-ui,sans-serif;font-style:normal;text-decoration:none;padding:0 1px}
 .fmtm .fb .stkS::after{content:"";position:absolute;left:-3px;right:-3px;top:52%;height:2px;border-radius:1px;background:currentColor;transform:translateY(-50%)}
+
+/* v161 phone: list title hides while scrolled; Folders back button is a round icon button like the one in a note */
+@media(max-width:600px){
+  .ltitle{transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+  .ltitle.off{opacity:0;transform:translateY(-12px);pointer-events:none}
+  .listpane::before{transition:height .26s cubic-bezier(.2,.8,.2,1)}
+}
+#btnBackFolders{width:44px!important;min-width:44px!important;height:44px!important;padding:0!important;border-radius:50%!important;justify-content:center}
+#btnBackFolders span{display:none!important}
+#btnBackFolders .ic{width:25px!important;height:25px!important}
