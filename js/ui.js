@@ -656,7 +656,7 @@
       m.appendChild(pill);
       var r1 = document.createElement('div'); r1.className = 'frow2';
       var c1 = cap('f4');
-      [['bold', '<b>B</b>', st.b, 'Bold'], ['italic', '<i style="font-family:Georgia,serif">I</i>', st.i, 'Italic'], ['underline', '<u>U</u>', st.u, 'Underline'], ['strikeThrough', '<s>S</s>', st.s, 'Strikethrough']].forEach(function (x) { c1.appendChild(mk('fb', x[1], x[3], x[2], function () { Ed.cmd(x[0]); })); });
+      [['bold', '<b>B</b>', st.b, 'Bold'], ['italic', '<i style="font-family:Georgia,serif">I</i>', st.i, 'Italic'], ['underline', '<u>U</u>', st.u, 'Underline'], ['strikeThrough', '<span class="stkS">S</span>', st.s, 'Strikethrough']].forEach(function (x) { c1.appendChild(mk('fb', x[1], x[3], x[2], function () { Ed.cmd(x[0]); })); });
       var c2 = cap('f2'), sw = document.createElement('div'); sw.className = 'fsw'; sw.hidden = true;
       var hlc = '#fff3a3';
       c2.appendChild(mk('fb', I('edit'), 'Highlight', false, function () { Ed.cmd('hl', hlc); }));

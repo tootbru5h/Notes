@@ -118,6 +118,8 @@
     if (S.sel === 'custom' && hexOk(S.selHex)) { var sh = S.selHex; sl = ['Custom', sh, 'color-mix(in srgb,' + sh + ' 42%,#1c1c1e)', lumOf(sh) > .35 ? '#1c1c1e' : '#fff', '#fff']; }
     var a = dark ? ac[3] : ac[1];
     r.style.setProperty('--rowsel', dark ? sl[2] : sl[1]); r.style.setProperty('--rowsel-ink', dark ? sl[4] : sl[3]);
+    /* link colour follows the highlight colour: a readable tone of it */
+    r.style.setProperty('--link', S.sel === 'custom' || !NA.SELS[S.sel] || S.sel !== 'gray' ? (dark ? sl[1] : sl[2]) : (dark ? '#d1d1d6' : '#48484a'));
     r.style.setProperty('--accent', dark ? ac[3] : ac[1]); r.style.setProperty('--accent-ink', dark ? ac[4] : ac[2]);
     r.style.setProperty('--sel', 'color-mix(in srgb,' + a + ' 18%,transparent)'); r.style.setProperty('--on-accent', ac[5]);
   };
