@@ -63,8 +63,9 @@
   (function () {
     var pane = $('#editPane'), grp = tb.querySelector('.tbgrp'), back = $('#btnBackList');
     function fit() {
-      var extra = 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0), sp = pane.clientWidth - grp.offsetWidth - extra, wide = innerWidth > 600;
-      var full = sp >= 230 + 86, flex = wide && !full && sp >= 120;
+      var extra = 56 + (back && back.offsetParent ? back.offsetWidth + 8 : 0), gw = Math.max(grp.scrollWidth, grp.offsetWidth), sp = pane.clientWidth - gw - extra, wide = innerWidth > 600;
+      /* the tools come first: search only becomes a field once all of them fit with room to spare, until then it stays a round button */
+      var full = sp >= 230 + 86, flex = wide && !full && sp >= 150;
       tb.classList.remove('narrow');
       /* room for the full pill and the undo pill, a shorter pill that fills the gap, or just the round button */
       tb.classList.toggle('flexp', flex); tb.classList.toggle('compact', wide && !full && !flex);
