@@ -1890,3 +1890,6 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 /* v163 settings close button: same size as the other round buttons (44px, 25px icon) */
 #shClose{width:44px!important;height:44px!important;min-width:44px!important}
 #shClose .ic{width:25px!important;height:25px!important}
+
+/* v164 links: accent, slightly darker */
+#ed a{color:color-mix(in srgb,var(--accent) 86%,#000)!important}
