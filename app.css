@@ -1886,3 +1886,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 
 /* v162 links use the accent colour */
 #ed a{color:var(--accent)!important}
+
+/* v163 settings close button: same size as the other round buttons (44px, 25px icon) */
+#shClose{width:44px!important;height:44px!important;min-width:44px!important}
+#shClose .ic{width:25px!important;height:25px!important}
