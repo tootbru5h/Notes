@@ -129,11 +129,18 @@
     }
     if (e.target.closest('.h') || att.getAttribute('data-k') === 'draw') return;
     if (NA.Editor.isReorder()) return;
+    if (att.querySelector('.h') && window.matchMedia('(hover:none)').matches && !att.classList.contains('pick')) {
+      ed.querySelectorAll('.att.pick').forEach(function (x) { x.classList.remove('pick'); }); att.classList.add('pick'); return;
+    }
     openPreview(att.getAttribute('data-aid'));
   });
   ed.addEventListener('keydown', function (e) {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.pdfcard')) { e.preventDefault(); var a = e.target.closest('.att'); if (a) openPreview(a.getAttribute('data-aid')); }
   });
+  document.addEventListener('pointerdown', function (e) {
+    if (e.target.closest && e.target.closest('.att.pick')) return;
+    ed.querySelectorAll('.att.pick').forEach(function (x) { x.classList.remove('pick'); });
+  }, true);
   /* corner resize */
   (function () {
     var rs = null;
