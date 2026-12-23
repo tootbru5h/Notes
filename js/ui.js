@@ -306,7 +306,7 @@
   function rowHtml(n, i, showFolder) {
     var f = fById(n.folder), sel = cur && cur.id === n.id;
     return '<div class="row' + (sel ? ' sel' : '') + '" role="listitem" draggable="true" tabindex="0" data-id="' + n.id + '" data-att="' + esc(n.atts && n.atts[0] || '') + '" style="--i:' + Math.min(i, 14) + '">' +
-      '<div class="tx"><div class="tt">' + (n.pinned ? NA.icon('pin') : '') + '<span>' + esc(n.title || 'New Note') + '</span></div>' +
+      '<div class="tx"><div class="tt">' + (n.pinned ? '<span class="pinb" aria-label="Pinned"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3.5h7l-.9 6 3 3.2V14h-5.1v6.5h-1V14H5.4v-1.3l3-3.2z" fill="currentColor"/></svg></span>' : '') + '<span>' + esc(n.title || 'New Note') + '</span></div>' +
       (NA.S.listView === 'gallery'
         ? '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b></div><div class="pv">' + esc(lines(n.html).slice(1).join('  ').slice(0, 420) || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>'
         : '<div class="sb"><b>' + esc(shortDate(NA.S.sort === 'created' ? n.created : n.updated)) + '</b>' + esc(n.snip || (n.atts && n.atts.length ? 'Attachment' : 'No additional text')) + '</div>') +
