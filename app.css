@@ -1914,3 +1914,7 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
 .att.act .attbox .h,.att.pick .attbox .h{opacity:1;pointer-events:auto}
 @media(hover:hover){.attbox:hover .h{opacity:1;pointer-events:auto}}
 .h.tl{left:-5px;top:-5px}.h.tr{right:-5px;top:-5px}.h.bl{left:-5px;bottom:-5px}.h.br{right:-5px;bottom:-5px}
+
+/* v175 divider line made by typing -- */
+#ed .rule{position:relative;height:17px;margin:2px 0;-webkit-user-select:none;user-select:none;caret-color:transparent}
+#ed .rule::after{content:"";position:absolute;left:0;right:0;top:8px;height:1px;background:color-mix(in srgb,var(--ink) 24%,transparent)}

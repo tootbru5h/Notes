@@ -7,7 +7,7 @@
   var timer = 0, lastRange = null, drag0El = null, setReorder = null;
   var LISTCLS = { ul: '', ck: 'ck', dash: 'dash', num: 'num' };
   var BLOCKS = ['t-title', 't-head', 't-sub', 't-mono', 't-quote', 't-body'];
-  var ALLOWED_DIV = { cl: 1, clh: 1, clb: 1, att: 1, 't-title': 1, 't-head': 1, 't-sub': 1, 't-mono': 1, 't-quote': 1, 't-body': 1 };
+  var ALLOWED_DIV = { cl: 1, clh: 1, clb: 1, att: 1, 't-title': 1, 't-head': 1, 't-sub': 1, 't-mono': 1, 't-quote': 1, 't-body': 1, rule: 1 };
 
   function queue() { clearTimeout(timer); timer = setTimeout(flush, 350); }
   function flush() { clearTimeout(timer); timer = 0; if (NA.onEdit) NA.onEdit(); }
@@ -32,6 +32,7 @@
         if (tag === 'DIV') {
           cls = (c.className || '').split(/\s+/).filter(function (x) { return ALLOWED_DIV[x]; });
           if (cls.indexOf('cl') >= 0) keep['data-open'] = c.getAttribute('data-open') === '0' ? '0' : '1';
+          if (cls.indexOf('rule') >= 0) { keep.contenteditable = 'false'; c.innerHTML = ''; }
           if (cls.indexOf('att') >= 0) {
             ['data-aid', 'data-k', 'data-w', 'data-ar', 'data-h', 'data-grid'].forEach(function (k) { var v = c.getAttribute(k); if (v && /^[\w.\-]{1,80}$/.test(v)) keep[k] = v; });
             if (c.getAttribute('data-k') === 'draw') { var sv = c.getAttribute('data-sv') || ''; if (/^[\w.,:|\-]{0,400000}$/.test(sv)) keep['data-sv'] = sv; }
@@ -891,6 +892,22 @@
     lis.forEach(function (li, i) { if (nv[i]) li.setAttribute('data-ind', String(nv[i])); else li.removeAttribute('data-ind'); });
     queue();
   }
+  /* typing "--" (the iPhone turns it into one long dash) then space or Enter makes a divider line */
+  function ruleLine() {
+    var s = window.getSelection(); if (!s.rangeCount || !s.isCollapsed) return false;
+    var ln = anchorLine(s);
+    if (!ln || ln.tagName !== 'DIV' || ln === ed.firstElementChild || /\b(cl|clh|clb|att|rule|t-title|t-head|t-sub|t-mono|t-quote)\b/.test(ln.className)) return false;
+    var tx = ln.textContent;
+    if (!/^\s*(-{2,}|\u2013{2,}|\u2014+)[ \u00a0]?$/.test(tx) || caretIn(ln) !== tx.length) return false;
+    checkpoint();
+    var r = document.createElement('div'); r.className = 'rule'; r.setAttribute('contenteditable', 'false');
+    var nx = ln.nextElementSibling, tgt;
+    ln.parentNode.replaceChild(r, ln);
+    if (nx && nx.tagName === 'DIV' && !nx.className && !nx.textContent.replace(/[\s\u200b\ufeff]/g, '') && !nx.querySelector('li')) tgt = nx;
+    else { tgt = document.createElement('div'); tgt.innerHTML = '<br>'; r.parentNode.insertBefore(tgt, r.nextSibling); }
+    putCaret(tgt, 0); keepVisible(tgt); queue();
+    return true;
+  }
   function dashLine() {
     var s = window.getSelection(); if (!s.rangeCount || !s.isCollapsed) return false;
     var ln = anchorLine(s);
@@ -919,6 +936,7 @@
     if (e.inputType !== 'insertText' || (e.data !== ' ' && e.data !== '\u00a0')) return;
     var sl = window.getSelection(); if (!sl.rangeCount || !sl.isCollapsed) return;
     var ln = anchorLine(sl);
+    if (ruleLine()) return;
     if (ln && ln.tagName === 'DIV' && /^\s*[-\u2013\u2014][ \u00a0]$/.test(ln.textContent)) dashLine();
   });
   document.addEventListener('selectionchange', function () {
@@ -957,7 +975,7 @@
       var an = window.getSelection().anchorNode, ae = an && (an.nodeType === 1 ? an : an.parentNode), hh = ae && ae.closest('.clh');
       var eli = ae && ae.closest('li');
       if (!e.shiftKey && eli && ed.contains(eli) && indOf(eli) > 0 && !eli.textContent.replace(/[\s\u200b\ufeff]/g, '')) { e.preventDefault(); indent([eli], -1); return; }
-      if (!e.shiftKey && ae && ed.contains(ae) && !ae.closest('li, .clh, table') && dashLine()) { e.preventDefault(); return; }
+      if (!e.shiftKey && ae && ed.contains(ae) && !ae.closest('li, .clh, table') && (ruleLine() || dashLine())) { e.preventDefault(); return; }
       if (hh && ed.contains(hh)) {
         e.preventDefault(); checkpoint(); normalize();
         var cl2 = hh.parentNode, bd = cl2.querySelector('.clb'); cl2.setAttribute('data-open', '1');
