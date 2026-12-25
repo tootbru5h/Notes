@@ -9,7 +9,9 @@
   var BLOCKS = ['t-title', 't-head', 't-sub', 't-mono', 't-quote', 't-body'];
   var ALLOWED_DIV = { cl: 1, clh: 1, clb: 1, att: 1, 't-title': 1, 't-head': 1, 't-sub': 1, 't-mono': 1, 't-quote': 1, 't-body': 1, rule: 1 };
 
-  function queue() { clearTimeout(timer); timer = setTimeout(flush, 350); }
+  /* on touch screens wait longer before saving: a save that lands between a word and the space can make iOS drop its autocorrect */
+  var QMS = navigator.maxTouchPoints > 0 ? 1600 : 350;
+  function queue() { clearTimeout(timer); timer = setTimeout(flush, QMS); }
   function flush() { clearTimeout(timer); timer = 0; if (NA.onEdit) NA.onEdit(); }
 
   /* ---------- sanitising ---------- */
@@ -931,6 +933,7 @@
 
   /* ---------- keyboard and click handling ---------- */
   ed.addEventListener('input', queue);
+  ed.addEventListener('focusout', function () { if (timer) flush(); });
   /* typing "-" then a space turns the line into a dashed list straight away */
   ed.addEventListener('input', function (e) {
     if (e.inputType !== 'insertText' || (e.data !== ' ' && e.data !== '\u00a0')) return;
