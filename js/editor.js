@@ -306,7 +306,8 @@
   function doUndo() { if (!ustack.length) return; var h = ustack.pop(); rstack.push(clean(ed.innerHTML)); restoreHtml(h); }
   function doRedo() { if (!rstack.length) return; var h = rstack.pop(); ustack.push(clean(ed.innerHTML)); restoreHtml(h); }
   ed.addEventListener('beforeinput', function () {
-    if (!burst) pushU(clean(ed.innerHTML));
+    /* read the text now, but do the slow clean-up one tick later so the key press is not held up */
+    if (!burst) { var raw = ed.innerHTML; setTimeout(function () { pushU(clean(raw)); }, 0); }
     burst = true; clearTimeout(burstT); burstT = setTimeout(function () { burst = false; }, 1200);
   });
 

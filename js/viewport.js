@@ -77,7 +77,9 @@
   }
   function run() { raf = 0; dd.classList.toggle('ovl', hit()); }
   function sched() { if (!raf) raf = requestAnimationFrame(run); }
-  ['input', 'keyup', 'click', 'focusin'].forEach(function (ev) { ed.addEventListener(ev, sched); });
+  var slowT = 0; /* while typing, check once the typing pauses instead of on every key */
+  ['input', 'keyup'].forEach(function (ev) { ed.addEventListener(ev, function () { clearTimeout(slowT); slowT = setTimeout(sched, 400); }); });
+  ['click', 'focusin'].forEach(function (ev) { ed.addEventListener(ev, sched); });
   window.addEventListener('resize', sched);
   if (sc) sc.addEventListener('scroll', sched, { passive: true });
   if (window.visualViewport) visualViewport.addEventListener('resize', sched);
