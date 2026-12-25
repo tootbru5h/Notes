@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Key test"><title>Keyboard test</title>
+<style>body{font:17px/1.4 -apple-system,system-ui,sans-serif;margin:16px;max-width:520px}h1{font-size:20px}label{display:block;margin:18px 0 6px;font-weight:600}
+.b{border:1px solid #bbb;border-radius:10px;padding:10px;min-height:44px;font:inherit;width:100%;box-sizing:border-box;background:#fff}small{color:#666;font-weight:400}</style></head><body>
+<h1>Keyboard test</h1><p id="m" style="color:#666"></p><script>document.getElementById("m").textContent=(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)?"Running as a home-screen app":"Running in Safari"</script>
+<p>In each box type: <b>teh recieve definately</b> and press space after each word. Tell me which boxes fix the words.</p>
+<label>1. Plain text box <small>(textarea)</small></label><textarea class="b" rows="2"></textarea>
+<label>2. Single line <small>(input)</small></label><input class="b" type="text">
+<label>3. Editable div, nothing special</label><div class="b" contenteditable="true"></div>
+<label>4. Editable div, autocorrect on</label><div class="b" contenteditable="true" spellcheck="true" autocorrect="on" autocapitalize="off"></div>
+<label>5. Editable div, plaintext-only</label><div class="b" contenteditable="plaintext-only" spellcheck="true" autocorrect="on"></div>
+<label>6. Notes editor settings, Dutch <small>(type: dat is gwoon, ik heb hem gezien)</small></label><div class="b" contenteditable="true" lang="nl" spellcheck="true" autocorrect="on" autocapitalize="off"></div>
+</body></html>
