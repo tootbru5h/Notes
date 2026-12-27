@@ -398,7 +398,7 @@
     notes.unshift(n); save(n); query = ''; $('#q').value = '';
     animate = false; renderFolders(); renderList(false); select(n.id);
     Ed.focusTitle(); /* straight away, inside the tap, so iOS shows the keyboard */
-    setTimeout(function () { Ed.focusTitle(); }, 60);
+    setTimeout(function () { if (document.activeElement !== ed) Ed.focusTitle(); }, 60);
     return n;
   }
   NA.ui = { newNote: newNote };

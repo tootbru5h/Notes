@@ -951,7 +951,8 @@
     if (cur && ed.contains(cur)) cur.classList.add('nact');
   });
   ed.addEventListener('keydown', function (e) {
-    if ((e.key === 'Backspace' || e.key === 'Delete') && (function () { var h0 = clean(ed.innerHTML), ok = delWholeRow(); if (ok) { pushU(h0); burst = false; } return ok; })()) { e.preventDefault(); queue(); return; }
+    /* only a selection can be a whole row: skip the work for a plain caret, so holding Backspace stays light */
+    if ((e.key === 'Backspace' || e.key === 'Delete') && !window.getSelection().isCollapsed && (function () { var raw = ed.innerHTML, ok = delWholeRow(); if (ok) { pushU(clean(raw)); burst = false; } return ok; })()) { e.preventDefault(); queue(); return; }
     var mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
     if (e.key === 'Tab' && !e.altKey && !mod && !curCell()) { var tl = indLis(); if (tl.length) { e.preventDefault(); indent(tl, e.shiftKey ? -1 : 1); return; } }
     if (mod && !e.shiftKey && !e.altKey && (k === 'b' || k === 'i' || k === 'u')) { e.preventDefault(); checkpoint(); document.execCommand(k === 'b' ? 'bold' : k === 'i' ? 'italic' : 'underline'); queue(); return; }
@@ -1287,7 +1288,8 @@
     queue: queue,
     checkpoint: checkpoint,
     focus: function (end) { ed.focus({ preventScroll: true }); if (end) { var le = ed.lastElementChild; putCaret(le || ed, 1e9); } },
-    focusTitle: function () { ed.focus({ preventScroll: true }); var f = ed.firstElementChild; if (f) putCaret(f, 1e9); },
+    /* a new note is empty, so focusing is enough; setting the selection from code as well can throw the iOS keyboard (autocorrect, key repeat) out of step */
+    focusTitle: function () { ed.focus({ preventScroll: true }); var sl = window.getSelection(); if (sl.rangeCount && ed.contains(sl.anchorNode)) return; var f = ed.firstElementChild; if (f) putCaret(f, 1e9); },
     undo: doUndo, redo: doRedo,
     canUndo: function () { return ustack.length > 0; }, canRedo: function () { return rstack.length > 0; },
     insertAtt: insertAtt,
