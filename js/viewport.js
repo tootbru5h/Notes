@@ -13,9 +13,6 @@
     var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = innerWidth <= 600 && (kb > 80 || vv.offsetTop > 8);
     if (up) {
       root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
-      /* if the app does not end up at the very top of what is visible (for example because iOS reports the offset a different way in a Home Screen app), nudge it by the difference so the top bar stays put */
-      var ap = document.getElementById('app'), er = ap ? ap.getBoundingClientRect().top - vv.offsetTop : 0;
-      if (ap && Math.abs(er) > 1 && Math.abs(er) < 600) root.style.setProperty('--vvt', Math.round(vv.offsetTop - er) + 'px');
       var sc = document.getElementById('edScroll'), a = document.activeElement;
       if (a && a.id === 'ed') { var s = getSelection(); if (s.rangeCount) { var rc = s.getRangeAt(0).getBoundingClientRect(), br = sc.getBoundingClientRect(); if (rc.height && rc.bottom > br.bottom - 24) sc.scrollTop += rc.bottom - br.bottom + 60; } }
     } else { root.classList.remove('vvp'); root.style.removeProperty('--vvt'); root.style.removeProperty('--vvh'); }
