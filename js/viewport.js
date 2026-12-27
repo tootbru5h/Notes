@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var vv = window.visualViewport, root = document.documentElement; if (!vv) return;
-  var raf = 0;
+  var raf = 0, IOS = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'));
   function apply() {
     raf = 0;
     /* where the visible area ends, in page coordinates, and whether a text field has the keyboard up */
@@ -12,7 +12,8 @@
     root.classList.toggle('kbo', innerWidth <= 600 && typing && vv.height < tall * 0.72);
     var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = innerWidth <= 600 && (kb > 80 || vv.offsetTop > 8);
     if (up) {
-      root.style.setProperty('--vvt', Math.round(vv.offsetTop) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
+      /* iOS already moves fixed elements along with the visible area, so adding the offset again pushes the app down by that much */
+      root.style.setProperty('--vvt', (IOS ? 0 : Math.round(vv.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
       var sc = document.getElementById('edScroll'), a = document.activeElement;
       if (a && a.id === 'ed') { var s = getSelection(); if (s.rangeCount) { var rc = s.getRangeAt(0).getBoundingClientRect(), br = sc.getBoundingClientRect(); if (rc.height && rc.bottom > br.bottom - 24) sc.scrollTop += rc.bottom - br.bottom + 60; } }
     } else { root.classList.remove('vvp'); root.style.removeProperty('--vvt'); root.style.removeProperty('--vvh'); }
