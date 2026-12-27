@@ -50,11 +50,16 @@
 /* Add ?dbg=1 to the address to see the numbers that place the bottom controls above the keyboard. */
 (function () {
   'use strict';
-  if (!/[?&]dbg=1/.test(location.search) || !window.visualViewport) return;
-  var vv = window.visualViewport, d = document.createElement('div');
-  d.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 4px);z-index:9999;font:11px/1.3 monospace;background:rgba(0,0,0,.72);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none';
+  if (!window.visualViewport) return;
+  var vv = window.visualViewport, d = document.createElement('div'), urlOn = /[?&]dbg=1/.test(location.search), sa = document.createElement('div');
+  sa.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;top:0;height:env(safe-area-inset-top)'; document.body.appendChild(sa);
+  d.style.cssText = 'position:fixed;left:6px;top:calc(env(safe-area-inset-top) + 64px);z-index:9999;font:11px/1.3 monospace;background:rgba(0,0,0,.72);color:#fff;padding:4px 6px;border-radius:6px;pointer-events:none';
   document.body.appendChild(d);
-  function u() { d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' top ' + Math.round(vv.offsetTop) + ' screen ' + screen.height + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp'); }
+  function u() {
+    var on = urlOn || !!(window.NA && NA.S && NA.S.dbg); d.style.display = on ? '' : 'none'; if (!on) return;
+    var R = function (id) { var e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top) : '-'; };
+    d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' vvTop ' + Math.round(vv.offsetTop) + ' scrollY ' + Math.round(scrollY) + ' safeTop ' + Math.round(sa.getBoundingClientRect().height) + ' app ' + R('app') + ' tb ' + R('tb') + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp') + ' vvtVar ' + getComputedStyle(document.documentElement).getPropertyValue('--vvt');
+  }
   vv.addEventListener('resize', u); vv.addEventListener('scroll', u); setInterval(u, 400); u();
 })();
 
