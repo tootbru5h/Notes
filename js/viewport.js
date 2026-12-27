@@ -3,6 +3,8 @@
 (function () {
   'use strict';
   var vv = window.visualViewport, root = document.documentElement; if (!vv) return;
+  var saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:1px;height:env(safe-area-inset-top)'; document.body.appendChild(saEl);
+  function saH() { return saEl.getBoundingClientRect().height || 0; }
   var raf = 0, IOS = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'));
   function apply() {
     raf = 0;
@@ -12,8 +14,8 @@
     root.classList.toggle('kbo', innerWidth <= 600 && typing && vv.height < tall * 0.72);
     var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = innerWidth <= 600 && (kb > 80 || vv.offsetTop > 8);
     if (up) {
-      /* iOS already moves fixed elements along with the visible area, so adding the offset again pushes the app down by that much */
-      root.style.setProperty('--vvt', (IOS ? 0 : Math.round(vv.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
+      /* on iOS the reported offset includes the status bar area (safe area), which the pinned app already sits below, so take it off again */
+      root.style.setProperty('--vvt', (IOS ? Math.max(0, Math.round(vv.offsetTop - saH())) : Math.round(vv.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
       var sc = document.getElementById('edScroll'), a = document.activeElement;
       if (a && a.id === 'ed') { var s = getSelection(); if (s.rangeCount) { var rc = s.getRangeAt(0).getBoundingClientRect(), br = sc.getBoundingClientRect(); if (rc.height && rc.bottom > br.bottom - 24) sc.scrollTop += rc.bottom - br.bottom + 60; } }
     } else { root.classList.remove('vvp'); root.style.removeProperty('--vvt'); root.style.removeProperty('--vvh'); }
