@@ -69,7 +69,7 @@
     '<button type="button" class="dt" data-t="clear" aria-label="Clear drawing" title="Clear drawing">' + icon('trash') + '</button>';
   document.body.appendChild(tray);
   var btn = $('#btnDraw'), on = false, last = null;
-  function place() { var p = $('#editPane'); if (!p) return; var r = p.getBoundingClientRect(); var hb = $('#histBar'), hw = hb && hb.offsetWidth ? hb.offsetWidth : 80; tray.style.left = Math.round(r.left + (innerWidth <= 600 ? 14 : 18)) + 'px'; if (hb && hb.offsetHeight) { var hr = hb.getBoundingClientRect(); tray.style.bottom = Math.round((document.documentElement.clientHeight - (hr.top + hr.height / 2) - tray.offsetHeight / 2) * 2) / 2 + 'px'; } tray.style.maxWidth = Math.max(200, r.width - 32 - hw - 10) + 'px'; }
+  function place() { var p = $('#editPane'); if (!p) return; var r = p.getBoundingClientRect(); var hb = $('#histBar'), hw = hb && hb.offsetWidth ? hb.offsetWidth : 80; tray.style.left = Math.round(r.left + (innerWidth <= 600 ? 14 : 18)) + 'px'; if (hb && hb.closest('#tb')) tray.style.bottom = 'calc(max(22px, env(safe-area-inset-bottom)) + var(--kb,0px) + ' + Math.round((44 - tray.offsetHeight) / 2) + 'px)'; else if (hb && hb.offsetHeight) { var hr = hb.getBoundingClientRect(); tray.style.bottom = Math.round((document.documentElement.clientHeight - (hr.top + hr.height / 2) - tray.offsetHeight / 2) * 2) / 2 + 'px'; } tray.style.maxWidth = Math.max(200, r.width - 32 - hw - 10) + 'px'; }
   window.addEventListener('resize', function () { if (on) place(); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (on) place(); });
   function setMode(v) {

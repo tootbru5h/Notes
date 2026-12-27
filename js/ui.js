@@ -412,12 +412,22 @@
     setDocDate(cur);
     refreshSoon();
   };
-  NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; $('#histBar').classList.toggle('has', !dis && !!(u || r)); };
+  /* phone: undo sits in the top row, left of the search button; redo slides out beside it for a few seconds after an undo or redo */
+  var hbEl = $('#histBar'), hbMq = window.matchMedia('(max-width:600px)'), hrT = 0;
+  function placeHist() {
+    var tbEl = $('#tb'), fn = $('#fnd');
+    if (hbMq.matches) { if (hbEl.parentNode !== tbEl) tbEl.insertBefore(hbEl, fn); }
+    else if (hbEl.parentNode === tbEl) { document.body.insertBefore(hbEl, $('#menu')); hbEl.classList.remove('hr'); }
+  }
+  if (hbMq.addEventListener) hbMq.addEventListener('change', placeHist); placeHist();
+  function revealRedo() { if (!hbMq.matches) return; hbEl.classList.add('hr'); clearTimeout(hrT); hrT = setTimeout(function () { hbEl.classList.remove('hr'); }, 3500); }
+  NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; hbEl.classList.toggle('has', !dis && !!(u || r)); if (!r || dis) { hbEl.classList.remove('hr'); clearTimeout(hrT); } };
   NA.onReorder = function (on) { $('#btnReorder').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#btnReorder').classList.toggle('on', on); };
   $('#tb').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   $('#histBar').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#tb [data-c], #histBar [data-c]'); if (!b || b.disabled) return; Ed.cmd(b.dataset.c);
+    if (b.dataset.c === 'undo' || b.dataset.c === 'redo') revealRedo();
   });
   $('#notes').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) select(r.dataset.id); });
   $('#notes').addEventListener('keydown', function (e) { var r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(r.dataset.id); } });
