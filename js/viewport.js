@@ -5,6 +5,9 @@
   var vv = window.visualViewport, root = document.documentElement; if (!vv) return;
   var saEl = document.createElement('div'); saEl.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;top:0;left:0;width:1px;height:env(safe-area-inset-top)'; document.body.appendChild(saEl);
   function saH() { return saEl.getBoundingClientRect().height || 0; }
+  /* Home Screen app: the page starts below the status bar, the safe-area value reads 0 there, yet the keyboard offset still counts the status bar. Its height is the screen height minus the page height at rest. */
+  var STANDALONE = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches), inset0 = STANDALONE ? Math.max(0, Math.min(80, Math.round(screen.height - innerHeight))) : 0;
+  function topInset() { return Math.max(saH(), inset0); }
   var raf = 0, IOS = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'));
   function apply() {
     raf = 0;
@@ -15,7 +18,7 @@
     var kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop), up = innerWidth <= 600 && (kb > 80 || vv.offsetTop > 8);
     if (up) {
       /* on iOS the reported offset includes the status bar area (safe area), which the pinned app already sits below, so take it off again */
-      root.style.setProperty('--vvt', (IOS ? Math.max(0, Math.round(vv.offsetTop - saH())) : Math.round(vv.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
+      root.style.setProperty('--vvt', (IOS ? Math.max(0, Math.round(vv.offsetTop - topInset())) : Math.round(vv.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(vv.height) + 'px'); root.classList.add('vvp');
       var sc = document.getElementById('edScroll'), a = document.activeElement;
       if (a && a.id === 'ed') { var s = getSelection(); if (s.rangeCount) { var rc = s.getRangeAt(0).getBoundingClientRect(), br = sc.getBoundingClientRect(); if (rc.height && rc.bottom > br.bottom - 24) sc.scrollTop += rc.bottom - br.bottom + 60; } }
     } else { root.classList.remove('vvp'); root.style.removeProperty('--vvt'); root.style.removeProperty('--vvh'); }
@@ -61,7 +64,7 @@
   function u() {
     var on = urlOn || !!(window.NA && NA.S && NA.S.dbg); d.style.display = on ? '' : 'none'; if (!on) return;
     var R = function (id) { var e = document.getElementById(id); return e ? Math.round(e.getBoundingClientRect().top) : '-'; };
-    d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' vvTop ' + Math.round(vv.offsetTop) + ' scrollY ' + Math.round(scrollY) + ' safeTop ' + Math.round(sa.getBoundingClientRect().height) + ' app ' + R('app') + ' tb ' + R('tb') + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp') + ' vvtVar ' + getComputedStyle(document.documentElement).getPropertyValue('--vvt');
+    d.textContent = 'inner ' + innerWidth + 'x' + innerHeight + ' vv ' + Math.round(vv.width) + 'x' + Math.round(vv.height) + ' vvTop ' + Math.round(vv.offsetTop) + ' scrollY ' + Math.round(scrollY) + ' safeTop ' + Math.round(sa.getBoundingClientRect().height) + ' inset0 ' + inset0 + ' scr ' + screen.width + 'x' + screen.height + ' app ' + R('app') + ' tb ' + R('tb') + ' kbo ' + document.documentElement.classList.contains('kbo') + ' vvp ' + document.documentElement.classList.contains('vvp') + ' vvtVar ' + getComputedStyle(document.documentElement).getPropertyValue('--vvt');
   }
   vv.addEventListener('resize', u); vv.addEventListener('scroll', u); setInterval(u, 400); u();
 })();
