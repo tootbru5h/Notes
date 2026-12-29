@@ -7,7 +7,8 @@
   function saH() { return saEl.getBoundingClientRect().height || 0; }
   /* Home Screen app: the page starts below the status bar, the safe-area value reads 0 there, yet the keyboard offset still counts the status bar. Its height is the screen height minus the page height at rest. */
   var STANDALONE = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches), inset0 = STANDALONE ? Math.max(0, Math.min(80, Math.round(screen.height - innerHeight))) : 0;
-  function topInset() { return Math.max(saH(), inset0); }
+  /* measured on an iPhone with the keyboard up: the status bar height alone pins the app about 11px too high, so give that back */
+  function topInset() { return Math.max(0, Math.max(saH(), inset0) - (inset0 ? 11 : 0)); }
   var raf = 0, IOS = !!(window.CSS && CSS.supports && CSS.supports('-webkit-touch-callout', 'none'));
   function apply() {
     raf = 0;
