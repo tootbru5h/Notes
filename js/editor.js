@@ -305,6 +305,14 @@
   }
   function doUndo() { if (!ustack.length) return; var h = ustack.pop(); rstack.push(clean(ed.innerHTML)); restoreHtml(h); }
   function doRedo() { if (!rstack.length) return; var h = rstack.pop(); ustack.push(clean(ed.innerHTML)); restoreHtml(h); }
+  /* a caret sitting directly in the editor (not inside a line) would type loose text outside any line, which then loses its styling: put it into the nearest line first */
+  ed.addEventListener('beforeinput', function (e) {
+    if (!/^insert/.test(e.inputType || '')) return;
+    var sl = window.getSelection(); if (!sl.rangeCount || !sl.isCollapsed || sl.anchorNode !== ed) return;
+    var kids = ed.children; if (!kids.length) return;
+    var t = kids[Math.min(sl.anchorOffset, kids.length - 1)]; if (!t) return;
+    putCaret(sl.anchorOffset >= kids.length ? kids[kids.length - 1] : t, sl.anchorOffset >= kids.length ? 1e9 : 0);
+  }, true);
   ed.addEventListener('beforeinput', function () {
     /* read the text now, but do the slow clean-up one tick later so the key press is not held up */
     if (!burst) { var raw = ed.innerHTML; setTimeout(function () { pushU(clean(raw)); }, 0); }
@@ -1289,7 +1297,7 @@
     checkpoint: checkpoint,
     focus: function (end) { ed.focus({ preventScroll: true }); if (end) { var le = ed.lastElementChild; putCaret(le || ed, 1e9); } },
     /* a new note is empty, so focusing is enough; setting the selection from code as well can throw the iOS keyboard (autocorrect, key repeat) out of step */
-    focusTitle: function () { ed.focus({ preventScroll: true }); var sl = window.getSelection(); if (sl.rangeCount && ed.contains(sl.anchorNode)) return; var f = ed.firstElementChild; if (f) putCaret(f, 1e9); },
+    focusTitle: function () { ed.focus({ preventScroll: true }); var sl = window.getSelection(); if (sl.rangeCount && sl.anchorNode !== ed && ed.contains(sl.anchorNode)) return; var f = ed.firstElementChild; if (f) putCaret(f, 1e9); },
     undo: doUndo, redo: doRedo,
     canUndo: function () { return ustack.length > 0; }, canRedo: function () { return rstack.length > 0; },
     insertAtt: insertAtt,
