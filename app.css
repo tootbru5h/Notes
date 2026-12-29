@@ -1929,3 +1929,11 @@ html.shortcaret .tcaret.on{display:block;animation:tcb 1.1s steps(1) infinite}
   html #tb>.histbar.has.hr #btnRedo{width:44px!important;min-width:44px!important;margin-left:0;opacity:1;pointer-events:auto}
   html #tb>.histbar .ib .ic{flex:none}
 }
+
+/* v194 glass lets more of the note show through: no blur across the whole header strip, and lighter blur and a thinner fill on the controls */
+html .ehead.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+:root{--gfill:linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.42) 100%)}
+:root[data-theme="dark"]{--gfill:linear-gradient(180deg,rgba(255,255,255,.06) 0%,rgba(255,255,255,.035) 100%)}
+html .glass:not(.ehead),html .ehead .ib,html .histbar,html .search,html #btnCompose,html #btnSide,html #btnListMenu,html #btnBackFolders,html #btnNewFolder,html #btnSettings,html #shClose,html #notes .swb,html .ehead .tbgrp{-webkit-backdrop-filter:blur(4px) saturate(170%) brightness(1.03)!important;backdrop-filter:blur(4px) saturate(170%) brightness(1.03)!important}
+html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.3) 0%,rgba(251,251,252,.42) 100%)!important;-webkit-backdrop-filter:blur(4px) saturate(170%)!important;backdrop-filter:blur(4px) saturate(170%)!important}
+html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){-webkit-backdrop-filter:blur(4px) saturate(160%)!important;backdrop-filter:blur(4px) saturate(160%)!important}
