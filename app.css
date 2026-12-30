@@ -1946,5 +1946,6 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   .app.full{grid-template-columns:0 0 minmax(0,1fr)}
   .app.full .side,.app.full .listpane{opacity:0;pointer-events:none;visibility:hidden;overflow:hidden;min-width:0}
   .app.full #btnBackList{display:inline-flex!important}
+  .app.full .doc{max-width:none}
   html:has(.app.full) #btnSide{display:none!important}
 }
