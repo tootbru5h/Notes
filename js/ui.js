@@ -362,7 +362,11 @@
   function syncSide() { var o = !app.classList.contains('noside'), b = $('#btnSide'); b.setAttribute('aria-label', o ? 'Hide sidebar' : 'Show sidebar'); b.title = o ? 'Hide sidebar' : 'Show sidebar'; }
   new MutationObserver(syncSide).observe(app, { attributes: true, attributeFilter: ['class'] }); syncSide();
   $('#btnBackFolders').addEventListener('click', function () { leave(); go('folders'); });
-  $('#btnBackList').addEventListener('click', function () { leave(); go('list'); select(null, true); });
+  /* computer: full view of one note. Double-click a note, or drag the notes list narrow until it is gone; the back button returns */
+  function fullView(on) { if (on && NA.mobile()) return; app.classList.toggle('full', !!on); if (NA.refreshGrips) setTimeout(NA.refreshGrips, 400); }
+  $('#btnBackList').addEventListener('click', function () { if (app.classList.contains('full')) { fullView(false); return; } leave(); go('list'); select(null, true); });
+  $('#notes').addEventListener('dblclick', function (e) { var r = e.target.closest('.row'); if (r && !NA.mobile()) { select(r.dataset.id); getSelection().removeAllRanges(); fullView(true); } });
+  window.addEventListener('resize', function () { if (NA.mobile() && app.classList.contains('full')) app.classList.remove('full'); });
   scrim.addEventListener('click', function () {
     if ($('#settings').classList.contains('on')) closeSettings();
   });
@@ -922,6 +926,7 @@
   var LIM = { side: [200, 420, 'sideW', '--sidew'], list: [260, 560, 'listW', '--listw'] }, EDMIN = 320;
   function curW(k) { return k === 'side' ? (app.classList.contains('noside') ? 0 : $('#side').getBoundingClientRect().width) : $('#listPane').getBoundingClientRect().width; }
   function setW(k, w) {
+    if (k === 'list' && w < 150) { fullView(true); return; }
     var L = LIM[k], other = k === 'side' ? $('#listPane').getBoundingClientRect().width : (app.classList.contains('noside') ? 0 : $('#side').getBoundingClientRect().width);
     w = Math.round(Math.max(L[0], Math.min(L[1], innerWidth - other - EDMIN, w)));
     NA.S[L[2]] = w; app.style.setProperty(L[3], w + 'px'); NA.saveSettings(); if (NA.refreshGrips) NA.refreshGrips();
@@ -930,7 +935,7 @@
   [['rzSide', 'side', 260], ['rzList', 'list', 320]].forEach(function (d) {
     var el = $('#' + d[0]), st = null;
     el.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); st = { x: e.clientX, w: curW(d[1]) }; el.setPointerCapture(e.pointerId); el.classList.add('on'); app.classList.add('rs'); });
-    el.addEventListener('pointermove', function (e) { if (st) setW(d[1], st.w + e.clientX - st.x); });
+    el.addEventListener('pointermove', function (e) { if (st) { setW(d[1], st.w + e.clientX - st.x); if (app.classList.contains('full')) end(); } });
     function end() { st = null; el.classList.remove('on'); app.classList.remove('rs'); }
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.addEventListener('dblclick', function () { setW(d[1], d[2]); });

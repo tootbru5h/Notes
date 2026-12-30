@@ -1940,3 +1940,11 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 
 /* v196 long lists: rows far off screen are not laid out, which keeps opening a note and typing smooth */
 #notes:not(.gal) .row{content-visibility:auto;contain-intrinsic-size:auto 63px}
+
+/* v206 computer: full view of one note (double-click a note, or drag the list narrow) */
+@media(min-width:601px){
+  .app.full{grid-template-columns:0 0 minmax(0,1fr)}
+  .app.full .side,.app.full .listpane{opacity:0;pointer-events:none;visibility:hidden;overflow:hidden;min-width:0}
+  .app.full #btnBackList{display:inline-flex!important}
+  html:has(.app.full) #btnSide{display:none!important}
+}
