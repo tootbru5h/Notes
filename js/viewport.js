@@ -39,7 +39,11 @@
   if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
   Array.prototype.forEach.call(document.querySelectorAll('meta[name="theme-color"][media]'), function (m) { m.remove(); });
   function bg(el) { while (el) { var c = getComputedStyle(el).backgroundColor; if (c && c !== 'transparent' && !/rgba\(.*,\s*0\)$/.test(c)) return c; el = el.parentElement; } return getComputedStyle(document.body).backgroundColor; }
-  function sync() {
+  var lastKey = '';
+  function sync(force) {
+    /* the keyboard moves the visible area many times a second; only redo the colour lookup when something that can change it changed */
+    var key = [app.dataset.view, innerWidth <= 600, (document.getElementById('settings') || {}).className, root.getAttribute('data-theme'), (root.getAttribute('style') || '').replace(/--(vvb|vvt|vvh|sbc)\s*:[^;]*;?/g, '').replace(/background-color\s*:[^;]*;?/g, ''), root.className.replace(/\b(kbo|vvp)\b/g, '')].join('|');
+    if (force !== true && key === lastKey) return; lastKey = key;
     var el = null, v = app.dataset.view;
     var st = document.getElementById('settings');
     el = innerWidth <= 600 && st && st.classList.contains('on') ? st : innerWidth <= 600 ? (v === 'note' ? app.querySelector('.editpane') : v === 'list' ? app.querySelector('.listpane') : app.querySelector('.side')) : app.querySelector('.editpane');
@@ -49,8 +53,8 @@
   new MutationObserver(sync).observe(app, { attributes: true, attributeFilter: ['data-view'] });
   var stEl = document.getElementById('settings'); if (stEl) new MutationObserver(sync).observe(stEl, { attributes: true, attributeFilter: ['class'] });
   new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
-  window.addEventListener('resize', sync); window.addEventListener('na-settings', sync);
-  setTimeout(sync, 60); setTimeout(sync, 600);
+  window.addEventListener('resize', function () { sync(); }); window.addEventListener('na-settings', function () { sync(true); });
+  setTimeout(function () { sync(true); }, 60); setTimeout(function () { sync(true); }, 600);
 })();
 
 

@@ -1937,3 +1937,6 @@ html .ehead.glass,html .lfoot.glass{-webkit-backdrop-filter:none!important;backd
 html .glass:not(.ehead):not(.lfoot),html .ehead .ib,html .histbar,html .search,html #btnCompose,html #btnSide,html #btnListMenu,html #btnBackFolders,html #btnNewFolder,html #btnSettings,html #shClose,html #notes .swb,html .ehead .tbgrp{-webkit-backdrop-filter:blur(4px) saturate(170%) brightness(1.03)!important;backdrop-filter:blur(4px) saturate(170%) brightness(1.03)!important}
 html.lg-plain:not([data-theme="dark"]) :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){--gfill:linear-gradient(180deg,rgba(246,246,249,.3) 0%,rgba(251,251,252,.42) 100%)!important;-webkit-backdrop-filter:blur(4px) saturate(170%)!important;backdrop-filter:blur(4px) saturate(170%)!important}
 html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){-webkit-backdrop-filter:blur(4px) saturate(160%)!important;backdrop-filter:blur(4px) saturate(160%)!important}
+
+/* v196 long lists: rows far off screen are not laid out, which keeps opening a note and typing smooth */
+#notes:not(.gal) .row{content-visibility:auto;contain-intrinsic-size:auto 63px}

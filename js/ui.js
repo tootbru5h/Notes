@@ -34,11 +34,14 @@
     if (d.getFullYear() === new Date(now).getFullYear()) return { k: 100 - d.getMonth(), l: MONTHS[d.getMonth()] };
     return { k: 1000 - d.getFullYear() + 3000 * 0, l: String(d.getFullYear()) };
   }
+  var SDF = { t: new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit' }), w: new Intl.DateTimeFormat(undefined, { weekday: 'long' }), a: new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }), b: new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: '2-digit' }) }, sdCache = {}, sdDay = 0;
   function shortDate(ts) {
-    var d = new Date(ts), sod = startOfDay(Date.now());
-    if (ts >= sod) return d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
-    if (ts >= sod - 6 * DAY) return d.toLocaleDateString(undefined, { weekday: 'long' });
-    return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : '2-digit' });
+    var now = Date.now(), sod = startOfDay(now);
+    if (sdDay !== sod) { sdDay = sod; sdCache = {}; }
+    if (ts >= sod) return SDF.t.format(ts);
+    var day = startOfDay(ts), c = sdCache[day]; if (c) return c;
+    c = ts >= sod - 6 * DAY ? SDF.w.format(ts) : (new Date(ts).getFullYear() === new Date(now).getFullYear() ? SDF.a : SDF.b).format(ts);
+    return (sdCache[day] = c);
   }
   function longDate(ts) { var d = new Date(ts); return d.toLocaleString(undefined, { day: 'numeric', month: 'short', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric', hour: '2-digit', minute: '2-digit' }); }
 
@@ -347,7 +350,8 @@
   var refreshSoon = NA.debounce(refreshAll, 200);
 
   /* ---------- navigation ---------- */
-  function go(v) { app.dataset.view = v; }
+  var listDirty = false;
+  function go(v) { app.dataset.view = v; if (v !== 'note' && listDirty) { listDirty = false; refreshSoon(); } }
   function setSide(open) {
     if (innerWidth > 1000) { NA.S.sideOpen = open; NA.saveSettings(); }
     if (innerWidth > 600) app.classList.toggle('noside', !open);
@@ -396,7 +400,7 @@
     if (NA.S.folder === 'trash') NA.S.folder = 'all';
     var n = { id: NA.uid('n'), folder: defaultFolder(), html: '<div><br></div>', title: '', snip: '', text: '', atts: [], created: Date.now(), updated: Date.now(), pinned: false, del: null };
     notes.unshift(n); save(n); query = ''; $('#q').value = '';
-    animate = false; renderFolders(); renderList(false); select(n.id);
+    animate = false; renderFolders(); if (NA.mobile()) listDirty = true; else renderList(false); select(n.id);
     Ed.focusTitle(); /* straight away, inside the tap, so iOS shows the keyboard */
     setTimeout(function () { if (document.activeElement !== ed) Ed.focusTitle(); }, 60);
     return n;
@@ -410,7 +414,8 @@
     var h = Ed.html(); if (h === cur.html) return;
     cur.html = h; cur.updated = Date.now(); refresh(cur); save(cur);
     setDocDate(cur);
-    refreshSoon();
+    /* on a phone the list is not on screen while a note is open: redo it when going back instead of after every save */
+    if (innerWidth <= 600 && app.dataset.view === 'note') listDirty = true; else refreshSoon();
   };
   /* phone: undo sits in the top row, left of the search button; redo slides out beside it for a few seconds after an undo or redo */
   var hbEl = $('#histBar'), hbMq = window.matchMedia('(max-width:600px)'), hrT = 0;
@@ -430,6 +435,19 @@
     if (b.dataset.c === 'undo' || b.dataset.c === 'redo') revealRedo();
   });
   $('#notes').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) select(r.dataset.id); });
+  /* Up and Down in the list: move to the previous or next note and show it, like Apple Notes */
+  document.addEventListener('keydown', function (e) {
+    if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || NA.mobile()) return;
+    var t = document.activeElement, tn = t && t.tagName;
+    if (t && (t.isContentEditable || tn === 'INPUT' || tn === 'TEXTAREA' || tn === 'SELECT')) return;
+    var m = $('#menu'), open = false; try { open = m.matches(':popover-open'); } catch (x) { open = m.classList.contains('on'); }
+    if (open || !$('#dlg').hidden || !$('#preview').hidden || $('#settings').classList.contains('on') || !$('#settings').hidden) return;
+    var rows = $$('#notes .row').filter(function (r) { return r.offsetParent !== null; }); if (!rows.length) return;
+    var i = -1; rows.forEach(function (r, k) { if (r.classList.contains('sel')) i = k; });
+    var j = e.key === 'ArrowDown' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
+    e.preventDefault(); if (j === i) return;
+    select(rows[j].dataset.id, true); rows[j].scrollIntoView({ block: 'nearest' });
+  });
   $('#notes').addEventListener('keydown', function (e) { var r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(r.dataset.id); } });
   $('#notes').addEventListener('contextmenu', function (e) { var r = e.target.closest('.row'); if (!r) return; e.preventDefault(); noteMenu(byId(r.dataset.id), { x: e.clientX, y: e.clientY }); });
   (function () { /* long press on touch opens the same menu */
