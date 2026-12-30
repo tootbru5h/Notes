@@ -408,10 +408,42 @@
   NA.ui = { newNote: newNote };
   $('#btnCompose').addEventListener('click', newNote);
 
+  /* ---------- version history: kept on this device, survives reloads ---------- */
+  function plainLen(h) { return (h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').trim().length; }
+  var snapAt = {};
+  function snapVersion(id, prev, next) {
+    if (!prev || plainLen(prev) < 5) return;
+    var now = Date.now(), shrink = plainLen(prev) > 60 && plainLen(next) < plainLen(prev) * 0.8;
+    if (!shrink && now - (snapAt[id] || 0) < 5 * 60 * 1000) return;
+    snapAt[id] = now;
+    NA.get('kv', 'hist:' + id).then(function (a) {
+      a = a || [];
+      if (a.length && a[a.length - 1].h === prev) return;
+      a.push({ t: now, h: prev });
+      while (a.length > 40) a.splice(1, 1);
+      return NA.set('kv', 'hist:' + id, a);
+    });
+  }
+  function versionMenu(n, anchor) {
+    NA.get('kv', 'hist:' + n.id).then(function (a) {
+      a = (a || []).slice().reverse();
+      if (!a.length) { NA.toast('No earlier versions yet'); return; }
+      var items = [{ head: 'Earlier versions' }];
+      a.slice(0, 20).forEach(function (v) {
+        var l = lines(v.h), t = (l[0] || 'Untitled').slice(0, 22);
+        items.push({ label: longDate(v.t) + ' \u00b7 ' + plainLen(v.h) + ' chars \u00b7 ' + t, icon: 'restore', fn: function () {
+          Ed.flush(); var now = n.html; snapVersion(n.id, now, ''); snapAt[n.id] = 0;
+          n.html = v.h; n.updated = Date.now(); refresh(n); save(n); if (cur === n) select(n.id, true); refreshAll(); NA.toast('Restored');
+        } });
+      });
+      openMenu(anchor, listMenu(items));
+    });
+  }
   /* ---------- editor events ---------- */
   NA.onEdit = function () {
     if (!cur || cur.del) return;
     var h = Ed.html(); if (h === cur.html) return;
+    snapVersion(cur.id, cur.html, h);
     cur.html = h; cur.updated = Date.now(); refresh(cur); save(cur);
     setDocDate(cur);
     /* on a phone the list is not on screen while a note is open: redo it when going back instead of after every save */
@@ -652,6 +684,7 @@
       { label: 'Move to Folder', icon: 'move', fn: function () { setTimeout(function () { moveMenu(n, anchor.getBoundingClientRect ? anchor : { x: anchor.x, y: anchor.y }); }, 30); } },
       { label: 'Duplicate', icon: 'copy', fn: function () { duplicate(n); } },
       { label: 'Remove from Folder', icon: 'folder', fn: function () { if (!n.folder) { NA.toast('Not in a folder'); return; } n.folder = null; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Removed from folder'); if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); } } },
+      { label: 'Earlier Versions', icon: 'restore', fn: function () { setTimeout(function () { versionMenu(n, anchor.getBoundingClientRect ? anchor : { x: anchor.x, y: anchor.y }); }, 280); } },
       { label: 'Copy as Text', icon: 'copy', fn: function () { var t = lines(n.html).join('\n'); try { navigator.clipboard.writeText(t).then(function () { NA.toast('Copied'); }, function () { NA.toast('Copy was blocked here'); }); } catch (e) { NA.toast('Copy was blocked here'); } } },
       { sep: 1 },
       { label: 'Delete', icon: 'trash', danger: true, fn: function () { trashNote(n); } }

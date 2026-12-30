@@ -1264,17 +1264,59 @@
       var t = cd.getData('text/plain') || '', s = window.getSelection();
       e.preventDefault(); e.stopImmediatePropagation();
       if (s.rangeCount && !s.isCollapsed && s.toString().trim() && isUrl(t)) { applyLink(normUrl(t)); return; }
-      checkpoint(); document.execCommand('insertText', false, t);
+      var rich = richPaste(cd, t);
+      checkpoint();
+      if (rich) { document.execCommand('insertHTML', false, rich); normalize(); queue(); } else document.execCommand('insertText', false, t);
     }, true);
+    /* keep the styling of pasted text: bold, italic, underline, strike, links, bullet / dash / numbered / checklist lists, headings */
+    function richPaste(cd, plain) {
+      var own = cd.getData('application/x-notes'), h = cd.getData('text/html');
+      if (own) return clean(own);
+      if (h) {
+        var t = document.createElement('template'); t.innerHTML = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(meta|link|style|title)[\s\S]*?(\/>|<\/\1>)/gi, '');
+        var root = document.createElement('div'); root.appendChild(t.content); var b = root.querySelector('body'); if (b) root = b;
+        Array.prototype.forEach.call(root.querySelectorAll('p'), function (x) { var d = document.createElement('div'); while (x.firstChild) d.appendChild(x.firstChild); x.replaceWith(d); });
+        Array.prototype.forEach.call(root.querySelectorAll('h1,h2,h3,h4,h5,h6'), function (x) { var d = document.createElement('div'), bb = document.createElement('b'); while (x.firstChild) bb.appendChild(x.firstChild); d.appendChild(bb); x.replaceWith(d); });
+        Array.prototype.forEach.call(root.querySelectorAll('ul'), function (x) { var c = x.className || ''; x.className = /dash/i.test(c) ? 'dash' : /check|todo|task/i.test(c) || x.querySelector('input[type=checkbox]') ? 'ck' : ''; });
+        Array.prototype.forEach.call(root.querySelectorAll('ol'), function (x) { x.className = 'num'; var u = document.createElement('ul'); u.className = 'num'; while (x.firstChild) u.appendChild(x.firstChild); x.replaceWith(u); });
+        Array.prototype.forEach.call(root.querySelectorAll('input[type=checkbox]'), function (x) { var li = x.closest('li'); if (li && x.checked) li.setAttribute('data-done', '1'); x.remove(); });
+        Array.prototype.forEach.call(root.querySelectorAll('[style]'), function (x) {
+          var st = (x.getAttribute('style') || '').toLowerCase(), fw = st.match(/font-weight:\s*(\w+)/), inner = x.innerHTML, w = x;
+          function wrap(tag) { var e = document.createElement(tag); while (w.firstChild) e.appendChild(w.firstChild); w.appendChild(e); }
+          if (x.tagName === 'SPAN' || x.tagName === 'FONT') {
+            if (/underline/.test(st)) wrap('u'); if (/line-through/.test(st)) wrap('s'); if (/italic/.test(st)) wrap('i');
+            if (fw && (fw[1] === 'bold' || +fw[1] >= 600)) wrap('b');
+          }
+        });
+        var out = clean(root.innerHTML);
+        var probe = document.createElement('div'); probe.innerHTML = out;
+        if (probe.querySelector('b,strong,i,em,u,s,strike,ul,a,table,div + div,p + p')) return out;
+      }
+      /* plain text lines that start with a list marker */
+      var ls = (plain || '').replace(/\r/g, '').split('\n');
+      if (ls.length > 1 && ls.filter(function (l) { return /^\s*([\u2022\u25aa\u25cf*\-\u2013\u2014]|\u2610|\u2611|\d+[.)])\s+/.test(l); }).length >= 2) {
+        var esc3 = function (x) { return x.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }, res = '', cur2 = null, kind = '';
+        ls.forEach(function (l) {
+          var m = l.match(/^\s*(?:([\u2022\u25aa\u25cf*])|([\-\u2013\u2014])|(\u2610|\u2611)|(\d+[.)]))\s+(.*)$/), k = m ? (m[1] ? '' : m[2] ? 'dash' : m[3] ? 'ck' : 'num') : null;
+          if (m) { if (kind !== k || !cur2) { if (cur2) res += '</ul>'; res += '<ul' + (k ? ' class="' + k + '"' : '') + '>'; cur2 = 1; kind = k; } res += '<li' + (m[3] === '\u2611' ? ' data-done="1"' : '') + '>' + (esc3(m[5]) || '<br>') + '</li>'; }
+          else { if (cur2) { res += '</ul>'; cur2 = null; kind = ''; } res += '<div>' + (esc3(l) || '<br>') + '</div>'; }
+        });
+        if (cur2) res += '</ul>';
+        return clean(res);
+      }
+      return '';
+    }
     /* copy: hand other apps clean HTML (no inherited colours, fonts or sizes), so it pastes neatly into Gmail and the like */
     function cleanCopy(e) {
       var sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)) return;
       var box = document.createElement('div'); box.appendChild(sel.getRangeAt(0).cloneContents());
+      var rawHtml = box.innerHTML;
       Array.prototype.forEach.call(box.querySelectorAll('ul.ck > li'), function (li) { li.insertBefore(document.createTextNode(li.getAttribute('data-done') === '1' ? '\u2611 ' : '\u2610 '), li.firstChild); });
       Array.prototype.forEach.call(box.querySelectorAll('*'), function (el) {
         Array.prototype.slice.call(el.attributes).forEach(function (a) { if (!(el.tagName === 'A' && a.name === 'href') && !(el.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt'))) el.removeAttribute(a.name); });
       });
       var t = sel.toString();
+      try { e.clipboardData.setData('application/x-notes', rawHtml); } catch (er) { }
       e.clipboardData.setData('text/html', box.innerHTML); e.clipboardData.setData('text/plain', t); e.preventDefault();
       if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
     }
