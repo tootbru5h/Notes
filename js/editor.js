@@ -419,6 +419,23 @@
       }
     }
     if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode)) {
+      /* a selection over list items keeps its list style (dash, bullet, number, checklist) inside the collapsible */
+      var rg = s.getRangeAt(0), sel = Array.prototype.filter.call(ed.querySelectorAll('li'), function (li) { return rg.intersectsNode(li); });
+      if (sel.length && !sel[0].closest('table.nt')) {
+        var ul0 = sel[0].parentNode; sel = sel.filter(function (li) { return li.parentNode === ul0; });
+        var last = sel[sel.length - 1], tailLis = []; for (var q = last.nextElementSibling; q; q = q.nextElementSibling) tailLis.push(q);
+        var cl2 = document.createElement('div'); cl2.className = 'cl'; cl2.setAttribute('data-open', '1');
+        var h2 = document.createElement('div'); h2.className = 'clh'; h2.innerHTML = sel[0].innerHTML.trim() ? sel[0].innerHTML : '<br>';
+        var b2 = document.createElement('div'); b2.className = 'clb';
+        if (sel.length > 1) { var ub = mkUl(ul0.className); sel.slice(1).forEach(function (li) { ub.appendChild(li); }); b2.appendChild(ub); } else b2.innerHTML = '<div><br></div>';
+        cl2.appendChild(h2); cl2.appendChild(b2);
+        ul0.parentNode.insertBefore(cl2, ul0.nextSibling);
+        if (tailLis.length) { var ut = mkUl(ul0.className); tailLis.forEach(function (li) { ut.appendChild(li); }); cl2.parentNode.insertBefore(ut, cl2.nextSibling); }
+        sel[0].remove(); if (!ul0.children.length) ul0.remove();
+        if (!cl2.nextElementSibling || cl2.nextElementSibling.classList.contains('cl')) { var tl2 = document.createElement('div'); tl2.innerHTML = '<br>'; ed.insertBefore(tl2, cl2.nextSibling); }
+        var tgt = b2.querySelector('li:last-child') || h2; putCaret(tgt, 1e9);
+        $('#edScroll').scrollTop = st; keepVisible(cl2); return;
+      }
       var lines = s.toString().split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
       title = lines.shift() || ''; body = lines;
       s.getRangeAt(0).deleteContents();
