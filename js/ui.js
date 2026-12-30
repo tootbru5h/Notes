@@ -461,6 +461,16 @@
   NA.onHistory = function (u, r) { var dis = !cur || !!cur.del; $('#btnUndo').disabled = dis || !u; $('#btnRedo').disabled = dis || !r; hbEl.classList.toggle('has', !dis && !!(u || r)); if (!r || dis) { hbEl.classList.remove('hr'); clearTimeout(hrT); } };
   NA.onReorder = function (on) { $('#btnReorder').setAttribute('aria-pressed', on ? 'true' : 'false'); $('#btnReorder').classList.toggle('on', on); };
   $('#tb').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
+  /* long-press (or right-click) the undo button: list of earlier versions of this note */
+  (function () {
+    var ub = $('#btnUndo'), t = 0, fired = 0;
+    function open() { if (!cur || cur.del) return; fired = Date.now(); Ed.flush(); versionMenu(cur, ub); }
+    ub.addEventListener('pointerdown', function (e) { if (e.button) return; clearTimeout(t); t = setTimeout(open, 450); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (n) { ub.addEventListener(n, function () { clearTimeout(t); }); });
+    ub.addEventListener('contextmenu', function (e) { e.preventDefault(); clearTimeout(t); if (Date.now() - fired > 700) open(); });
+    ub.addEventListener('click', function (e) { if (Date.now() - fired < 700) { e.preventDefault(); e.stopPropagation(); } }, true);
+    ub.style.webkitTouchCallout = 'none'; ub.style.webkitUserSelect = 'none'; ub.style.userSelect = 'none';
+  })();
   $('#histBar').addEventListener('mousedown', function (e) { if (e.target.closest('button')) e.preventDefault(); });
   document.addEventListener('click', function (e) {
     var b = e.target.closest('#tb [data-c], #histBar [data-c]'); if (!b || b.disabled) return; Ed.cmd(b.dataset.c);
