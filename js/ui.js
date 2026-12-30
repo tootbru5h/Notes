@@ -434,7 +434,13 @@
     var b = e.target.closest('#tb [data-c], #histBar [data-c]'); if (!b || b.disabled) return; Ed.cmd(b.dataset.c);
     if (b.dataset.c === 'undo' || b.dataset.c === 'redo') revealRedo();
   });
-  $('#notes').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) select(r.dataset.id); });
+  $('#notes').addEventListener('click', function (e) { var r = e.target.closest('.row'); if (r) { if (!NA.mobile() && document.activeElement === ed) ed.blur(); select(r.dataset.id); } });
+  /* Esc in the note on a computer: leave the note so Up and Down move through the list again */
+  ed.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || e.defaultPrevented || NA.mobile()) return;
+    var f = $('#fnd'); if (f && f.classList.contains('open')) return;
+    ed.blur(); var sl = window.getSelection(); if (sl.rangeCount && ed.contains(sl.anchorNode)) sl.removeAllRanges();
+  });
   /* Up and Down in the list: move to the previous or next note and show it, like Apple Notes */
   document.addEventListener('keydown', function (e) {
     if ((e.key !== 'ArrowUp' && e.key !== 'ArrowDown') || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || NA.mobile()) return;
@@ -446,6 +452,7 @@
     var i = -1; rows.forEach(function (r, k) { if (r.classList.contains('sel')) i = k; });
     var j = e.key === 'ArrowDown' ? Math.min(rows.length - 1, i + 1) : Math.max(0, i < 0 ? 0 : i - 1);
     e.preventDefault(); if (j === i) return;
+    if (document.activeElement === ed) ed.blur();
     select(rows[j].dataset.id, true); rows[j].scrollIntoView({ block: 'nearest' });
   });
   $('#notes').addEventListener('keydown', function (e) { var r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(r.dataset.id); } });
