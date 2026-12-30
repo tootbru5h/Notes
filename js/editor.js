@@ -419,22 +419,35 @@
       }
     }
     if (s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode)) {
-      /* a selection over list items keeps its list style (dash, bullet, number, checklist) inside the collapsible */
-      var rg = s.getRangeAt(0), sel = Array.prototype.filter.call(ed.querySelectorAll('li'), function (li) { return rg.intersectsNode(li); });
-      if (sel.length && !sel[0].closest('table.nt')) {
-        var ul0 = sel[0].parentNode; sel = sel.filter(function (li) { return li.parentNode === ul0; });
-        var last = sel[sel.length - 1], tailLis = []; for (var q = last.nextElementSibling; q; q = q.nextElementSibling) tailLis.push(q);
-        var cl2 = document.createElement('div'); cl2.className = 'cl'; cl2.setAttribute('data-open', '1');
-        var h2 = document.createElement('div'); h2.className = 'clh'; h2.innerHTML = sel[0].innerHTML.trim() ? sel[0].innerHTML : '<br>';
-        var b2 = document.createElement('div'); b2.className = 'clb';
-        if (sel.length > 1) { var ub = mkUl(ul0.className); sel.slice(1).forEach(function (li) { ub.appendChild(li); }); b2.appendChild(ub); } else b2.innerHTML = '<div><br></div>';
-        cl2.appendChild(h2); cl2.appendChild(b2);
-        ul0.parentNode.insertBefore(cl2, ul0.nextSibling);
-        if (tailLis.length) { var ut = mkUl(ul0.className); tailLis.forEach(function (li) { ut.appendChild(li); }); cl2.parentNode.insertBefore(ut, cl2.nextSibling); }
-        sel[0].remove(); if (!ul0.children.length) ul0.remove();
-        if (!cl2.nextElementSibling || cl2.nextElementSibling.classList.contains('cl')) { var tl2 = document.createElement('div'); tl2.innerHTML = '<br>'; ed.insertBefore(tl2, cl2.nextSibling); }
-        var tgt = b2.querySelector('li:last-child') || h2; putCaret(tgt, 1e9);
-        $('#edScroll').scrollTop = st; keepVisible(cl2); return;
+      /* a selection over lines and list items: the first selected line is the title, and the list items keep their list style (dash, bullet, number, checklist) inside the collapsible */
+      var rg = s.getRangeAt(0), blocks = Array.prototype.filter.call(ed.children, function (b) { return rg.intersectsNode(b); });
+      while (blocks.length && blocks[0].tagName === 'DIV' && !blocks[0].textContent.trim() && !blocks[0].querySelector('li')) blocks.shift();
+      var plain = blocks.length && blocks.every(function (b) { return b.tagName === 'UL' || (b.tagName === 'DIV' && !b.classList.contains('cl') && !b.classList.contains('att') && !b.classList.contains('rule')); });
+      if (plain) {
+        var liSel = function (ul) { return Array.prototype.filter.call(ul.children, function (li) { return rg.intersectsNode(li); }); };
+        var fb = blocks[0], lb = blocks[blocks.length - 1], fSel = fb.tagName === 'UL' ? liSel(fb) : null;
+        if (!(fSel && !fSel.length)) {
+          var cl2 = document.createElement('div'); cl2.className = 'cl'; cl2.setAttribute('data-open', '1');
+          var h2 = document.createElement('div'); h2.className = 'clh'; var b2 = document.createElement('div'); b2.className = 'clb';
+          cl2.appendChild(h2); cl2.appendChild(b2);
+          var before = fSel && fSel[0].previousElementSibling;
+          ed.insertBefore(cl2, before ? fb.nextSibling : fb);
+          var tailUl = null, empty = [];
+          blocks.forEach(function (b) {
+            if (b.tagName === 'DIV') { if (b === fb) { h2.innerHTML = b.innerHTML.trim() ? b.innerHTML : '<br>'; b.remove(); } else b2.appendChild(b); return; }
+            var sel = liSel(b); if (!sel.length) return;
+            if (b === lb) { var tl = []; for (var q = sel[sel.length - 1].nextElementSibling; q; q = q.nextElementSibling) tl.push(q); if (tl.length) { tailUl = mkUl(b.className); tl.forEach(function (li) { tailUl.appendChild(li); }); } }
+            if (b === fb) { h2.innerHTML = sel[0].innerHTML.trim() ? sel[0].innerHTML : '<br>'; sel[0].remove(); sel = sel.slice(1); }
+            if (sel.length) { var ub = mkUl(b.className); sel.forEach(function (li) { ub.appendChild(li); }); b2.appendChild(ub); }
+            empty.push(b);
+          });
+          empty.forEach(function (u) { if (!u.children.length) u.remove(); });
+          if (tailUl) cl2.parentNode.insertBefore(tailUl, cl2.nextSibling);
+          if (!b2.children.length) b2.innerHTML = '<div><br></div>';
+          if (!cl2.nextElementSibling || cl2.nextElementSibling.classList.contains('cl')) { var tl2 = document.createElement('div'); tl2.innerHTML = '<br>'; ed.insertBefore(tl2, cl2.nextSibling); }
+          var tgt = b2.querySelector('li:last-child') || b2.lastElementChild || h2; putCaret(tgt, 1e9);
+          $('#edScroll').scrollTop = st; keepVisible(cl2); return;
+        }
       }
       var lines = s.toString().split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean);
       title = lines.shift() || ''; body = lines;
