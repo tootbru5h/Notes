@@ -1322,6 +1322,8 @@
       });
       var t = sel.toString();
       ownClip = { t: t.replace(/\s+/g, ' ').trim(), h: rawHtml, at: Date.now() };
+      /* touch screens: let the system do the copy itself (a script-made clipboard only showed "Item" on iOS) */
+      if (navigator.maxTouchPoints > 0) { if (e.type === 'cut') checkpoint(); return; }
       e.clipboardData.setData('text/html', box.innerHTML); e.clipboardData.setData('text/plain', t); e.preventDefault();
       if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
     }
