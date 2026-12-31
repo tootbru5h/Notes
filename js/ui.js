@@ -836,7 +836,7 @@
         none.hidden = !t || shown > 0; body.scrollTop = 0;
       }
       if (q) q.addEventListener('input', filter);
-      function fill(r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+      function fill(r) { var f = (r.value - r.min) / (r.max - r.min); r.style.setProperty('--p', (f * 100) + '%'); r.style.setProperty('--pn', f); }
       $$('input[type=range]', sheet).forEach(function (r) { fill(r); r.addEventListener('input', function () { fill(r); }); });
     })();
     if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(function (e) { var el = $('#stor'); if (el && e.usage != null) el.textContent = 'Using ' + (e.usage / 1048576).toFixed(1) + ' MB' + (e.quota ? ' of about ' + (e.quota / 1073741824).toFixed(1) + ' GB available' : '') + '. Notes and files stay in this browser.'; });
