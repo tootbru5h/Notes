@@ -1,7 +1,7 @@
 :root{
   --ease:cubic-bezier(.32,.72,0,1);--dur:450ms;
   --note-font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;--ui-font:var(--note-font);
-  --note-size:17px;--note-lh:1.5;--ui-scale:1;--kb:0px;
+  --note-size:17px;--note-lh:1.5;--note-ls:0px;--ui-scale:1;--kb:0px;
   --bg:#f6f5f1;--bg2:#ffffff;--side:#efede7;--ink:#1c1c1e;--ink2:#6b6b70;--ink3:#a1a1a6;--line:rgba(0,0,0,.08);
   --accent:#e0a100;--accent-ink:#8a6200;--sel:rgba(224,161,0,.16);--row:rgba(0,0,0,.05);--rowsel:rgba(0,0,0,.1);--rowsel-ink:#1c1c1e;
   --danger:#e5484d;--shadow:0 8px 28px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);
@@ -114,7 +114,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 @keyframes din{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .docdate{text-align:center;color:var(--ink2);font-size:.82em;margin:8px 0 14px}
 .noedit{height:60%;display:grid;place-content:center;justify-items:center;gap:6px;color:var(--ink3)}
-#ed{font-family:var(--note-font);font-size:var(--note-size);line-height:var(--note-lh);outline:0;min-height:50vh;word-wrap:break-word;caret-color:var(--accent);position:relative}
+#ed{font-family:var(--note-font);font-size:var(--note-size);line-height:var(--note-lh);letter-spacing:var(--note-ls);outline:0;min-height:50vh;word-wrap:break-word;caret-color:var(--accent);position:relative}
 #ed>div,#ed li,.clh,.clb>div{min-height:1.2em}
 #ed>div:first-child:not([class]){font-size:1.5em;font-weight:700;line-height:1.25}
 .t-title{font-size:1.5em;font-weight:700;line-height:1.25}
