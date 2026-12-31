@@ -1269,8 +1269,9 @@
       if (rich) { document.execCommand('insertHTML', false, rich); normalize(); queue(); } else document.execCommand('insertText', false, t);
     }, true);
     /* keep the styling of pasted text: bold, italic, underline, strike, links, bullet / dash / numbered / checklist lists, headings */
+    var ownClip = null;
     function richPaste(cd, plain) {
-      var own = cd.getData('application/x-notes'), h = cd.getData('text/html');
+      var own = ownClip && (Date.now() - ownClip.at < 6 * 3600 * 1000) && (plain || '').replace(/\s+/g, ' ').trim() === ownClip.t ? ownClip.h : '', h = cd.getData('text/html');
       if (own) return clean(own);
       if (h) {
         var t = document.createElement('template'); t.innerHTML = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<(meta|link|style|title)[\s\S]*?(\/>|<\/\1>)/gi, '');
@@ -1310,13 +1311,17 @@
     function cleanCopy(e) {
       var sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed || !ed.contains(sel.anchorNode)) return;
       var box = document.createElement('div'); box.appendChild(sel.getRangeAt(0).cloneContents());
+      if (box.children.length && Array.prototype.every.call(box.children, function (c) { return c.tagName === 'LI'; })) {
+        var cn = sel.getRangeAt(0).commonAncestorContainer, srcUl = (cn.nodeType === 1 ? cn : cn.parentNode).closest('ul'), wr = document.createElement('ul');
+        if (srcUl && srcUl.className) wr.className = srcUl.className; while (box.firstChild) wr.appendChild(box.firstChild); box.appendChild(wr);
+      }
       var rawHtml = box.innerHTML;
       Array.prototype.forEach.call(box.querySelectorAll('ul.ck > li'), function (li) { li.insertBefore(document.createTextNode(li.getAttribute('data-done') === '1' ? '\u2611 ' : '\u2610 '), li.firstChild); });
       Array.prototype.forEach.call(box.querySelectorAll('*'), function (el) {
         Array.prototype.slice.call(el.attributes).forEach(function (a) { if (!(el.tagName === 'A' && a.name === 'href') && !(el.tagName === 'IMG' && (a.name === 'src' || a.name === 'alt'))) el.removeAttribute(a.name); });
       });
       var t = sel.toString();
-      try { e.clipboardData.setData('application/x-notes', rawHtml); } catch (er) { }
+      ownClip = { t: t.replace(/\s+/g, ' ').trim(), h: rawHtml, at: Date.now() };
       e.clipboardData.setData('text/html', box.innerHTML); e.clipboardData.setData('text/plain', t); e.preventDefault();
       if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
     }
