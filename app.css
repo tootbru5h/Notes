@@ -1978,3 +1978,6 @@ html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.hi
 /* v225 dark mode: folder icon badges tint darker (hue kept, a touch less glare), with a faint inner edge so they stay crisp on black */
 :root[data-theme="dark"] .frow .fic.bg{background:color-mix(in srgb,var(--fbg) 72%,#000);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.12)}
 :root[data-theme="dark"] .frow .fic.bg:hover{filter:brightness(1.12)}
+
+/* v226 dark mode: the note header row is only a holder for the floating buttons, so it gets no glass of its own (it was picking up the blur meant for the buttons) */
+html[data-theme="dark"][data-theme][data-theme] #tb.ehead.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
