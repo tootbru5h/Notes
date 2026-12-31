@@ -1953,4 +1953,4 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 /* v214 dark mode glass: same four-sided rim lighting as light mode, with soft white instead of solid white */
 html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){
   --gfill:linear-gradient(180deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.075) 100%)!important;
-  --gedge:inset 0 0 0 .5px rgba(255,255,255,.17),inset 6px 0 8px -6px rgba(255,255,255,.26),inset -6px 0 8px -6px rgba(255,255,255,.26),inset 0 4px 5px -3px rgba(255,255,255,.4),inset 0 -4px 5px -3px rgba(255,255,255,.24),0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3)!important}
+  --gedge:inset 0 0 0 .5px rgba(255,255,255,.13),inset 5px 0 7px -6px rgba(255,255,255,.12),inset -5px 0 7px -6px rgba(255,255,255,.12),inset 0 3px 4px -3px rgba(255,255,255,.2),inset 0 -3px 4px -3px rgba(255,255,255,.1),0 1px 3px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.3)!important}
