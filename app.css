@@ -1958,3 +1958,7 @@ html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.hi
 /* v220 toolbar pill: keep the glass on its own layer so hovering a button can't leave a lighter patch (seen on Windows Chrome) */
 .ehead .tbgrp{isolation:isolate;transform:translateZ(0);will-change:backdrop-filter}
 .ehead .tbgrp .ib{transition:none!important}
+
+/* v222 letter spacing for large app titles (own setting) */
+:root{--title-ls:0px}
+.side-head h2,.ltitle h1,.sw .sw-top h2{letter-spacing:calc(-.01em + var(--title-ls))!important}
