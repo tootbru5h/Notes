@@ -1950,9 +1950,7 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
   html:has(.app.full) #btnSide{display:none!important}
 }
 
-/* v216 dark mode glass: soft glow at the top and bottom only. Footer (filter + list search) a little stronger than the top controls */
+/* v216 dark mode glass: soft glow at the top and bottom only. */
 html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){
   --gfill:linear-gradient(180deg,rgba(255,255,255,.115) 0%,rgba(255,255,255,.1) 100%)!important;
   --gedge:inset 0 0 0 .5px rgba(255,255,255,.07),inset 0 3px 4px -3px rgba(255,255,255,.15),inset 0 -3px 4px -3px rgba(255,255,255,.1),0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)!important}
-html[data-theme="dark"][data-theme][data-theme] :is(#btnListMenu,.search:not(.fnd)){
-  --gedge:inset 0 0 0 .5px rgba(255,255,255,.08),inset 0 5px 6px -4px rgba(255,255,255,.26),inset 0 -5px 6px -4px rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)!important}
