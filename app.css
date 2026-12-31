@@ -1981,3 +1981,16 @@ html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.hi
 
 /* v226 dark mode: the note header row is only a holder for the floating buttons, so it gets no glass of its own (it was picking up the blur meant for the buttons) */
 html[data-theme="dark"][data-theme][data-theme] #tb.ehead.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
+
+/* v227 dark mode floating glass: spec values (clear dark glass, slightly blurred, darker and richer behind; soft glow on top and bottom edge only) */
+html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){
+  --gfill:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.05)),rgba(20,20,22,.1)!important;
+  -webkit-backdrop-filter:blur(10px) saturate(190%) brightness(.62)!important;backdrop-filter:blur(10px) saturate(190%) brightness(.62)!important}
+html[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide) .ic{color:#ececec;filter:drop-shadow(0 0 3px rgba(0,0,0,.45))}
+/* states: background fades .15s; hover only with a mouse; pressed and disabled */
+html[data-theme="dark"] :is(.ehead>.ib,.histbar .ib,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide,.ehead .tbgrp .ib){transition:background-color .15s,background .15s,opacity .15s,transform .15s}
+@media(hover:hover){html[data-theme="dark"] .ehead .tbgrp .ib:hover{background:rgba(255,255,255,.15)!important}}
+html[data-theme="dark"] .ehead .tbgrp .ib:active{background:rgba(255,255,255,.2)!important}
+html[data-theme="dark"] :is(.ehead .ib,.histbar .ib,.lfoot .ib):disabled{opacity:.3}
+/* repeated gallery cards never blur what is behind them (scroll performance) */
+html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
