@@ -1962,3 +1962,9 @@ html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.hi
 /* v222 letter spacing for large app titles (own setting) */
 :root{--title-ls:0px}
 .side-head h2,.ltitle h1,.sw .sw-top h2{letter-spacing:calc(-.01em + var(--title-ls))!important}
+
+/* v223 settings segmented controls match the app buttons: 44px phone, 40px desktop, 15px text */
+.sw .seg{height:40px!important;padding:2px!important;width:auto!important}
+.sw .seg button,.sw .seg button.on{height:36px!important;padding:0 16px!important;font-size:15px!important}
+@media(max-width:600px){.sw .seg{height:44px!important}.sw .seg button,.sw .seg button.on{height:40px!important;padding:0 14px!important}}
+.sw .sw-card>.ir:has(.seg){min-height:54px!important}
