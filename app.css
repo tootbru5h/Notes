@@ -1953,4 +1953,4 @@ html.lg-plain[data-theme="dark"] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#
 /* v216 dark mode glass: soft glow at the top and bottom only. */
 html[data-theme="dark"][data-theme][data-theme] :is(.ehead .tbgrp,.ehead>.ib,.histbar,.search,#btnCompose,#btnListMenu,#btnBackFolders,#btnNewFolder,#btnSettings,#shClose,#btnSide){
   --gfill:linear-gradient(180deg,rgba(255,255,255,.115) 0%,rgba(255,255,255,.1) 100%)!important;
-  --gedge:inset 0 0 0 .5px rgba(255,255,255,.07),inset 0 3px 4px -3px rgba(255,255,255,.15),inset 0 -3px 4px -3px rgba(255,255,255,.1),0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)!important}
+  --gedge:inset 0 0 0 .5px rgba(255,255,255,.07),inset 0 7px 7px -7px rgba(255,255,255,.34),inset 0 -7px 7px -7px rgba(255,255,255,.24),0 1px 3px rgba(0,0,0,.35),0 4px 14px rgba(0,0,0,.25)!important}
