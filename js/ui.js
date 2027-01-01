@@ -57,6 +57,7 @@
     if (up) top = Math.max(8, r.top - h - 8);
     menuEl.style.left = left + 'px'; menuEl.style.top = top + 'px';
     menuEl.style.setProperty('--ox', (up ? 'bottom ' : 'top ') + (r.right - left > w / 2 ? 'right' : 'left'));
+    menuEl.style.setProperty('--mo', Math.round((r.left + r.right) / 2 - left) + 'px ' + Math.round((r.top + r.bottom) / 2 - top) + 'px');
     menuEl.classList.toggle('up', up);
   }
   var skipAnchor = null, skipT = 0;
