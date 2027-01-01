@@ -1040,7 +1040,7 @@
     /* clear old deleted notes */
     var old = notes.filter(function (n) { return n.del && Date.now() - n.del > TRASH_DAYS * DAY; }); if (old.length) purge(old);
     if (NA.S.folder !== 'all' && NA.S.folder !== 'trash' && !fById(NA.S.folder)) NA.S.folder = 'all';
-    if (innerWidth > 600) app.classList.toggle('noside', innerWidth > 1000 ? !NA.S.sideOpen : true);
+    if (innerWidth > 600) app.classList.add('noside'); /* the folder panel always starts closed */
     go(NA.mobile() ? 'list' : 'note');
     renderFolders(); renderList(true);
     var start = NA.S.note && byId(NA.S.note); if (start && !visible().some(function (n) { return n.id === start.id; })) start = null;
@@ -1050,5 +1050,6 @@
     window.addEventListener('pagehide', function () { Ed.flush(); });
     document.addEventListener('visibilitychange', function () { if (document.hidden) Ed.flush(); });
     window.NA_READY = true;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { document.documentElement.classList.remove('boot', 'boot-ns'); }); });
   })();
 })();

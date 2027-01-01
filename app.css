@@ -2077,3 +2077,12 @@ html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-b
 
 /* v245 dark background: a small lift over black (#121214), cards at Apple's secondary gray (#1c1c1e) */
 :root[data-theme="dark"]{--bg:#121214;--side:#121214;--bg2:#1c1c1e}
+
+/* v246 startup: no sliding panels while the app loads. The folder panel starts closed (decided before the first paint), transitions stay off until the first render is done, then the app fades in softly. */
+html.boot-ns .app .side{opacity:0;pointer-events:none;transform:translateX(-24px)}
+html.boot-ns .app #rzSide{display:none}
+html.boot *,html.boot *::before,html.boot *::after{transition:none!important}
+html.boot .app{opacity:0}
+html:not(.boot) .app{animation:appin .6s cubic-bezier(.22,1,.36,1)}
+@keyframes appin{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){html:not(.boot) .app{animation:none}}
