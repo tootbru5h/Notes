@@ -2011,3 +2011,7 @@ html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;b
 #settings .sw-body{padding-top:0!important}
 #settings .sw-title{margin:0;height:68px;padding-top:12px;box-sizing:border-box;display:block;text-align:center;font-size:17px;font-weight:600;line-height:40px;letter-spacing:calc(-.01em + var(--title-ls,0px));color:var(--ink)}
 @media(max-width:600px){#settings .sw-title{height:70px;padding-top:10px;line-height:44px}}
+
+/* v233 Folders title: fades away on scroll (phone), same motion as the notes title */
+.side-head h2{transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
+.side-head h2.off{opacity:0;transform:translateY(-12px);pointer-events:none}

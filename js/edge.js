@@ -32,4 +32,17 @@
     }
     ls.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
   })();
+  /* phone: the Folders title fades away once the list scrolls and comes back at the top, like the big title in the notes view */
+  (function () {
+    var fl = q('#folderList'), h = q('.side .side-head h2');
+    if (!fl || !h) return;
+    var off = false;
+    function upd() {
+      var mob = window.innerWidth <= 600, y = fl.scrollTop, want = off;
+      if (!mob) want = false; else if (y > 8) want = true; else if (y <= 1) want = false;
+      if (want === off) return;
+      off = want; h.classList.toggle('off', off);
+    }
+    fl.addEventListener('scroll', upd, { passive: true }); window.addEventListener('resize', upd);
+  })();
 })();
