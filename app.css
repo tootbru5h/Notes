@@ -1998,3 +1998,13 @@ html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;b
 /* v228 rubber band on iOS: a scroll area only bounces when it can scroll, so folders and settings always overflow by 1px (an invisible zero-width float, no blank space) */
 .folders::before,.sw .sw-body::before{content:"";float:left;width:0;height:calc(100% + 1px);pointer-events:none}
 .sw .sw-body{overscroll-behavior-y:auto!important}
+
+/* v229 no edge blur on the notes list, folders list or settings (the glass buttons blur on their own); no Settings title; close button aligned with the other header buttons */
+.listpane::before,.listpane::after,.side::before,.side::after,.sw .sw-top::before{display:none!important}
+.sw .sw-top h2{display:none!important}
+@media(max-width:600px){
+  .sw .sw-top{padding-top:10px!important}
+  .sw .sw-body{padding-top:70px!important}
+  html.sbs #settings.sheet.sw:not([hidden]){top:14px!important}
+  :root[data-theme] #settings.sheet.sw:not([hidden]){border:0!important;box-shadow:none!important;outline:0!important}
+}
