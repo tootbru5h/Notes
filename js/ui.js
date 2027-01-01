@@ -75,11 +75,11 @@
     if (anchor === lastAnchor && Date.now() - closedAt < 250) return;
     clearTimeout(menuHideT); menuEl.classList.remove('fmtm'); lastAnchor = anchor; menuEl.innerHTML = ''; build(menuEl);
     if (menuEl.matches(':popover-open')) menuEl.hidePopover();
-    menuEl.showPopover(); menuOn = true; placeMenu(anchor); void menuEl.offsetWidth; menuEl.classList.add('on');
+    menuEl.classList.remove('closing'); menuEl.showPopover(); menuOn = true; placeMenu(anchor); void menuEl.offsetWidth; menuEl.classList.add('on');
     menuEl.tabIndex = -1; menuEl.focus({ preventScroll: true });
   }
   var menuHideT = 0;
-  function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.remove('on'); closedAt = Date.now(); clearTimeout(menuHideT); if (menuEl.classList.contains('fmtm')) menuHideT = setTimeout(function () { if (!menuOn) { try { menuEl.hidePopover(); } catch (e) { } } }, 330); else try { menuEl.hidePopover(); } catch (e) { } }
+  function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.add('closing'); menuEl.classList.remove('on'); closedAt = Date.now(); clearTimeout(menuHideT); menuHideT = setTimeout(function () { if (!menuOn) { try { menuEl.hidePopover(); } catch (e) { } } }, menuEl.classList.contains('fmtm') ? 330 : 240); }
   function listMenu(arr) {
     return function (m) {
       var hasChk = arr.some(function (it) { return it.chk; }); m.classList.toggle('hck', hasChk);

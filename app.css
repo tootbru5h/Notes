@@ -2067,3 +2067,7 @@ html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-b
 .menu:not(.fmtm)>*{opacity:0;filter:blur(7px);transition:opacity .1s ease-in,filter .1s ease-in}
 .menu:not(.fmtm).on>*{opacity:1;filter:none;transition:opacity .22s ease-out .12s,filter .26s ease-out .1s}
 @media(prefers-reduced-motion:reduce){.menu:not(.fmtm),.menu:not(.fmtm).on{transform:none!important;transition:opacity .12s!important}.menu:not(.fmtm)>*{filter:none;transition:none}}
+
+/* v241 close: stays where it is, fades and settles slightly toward the button */
+.menu:not(.fmtm).closing:not(.on){transform:scale(.94)!important;transition:opacity .18s ease-in,transform .2s cubic-bezier(.4,0,.6,1)!important}
+.menu:not(.fmtm).closing:not(.on)>*{opacity:0;filter:blur(3px);transition:opacity .12s ease-in,filter .14s ease-in}
