@@ -2015,3 +2015,6 @@ html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;b
 /* v233 Folders title: fades away on scroll (phone), same motion as the notes title */
 .side-head h2{transition:opacity .22s ease,transform .26s cubic-bezier(.2,.8,.2,1)}
 .side-head h2.off{opacity:0;transform:translateY(-12px);pointer-events:none}
+
+/* v234 dark mode: the list footer row only holds the filter button and the search field, which blur on their own; the row itself gets no blur (it was joining them with one shared strip) */
+html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
