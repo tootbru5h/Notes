@@ -1425,8 +1425,8 @@ html[data-theme="dark"] .search:focus-within{--gin:inset 0 0 0 1px rgba(255,255,
 
 /* v136 dark mode: true black like Apple Notes, cards in iOS dark gray */
 :root[data-theme="dark"]{--bg:#000;--side:#000;--bg2:#1c1c1e;--gbg:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.09))}
-:root[data-theme="dark"] :is(.editpane,.listpane,.side,#settings.sheet,.sheet,#drawSheet),:root[data-theme="dark"] body{background:#000}
-:root[data-theme="dark"]{background:#000}
+:root[data-theme="dark"] :is(.editpane,.listpane,.side,#settings.sheet,.sheet,#drawSheet),:root[data-theme="dark"] body{background:var(--bg)}
+:root[data-theme="dark"]{background:var(--bg)}
 
 /* v137: iOS 26 takes the status bar colour from a full-width opaque fixed box at the top edge (no blur, no theme-color) */
 #sbfix{position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background-color:var(--sbc,var(--bg));z-index:2147483000;pointer-events:auto}
@@ -2071,3 +2071,6 @@ html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-b
 /* v241 close: stays where it is, fades and settles slightly toward the button */
 .menu:not(.fmtm).closing:not(.on){transform:scale(.94)!important;transition:opacity .18s ease-in,transform .2s cubic-bezier(.4,0,.6,1)!important}
 .menu:not(.fmtm).closing:not(.on)>*{opacity:0;filter:blur(3px);transition:opacity .12s ease-in,filter .14s ease-in}
+
+/* v243 dark background: Apple's elevated gray (#1c1c1e) as the base, cards one step up (#2c2c2e) */
+:root[data-theme="dark"]{--bg:#1c1c1e;--side:#1c1c1e;--bg2:#2c2c2e}
