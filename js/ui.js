@@ -505,6 +505,24 @@
   });
   $('#notes').addEventListener('keydown', function (e) { var r = e.target.closest('.row'); if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(r.dataset.id); } });
   $('#notes').addEventListener('contextmenu', function (e) { var r = e.target.closest('.row'); if (!r) return; e.preventDefault(); noteMenu(byId(r.dataset.id), { x: e.clientX, y: e.clientY }); });
+  (function () { /* a drag or a scroll is never a tap: swallow the click that can follow it (also when a touch only stops a coasting scroll) */
+    var lastScroll = 0, g = null, endAt = 0;
+    document.addEventListener('scroll', function () { lastScroll = Date.now(); }, true);
+    function guard(box) {
+      box.addEventListener('touchstart', function (e) {
+        var t = e.touches[0]; g = { x: t.clientX, y: t.clientY, moved: e.touches.length !== 1, coast: Date.now() - lastScroll < 140, s0: lastScroll };
+      }, { passive: true, capture: true });
+      box.addEventListener('touchmove', function (e) {
+        if (!g) return; var t = e.touches[0]; if (Math.abs(t.clientX - g.x) > 8 || Math.abs(t.clientY - g.y) > 8) g.moved = true;
+      }, { passive: true, capture: true });
+      box.addEventListener('touchend', function () { endAt = Date.now(); if (g && lastScroll !== g.s0) g.moved = true; }, { passive: true, capture: true });
+      box.addEventListener('touchcancel', function () { g = null; }, { passive: true, capture: true });
+      box.addEventListener('click', function (e) {
+        if (g && Date.now() - endAt < 700 && (g.moved || g.coast)) { e.stopImmediatePropagation(); e.preventDefault(); g = null; }
+      }, true);
+    }
+    guard($('#notes')); guard($('#folderList'));
+  })();
   (function () { /* long press on touch opens the same menu */
     var t = 0, sx = 0, sy = 0, box = $('#notes');
     box.addEventListener('touchstart', function (e) { var r = e.target.closest('.row'); if (!r || e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; var id = r.dataset.id; t = setTimeout(function () { t = 0; noteMenu(byId(id), { x: sx, y: sy }); }, 520); }, { passive: true });
