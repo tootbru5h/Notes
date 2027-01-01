@@ -2018,3 +2018,35 @@ html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;b
 
 /* v234 dark mode: the list footer row only holds the filter button and the search field, which blur on their own; the row itself gets no blur (it was joining them with one shared strip) */
 html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:none!important;box-shadow:none!important;border-color:transparent!important}
+
+/* v235 menus follow the iOS system menu: big rounded glass panel, 44px rows, checkmark on the left, icon on the right, sentence-case section titles, soft section dividers, spring open */
+.menu:not(.fmtm){min-width:250px;max-width:320px;padding:8px;border-radius:26px;
+  background:color-mix(in srgb,var(--bg2) 88%,transparent)!important;-webkit-backdrop-filter:blur(30px) saturate(160%)!important;backdrop-filter:blur(30px) saturate(160%)!important;
+  transform:scale(.88) translateY(-6px);
+  transition:opacity .18s ease,transform .42s cubic-bezier(.34,1.32,.64,1)!important}
+.menu:not(.fmtm).up{transform:scale(.88) translateY(6px)}
+.menu:not(.fmtm).on,.menu:not(.fmtm).up.on{transform:none}
+.menu:not(.fmtm):not(.on){transition:opacity .14s ease-in,transform .16s ease-in!important}
+.menu:not(.fmtm) .mi{min-height:44px;padding-top:0;padding-bottom:0;padding-right:18px;border-radius:18px;gap:14px;font-size:17px;font-weight:400;line-height:1.2;color:var(--ink)}
+.menu:not(.fmtm) .mi.danger{color:var(--danger)}
+.menu:not(.fmtm) .mi .ic{order:2;margin-left:auto;flex:none;width:22px;height:22px;stroke-width:1.6}
+.menu:not(.fmtm) .mi>span{order:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* checkmark on the left, in its own column */
+.menu:not(.fmtm) .mi.chk::after{display:none}
+.menu:not(.fmtm) .mi.chk::before{content:"";position:absolute;left:16px;top:50%;width:18px;height:18px;margin-top:-9px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.menu:not(.fmtm) .mhead{padding:10px 18px 4px;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--ink2)}
+.menu:not(.fmtm) .msep{height:8px;margin:6px -8px;background:rgba(120,120,128,.16)}
+.menu:not(.fmtm) .msep:first-child,.menu:not(.fmtm) .msep:last-child{display:none}
+/* press and hover: a rounded highlight inside the panel */
+.menu:not(.fmtm) .mi:active{background:rgba(120,120,128,.26)}
+@media(hover:hover){.menu:not(.fmtm) .mi:hover{background:rgba(120,120,128,.16)}}
+.menu:not(.fmtm) .mi:focus-visible{background:rgba(120,120,128,.16)}
+:root[data-theme="dark"] .menu:not(.fmtm) .mi:active{background:rgba(255,255,255,.18)}
+@media(hover:hover){:root[data-theme="dark"] .menu:not(.fmtm) .mi:hover{background:rgba(255,255,255,.1)}}
+:root[data-theme="dark"] .menu:not(.fmtm) .msep{background:rgba(255,255,255,.08)}
+@media(min-width:601px){.menu:not(.fmtm) .mi{min-height:38px;font-size:15px;border-radius:14px}.menu:not(.fmtm){border-radius:22px}}
+.menu:not(.fmtm):focus,.menu:not(.fmtm):focus-visible{outline:0!important}
+.menu:not(.fmtm) .mi:hover{background:transparent}
+@media(hover:hover){.menu:not(.fmtm) .mi:hover{background:rgba(120,120,128,.16)}:root[data-theme="dark"] .menu:not(.fmtm) .mi:hover{background:rgba(255,255,255,.1)}}
+.menu:not(.fmtm) .mi:active{background:rgba(120,120,128,.26)}
+:root[data-theme="dark"] .menu:not(.fmtm) .mi:active{background:rgba(255,255,255,.18)}

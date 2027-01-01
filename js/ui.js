@@ -75,18 +75,19 @@
     clearTimeout(menuHideT); menuEl.classList.remove('fmtm'); lastAnchor = anchor; menuEl.innerHTML = ''; build(menuEl);
     if (menuEl.matches(':popover-open')) menuEl.hidePopover();
     menuEl.showPopover(); menuOn = true; placeMenu(anchor); void menuEl.offsetWidth; menuEl.classList.add('on');
-    var f = menuEl.querySelector('.mi'); if (f) f.focus({ preventScroll: true });
+    menuEl.tabIndex = -1; menuEl.focus({ preventScroll: true });
   }
   var menuHideT = 0;
   function closeMenu() { if (!menuOn) return; menuOn = false; menuEl.classList.remove('on'); closedAt = Date.now(); clearTimeout(menuHideT); if (menuEl.classList.contains('fmtm')) menuHideT = setTimeout(function () { if (!menuOn) { try { menuEl.hidePopover(); } catch (e) { } } }, 330); else try { menuEl.hidePopover(); } catch (e) { } }
   function listMenu(arr) {
     return function (m) {
+      var hasChk = arr.some(function (it) { return it.chk; }); m.classList.toggle('hck', hasChk);
       arr.forEach(function (it) {
         if (it.sep) { m.insertAdjacentHTML('beforeend', '<div class="msep"></div>'); return; }
         if (it.head) { m.insertAdjacentHTML('beforeend', '<div class="mhead">' + esc(it.head) + '</div>'); return; }
         var b = document.createElement('button'); b.type = 'button'; b.className = 'mi' + (it.danger ? ' danger' : '') + (it.chk ? ' chk' : ''); b.setAttribute('role', 'menuitem');
         b.innerHTML = (it.icon ? NA.icon(it.icon) : '') + '<span>' + esc(it.label) + '</span>';
-        b.style.paddingLeft = (12 + (it.indent || 0) * 16) + 'px';
+        b.style.paddingLeft = ((hasChk ? 42 : 18) + (it.indent || 0) * 16) + 'px';
         b.addEventListener('click', function () { closeMenu(); if (it.fn) setTimeout(it.fn, 0); });
         m.appendChild(b);
       });
