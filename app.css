@@ -2050,3 +2050,11 @@ html[data-theme="dark"][data-theme][data-theme] #listPane .lfoot.glass{-webkit-b
 @media(hover:hover){.menu:not(.fmtm) .mi:hover{background:rgba(120,120,128,.16)}:root[data-theme="dark"] .menu:not(.fmtm) .mi:hover{background:rgba(255,255,255,.1)}}
 .menu:not(.fmtm) .mi:active{background:rgba(120,120,128,.26)}
 :root[data-theme="dark"] .menu:not(.fmtm) .mi:active{background:rgba(255,255,255,.18)}
+
+/* v238 touch devices: the toolbar is a horizontal scroller that also carries the glass blur. WebKit can skip painting the buttons that scroll into view. Keep the scroller on its own simple layer, give each button its own layer, and drop the per-icon filter inside it. */
+@media(hover:none){
+  .ehead .tbgrp{transform:none;will-change:auto;isolation:auto;-webkit-overflow-scrolling:touch}
+  .ehead .tbgrp .ib{transform:translate3d(0,0,0);-webkit-transform:translate3d(0,0,0);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  html[data-theme="dark"][data-theme][data-theme] .ehead .tbgrp .ib .ic{filter:none!important}
+  html[data-theme="dark"] .ehead .tbgrp .ib{text-shadow:0 0 3px rgba(0,0,0,.45)}
+}
