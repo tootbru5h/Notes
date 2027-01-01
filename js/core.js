@@ -97,7 +97,7 @@
     var S = NA.S, r = document.documentElement, dark = S.theme === 'dark' || (S.theme === 'system' && mq && mq.matches);
     r.dataset.theme = dark ? 'dark' : 'light';
     try { localStorage.setItem('na-theme', S.theme); } catch (e) {}
-    var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', dark ? '#1c1c1e' : '#ffffff');
+    var meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', dark ? '#121214' : '#ffffff');
     r.style.setProperty('--ease', NA.easeStr());
     var e = S.ease; r.style.setProperty('--ease-rev', NA.easeStr([1 - e[2], 1 - e[3], 1 - e[0], 1 - e[1]]));
     r.style.setProperty('--dur', S.dur + 'ms');
