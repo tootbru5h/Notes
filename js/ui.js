@@ -816,9 +816,9 @@
     var initial = (NA.cloud && NA.cloud.email ? NA.cloud.email : 'N').charAt(0).toUpperCase();
     sheet.classList.add('sw');
     sheet.innerHTML =
-      '<div class="sw-wrap"><header class="sw-top"><h2>Settings</h2><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button>' +
+      '<div class="sw-wrap"><header class="sw-top"><button type="button" class="ib sw-x" id="shClose" aria-label="Close settings">' + NA.icon('close') + '</button>' +
       '</header>' +
-      '<div class="sw-body" id="swBody">' +
+      '<div class="sw-body" id="swBody"><h2 class="sw-title">Settings</h2>' +
       CATS.map(function (c) { return '<section class="sw-pane" data-pane="' + c.k + '" data-name="' + c.label.toLowerCase() + '"><h3 class="sw-st">' + c.label + '</h3>' + P[c.k] + '</section>'; }).join('') +
       '<div class="sw-none" id="swNone" hidden>No settings match your search.</div></div></div>';
     bindSettings();
