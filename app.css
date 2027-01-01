@@ -1994,3 +1994,7 @@ html[data-theme="dark"] .ehead .tbgrp .ib:active{background:rgba(255,255,255,.2)
 html[data-theme="dark"] :is(.ehead .ib,.histbar .ib,.lfoot .ib):disabled{opacity:.3}
 /* repeated gallery cards never blur what is behind them (scroll performance) */
 html[data-theme="dark"] #notes.gal .row{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* v228 rubber band on iOS: a scroll area only bounces when it can scroll, so folders and settings always overflow by 1px (an invisible zero-width float, no blank space) */
+.folders::before,.sw .sw-body::before{content:"";float:left;width:0;height:calc(100% + 1px);pointer-events:none}
+.sw .sw-body{overscroll-behavior-y:auto!important}
