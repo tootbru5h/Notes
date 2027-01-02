@@ -945,14 +945,20 @@
          var rx = Math.tanh(gx * .9) * .9, ry = Math.tanh(gy * .9) * .7;
          cur.style.transform = 'translate(' + rx.toFixed(2) + 'px,' + ry.toFixed(2) + 'px) scale(1.015)';
     }
+    /* the "no text selection while a button is held" switch must never stay on: a finger lifted after the pressed button was re-drawn never reports back on iPhone,
+       and a stuck switch made Copy come out empty. It also clears on any other touch or click and on a timer. */
+    var holdT = 0;
+    function unhold() { clearTimeout(holdT); document.documentElement.classList.remove('btn-hold'); }
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup', 'click', 'contextmenu', 'dragend'].forEach(function (t) { document.addEventListener(t, function () { if (!cur) unhold(); else if (t === 'touchend' || t === 'touchcancel' || t === 'mouseup' || t === 'click') { unhold(); } }, true); });
     document.addEventListener('pointerdown', function (e) {
+      if (!e.target.closest || !e.target.closest(SEL)) unhold();
       if (e.button) return; var b = e.target.closest(SEL); if (!b || b.disabled || b.closest('#ed')) return;
-      document.documentElement.classList.add('btn-hold');
+      document.documentElement.classList.add('btn-hold'); clearTimeout(holdT); holdT = setTimeout(unhold, 1500);
       cur = b; b.style.transition = 'transform .5s cubic-bezier(.22,1,.36,1), background-color .15s'; shape(e);
     }, true);
     document.addEventListener('pointermove', function (e) { if (cur) shape(e); }, true);
     function release() {
-      if (!cur) return; var b = cur; cur = null; document.documentElement.classList.remove('btn-hold'); b.style.transform = '';
+      if (!cur) return; var b = cur; cur = null; unhold(); b.style.transform = '';
       setTimeout(function () { b.style.transition = ''; b.style.transformOrigin = ''; if (!b.getAttribute('style')) b.removeAttribute('style'); }, 560);
     }
     document.addEventListener('pointerup', release, true); document.addEventListener('pointercancel', release, true); window.addEventListener('blur', release);

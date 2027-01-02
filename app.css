@@ -2090,3 +2090,7 @@ html:not(.boot) .app{animation:appin .6s cubic-bezier(.22,1,.36,1)}
 /* v247 menu dividers: a thin hairline instead of the thick band */
 .menu:not(.fmtm) .msep{height:.5px;margin:6px 10px;background:var(--line)}
 :root[data-theme="dark"] .menu:not(.fmtm) .msep{background:rgba(255,255,255,.14)}
+
+/* v250 the note text is always selectable and copyable, even while a button press is being tracked */
+html.btn-hold #ed,html.btn-hold #ed *{-webkit-user-select:text!important;user-select:text!important}
+html.btn-hold #ed .att,html.btn-hold #ed .att *{-webkit-user-select:none!important;user-select:none!important}
