@@ -719,7 +719,7 @@
       { label: 'Duplicate', icon: 'copy', fn: function () { duplicate(n); } },
       { label: 'Remove from Folder', icon: 'folder', fn: function () { if (!n.folder) { NA.toast('Not in a folder'); return; } n.folder = null; n.updated = Date.now(); save(n); refreshAll(); NA.toast('Removed from folder'); if (NA.S.folder !== 'all' && NA.S.folder !== n.folder) { if (cur === n) select(null, true); if (NA.mobile()) go('list'); } } },
       { label: 'Earlier Versions', icon: 'restore', fn: function () { setTimeout(function () { versionMenu(n, anchor.getBoundingClientRect ? anchor : { x: anchor.x, y: anchor.y }); }, 280); } },
-      { label: 'Copy as Text', icon: 'copy', fn: function () { var t = lines(n.html).join('\n'); try { navigator.clipboard.writeText(t).then(function () { NA.toast('Copied'); }, function () { NA.toast('Copy was blocked here'); }); } catch (e) { NA.toast('Copy was blocked here'); } } },
+      { label: 'Copy as Text', icon: 'copy', fn: function () { var t = lines(n.html).join('\n'); NA.copyText(t, function (ok) { NA.toast(ok ? 'Copied' : 'Copy was blocked here'); }); } },
       { sep: 1 },
       { label: 'Delete', icon: 'trash', danger: true, fn: function () { trashNote(n); } }
     ]));
@@ -780,6 +780,15 @@
 
   /* ---------- settings sheet ---------- */
   var sheet = $('#settings'), lastPane = null;
+  /* copy plain text: clipboard API first, then the old select-and-copy way (works in the iPhone Home Screen app when the API refuses) */
+  NA.copyText = function (t, done) {
+    function legacy() {
+      var ok = false, ta = document.createElement('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
+      document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, t.length); ok = document.execCommand('copy'); } catch (er) { } ta.remove(); done(ok);
+    }
+    try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).then(function () { done(true); }, legacy); return; } } catch (er) { }
+    legacy();
+  };
   function openSettings() { if (innerWidth > 600 && app.classList.contains('noside')) setSide(true); renderSettings(); scrim.classList.add('on'); sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('on'); if (!('ontouchstart' in window)) { var c = sheet.querySelector('input'); if (c) c.blur(); } }
   function closeSettings() { if (NA.colorPicker) NA.colorPicker.close(); sheet.classList.remove('on'); scrim.classList.remove('on'); setTimeout(function () { if (!sheet.classList.contains('on')) sheet.hidden = true; }, 340); }
   $('#btnSettings').addEventListener('click', openSettings);

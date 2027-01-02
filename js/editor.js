@@ -1322,8 +1322,16 @@
       });
       var t = sel.toString();
       ownClip = { t: t.replace(/\s+/g, ' ').trim(), h: rawHtml, at: Date.now() };
-      /* touch screens: let the system do the copy itself (a script-made clipboard only showed "Item" on iOS) */
-      if (navigator.maxTouchPoints > 0) { if (e.type === 'cut') checkpoint(); return; }
+      /* touch screens (iOS): hand over plain text only, set directly and again through the clipboard API as a backup, and say so.
+         Letting the system copy alone left nothing on the clipboard on some iPhones, and rich HTML only pasted as "Item" */
+      if (navigator.maxTouchPoints > 0) {
+        if (!t) return;
+        try { e.clipboardData.setData('text/plain', t); e.preventDefault(); } catch (er) { }
+        try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(function () { }); } catch (er2) { }
+        if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
+        if (NA.toast) NA.toast(e.type === 'cut' ? 'Cut' : 'Copied');
+        return;
+      }
       e.clipboardData.setData('text/html', box.innerHTML); e.clipboardData.setData('text/plain', t); e.preventDefault();
       if (e.type === 'cut') { checkpoint(); document.execCommand('delete'); }
     }
